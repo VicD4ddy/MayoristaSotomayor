@@ -68,12 +68,12 @@ const SqlMigrationModal: React.FC<SqlMigrationModalProps> = ({
               <span>{sqlCopied ? '¡Copiado al Portapapeles!' : 'Copiar Script SQL'}</span>
             </button>
           </div>
-          <pre className="p-4 bg-gray-900 dark:bg-[#090D14] text-gray-100 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed border border-gray-800 dark:border-[#1E293B] max-h-60 select-all">
+          <pre className="p-4 bg-gray-900 dark:bg-[#090D14] text-gray-100 rounded-xl text-xs font-mono tabular-nums overflow-x-auto leading-relaxed border border-gray-800 dark:border-[#1E293B] max-h-60 select-all">
             {WHOLESALE_SQL_MIGRATION}
           </pre>
         </div>
 
-        <div className="mt-5 p-3.5 bg-gray-50 dark:bg-[#161F33]/60 rounded-xl border border-gray-200 dark:border-[#1E293B] text-xs text-gray-600 dark:text-slate-300 space-y-1">
+        <div className="mt-5 p-3.5 bg-gray-50 dark:bg-[#161F33]/60 rounded-lg border border-slate-200 dark:border-[#1E293B] text-xs text-gray-600 dark:text-slate-300 space-y-1">
           <p className="font-bold text-gray-800 dark:text-white">Pasos para ejecutarlo:</p>
           <ol className="list-decimal list-inside space-y-1 pl-1 text-gray-600 dark:text-slate-300">
             <li>Haz clic en el botón de abajo para abrir el Editor SQL de Supabase.</li>

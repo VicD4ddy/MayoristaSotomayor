@@ -260,7 +260,7 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={invoiceCart.length === 0}
-                  className="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition"
+                  className="btn-secondary w-full"
                 >
                   <Save size={14} />
                   <span>Guardar Borrador</span>
@@ -270,7 +270,7 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                   type="button"
                   onClick={handleEmitInvoice}
                   disabled={invoiceCart.length === 0}
-                  className="px-3 py-2.5 rounded-xl bg-[#FF5C1B] hover:bg-[#ff4600] disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition"
+                  className="btn-primary w-full"
                 >
                   <Check size={14} />
                   <span>Emitir Factura</span>
@@ -299,22 +299,22 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
           <button
             type="button"
             onClick={() => setIsInvoiceDrawerOpen(true)}
-            className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#FF5C1B] to-[#ff4600] text-white font-bold text-xs shadow-xl shadow-orange-500/30 flex items-center gap-3 cursor-pointer hover:scale-105 active:scale-95 transition"
+            className="btn-primary h-auto py-2.5 px-4 gap-3 shadow-lg"
             title="Abrir factura en creación"
           >
             <div className="relative">
               <ShoppingCart size={18} />
-              <span className="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-white text-[#FF5C1B] font-extrabold text-[9px] flex items-center justify-center shadow-xs">
+              <span className="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-white text-[#FF5C1B] font-mono tabular-nums font-bold text-[9px] flex items-center justify-center shadow-xs">
                 {invoiceCart.reduce((a, b) => a + b.qty, 0)}
               </span>
             </div>
             <div className="flex flex-col text-left">
-              <span className="leading-tight">Factura en Creación</span>
-              <span className="font-mono font-extrabold text-[11px] text-orange-100">
+              <span className="leading-tight font-semibold">Factura en Creación</span>
+              <span className="font-mono tabular-nums font-bold text-[11px] text-white/90">
                 ${invoiceTotals.totalUsd.toFixed(2)}
               </span>
             </div>
-            <ChevronRight size={16} className="text-orange-200" />
+            <ChevronRight size={16} className="text-white/80" />
           </button>
         </div>
       )}

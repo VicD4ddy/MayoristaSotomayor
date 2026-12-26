@@ -62,7 +62,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                   <h1 className="text-xl font-bold text-gray-900 dark:text-white">
                     Cuentas por Cobrar (CxC) & Abonos
                   </h1>
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${rateMode === 'binance' ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800' : rateMode === 'bcv' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800' : 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400 border-orange-300 dark:border-orange-800'}`}>
+                  <span className={`font-mono tabular-nums ${rateMode === 'binance' ? 'soft-badge-amber' : rateMode === 'bcv' ? 'soft-badge-emerald' : 'soft-badge-neutral'}`}>
                     {activeRateLabel}: Bs. {bcvRate.toFixed(2)}
                   </span>
                 </div>
@@ -137,17 +137,17 @@ const CxcModule: React.FC<CxcModuleProps> = ({
               return (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                   {/* Total Por Cobrar */}
-                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs">
+                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
                     <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Total por Cobrar</span>
                       <span className="p-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-[#FF5C1B]">
                         <DollarSign className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-black text-gray-900 dark:text-white">
+                    <div className="text-2xl font-bold text-gray-900 dark:text-white">
                       ${totalPendingUsd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
-                    <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-mono">
+                    <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
                       Bs. {(totalPendingUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="text-[11px] text-gray-400 dark:text-slate-500 mt-2 pt-2 border-t border-gray-100 dark:border-[#1E293B]">
@@ -163,10 +163,10 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                         <AlertCircle className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-black text-red-600 dark:text-red-400">
+                    <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                       ${overdueUsd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
-                    <div className="text-xs text-red-500 dark:text-red-400/80 mt-1 font-mono">
+                    <div className="text-xs text-red-500 dark:text-red-400/80 mt-1 font-mono tabular-nums">
                       Bs. {(overdueUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="text-[11px] text-red-700 dark:text-red-400 font-semibold mt-2 pt-2 border-t border-red-100 dark:border-red-900/30 flex items-center gap-1">
@@ -175,17 +175,17 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                   </div>
 
                   {/* Cobrado / Recaudado */}
-                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs">
+                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
                     <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Total Cobrado</span>
                       <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
+                    <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                       ${totalPaidUsd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
-                    <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-mono">
+                    <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
                       Bs. {(totalPaidUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="text-[11px] text-gray-400 dark:text-slate-500 mt-2 pt-2 border-t border-gray-100 dark:border-[#1E293B]">
@@ -194,14 +194,14 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                   </div>
 
                   {/* Clientes en Crédito */}
-                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs">
+                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
                     <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Clientes con Saldo</span>
                       <span className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
                         <CreditCard className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-black text-gray-900 dark:text-white">
+                    <div className="text-2xl font-bold text-gray-900 dark:text-white">
                       {uniqueClientsWithDebt}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">
@@ -216,7 +216,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
             })()}
 
             {/* Barra de Filtros y Búsqueda */}
-            <div className="bg-white dark:bg-[#0E1422] p-4 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs mb-4 flex flex-wrap items-center justify-between gap-3">
               {/* Pestañas de Filtro */}
               <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-[#161F33] p-1 rounded-xl text-xs">
                 <button
@@ -281,7 +281,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                       <X size={12} />
                     </button>
                   ) : (
-                    <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono select-none px-1 py-0.2 rounded border border-gray-200 dark:border-[#28354D] bg-white/50 dark:bg-[#1E293B]/50">
+                    <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums select-none px-1 py-0.2 rounded border border-gray-200 dark:border-[#28354D] bg-white/50 dark:bg-[#1E293B]/50">
                       /
                     </span>
                   )}
@@ -295,7 +295,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
             </div>
 
             {/* TABLA PRINCIPAL DE CUENTAS POR COBRAR */}
-            <div className="bg-white dark:bg-[#0E1422] rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs overflow-hidden">
+            <div className="bg-white dark:bg-[#0E1422] rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -366,12 +366,12 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => setPreviewInvoice(inv)}
-                                  className="font-bold text-[#FF5C1B] hover:underline font-mono text-left cursor-pointer flex items-center gap-1"
+                                  className="font-bold text-[#FF5C1B] hover:underline font-mono tabular-nums text-left cursor-pointer flex items-center gap-1"
                                 >
                                   <span>{inv.id}</span>
                                   <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                                 </button>
-                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-gray-100 dark:bg-[#161F33] text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-[#28354D]" title="Correlativo corto">
+                                <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded bg-gray-100 dark:bg-[#161F33] text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-[#28354D]" title="Correlativo corto">
                                   N° {formatInvoiceDisplayNumber(inv.id)}
                                 </span>
                               </div>
@@ -383,7 +383,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                             {/* Cliente */}
                             <td className="py-3 px-3">
                               <div className="font-bold text-gray-900 dark:text-white">{inv.clientName}</div>
-                              <div className="text-[11px] text-gray-500 dark:text-slate-400 font-mono">
+                              <div className="text-[11px] text-gray-500 dark:text-slate-400 font-mono tabular-nums">
                                 RIF: {inv.clientRif} • {inv.clientPhone || '0414-0000000'}
                               </div>
                               {matchedLine && (
@@ -447,7 +447,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                               <div className={`font-extrabold text-sm ${pendingUsd > 0 ? (isOverdue ? 'text-red-600 dark:text-red-400' : 'text-[#FF5C1B]') : 'text-gray-400 dark:text-slate-500'}`}>
                                 ${pendingUsd.toFixed(2)}
                               </div>
-                              <div className="text-[10px] text-gray-400 dark:text-slate-500 font-mono">
+                              <div className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                                 Bs. {(pendingUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               </div>
                             </td>
@@ -499,7 +499,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                                 {/* Botón Historial de Pagos */}
                                 <button
                                   onClick={() => setPaymentHistoryInvoice(inv)}
-                                  className="p-1.5 rounded-lg border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#161F33] cursor-pointer transition"
+                                  className="btn-icon"
                                   title="Ver historial de abonos"
                                 >
                                   <History className="w-3.5 h-3.5" />
@@ -521,7 +521,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                                 {/* Botón Ver Factura */}
                                 <button
                                   onClick={() => setPreviewInvoice(inv)}
-                                  className="p-1.5 rounded-lg border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#161F33] cursor-pointer transition"
+                                  className="btn-icon"
                                   title="Ver documento / Imprimir"
                                 >
                                   <Printer className="w-3.5 h-3.5" />

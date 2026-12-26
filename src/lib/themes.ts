@@ -81,12 +81,12 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
     isDark: false,
     emoji: '❄️',
     colors: {
-      canvas: '#E8F0F8',
+      canvas: '#F6F8FB',
       surface: '#FFFFFF',
-      header: '#EDF4F9',
-      primary: '#2563EB',
-      accent: '#EA580C',
-      border: '#CBD5E1',
+      header: '#FFFFFF',
+      primary: '#2947A9',
+      accent: '#1F388A',
+      border: '#E2E8F0',
       text: '#0F172A',
     },
     features: ['Blanco hielo ártico corporativo', 'Cobalto azul nítido para facturación', 'Contraste óptimo para impresión']

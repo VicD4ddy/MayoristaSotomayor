@@ -3,9 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   AlertTriangle,
   ArrowUpDown,
-  Boxes,
   Download,
-  FilePlus,
   Layers,
   Plus,
   ShoppingCart,
@@ -86,75 +84,78 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 
   return (
           <main className="flex-1 flex flex-col px-8 py-6 overflow-y-auto">
-            {/* Cabecera del Módulo de Inventario */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 text-[#FF5C1B] flex items-center justify-center shadow-xs">
-                  <Boxes className="w-5 h-5" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
-                    Catálogo e Inventario Mayorista
-                  </h1>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">
-                    Control de existencias bicanal, precios al mayor en USD y equivalentes BCV
-                  </p>
-                </div>
+            {/* Cabecera Limpia del Módulo de Inventario */}
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                  Catálogo e Inventario Mayorista
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Control de existencias bicanal, precios al mayor en USD y equivalentes BCV
+                </p>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setActiveModule('invoicing')}
-                  className="px-4 py-2 rounded-xl border border-gray-200 dark:border-[#28354D] hover:bg-gray-50 dark:hover:bg-[#161F33] bg-white dark:bg-[#0E1422] text-xs font-bold text-gray-700 dark:text-slate-200 flex items-center gap-2 transition shadow-2xs cursor-pointer group"
+                  className="btn-secondary"
                 >
-                  <FilePlus className="w-4 h-4 text-gray-500 dark:text-slate-400 group-hover:text-[#FF5C1B] transition-colors" />
+                  <Plus className="w-3.5 h-3.5" />
                   <span>Nueva Factura</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setActiveModule('receiving')}
-                  className="bg-[#FF5C1B] hover:bg-[#ff4600] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-orange-500/20 transition cursor-pointer group"
+                  className="btn-primary"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
                   <span>Ingresar Mercancía</span>
                 </button>
               </div>
             </div>
 
-            {/* Selector de Canal: Solo Mayorista vs Catálogo General */}
+            {/* Segmented Control: Solo Mayorista vs Catálogo General */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-1.5 p-1 bg-gray-100 dark:bg-[#0E1422] rounded-xl border border-transparent dark:border-[#1E293B] text-xs font-bold w-fit">
+              <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-[#12192B] rounded-lg border border-slate-200/80 dark:border-[#1E293B] text-xs font-semibold">
                 <button
+                  type="button"
                   onClick={() => setCatalogFilterMode('wholesale')}
-                  className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition cursor-pointer ${
+                  className={`h-8 px-3 rounded-md flex items-center gap-2 transition-all duration-150 cursor-pointer ${
                     catalogFilterMode === 'wholesale'
-                      ? 'bg-[#FF5C1B] text-white shadow-md shadow-orange-500/20'
-                      : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#161F33] text-slate-900 dark:text-white shadow-2xs border border-slate-200/70 dark:border-[#28354D]'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white border border-transparent'
                   }`}
                   title="Ver únicamente los repuestos marcados como disponibles en mayorista"
                 >
                   <Store className="w-3.5 h-3.5" />
                   <span>Disponibles en Mayorista</span>
-                  <span className={`px-1.5 py-0.2 rounded-full font-mono text-[10px] ${
-                    catalogFilterMode === 'wholesale' ? 'bg-black/25 text-white' : 'bg-gray-200 dark:bg-[#1E293B] text-gray-700 dark:text-slate-300'
+                  <span className={`px-1.5 py-0.5 rounded-full font-mono tabular-nums text-[10px] leading-none font-semibold ${
+                    catalogFilterMode === 'wholesale'
+                      ? 'bg-[#FF5C1B] text-white'
+                      : 'bg-slate-200/80 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                   }`}>
                     {products.filter(p => p.isWholesale).length.toLocaleString()}
                   </span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setCatalogFilterMode('all')}
-                  className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition cursor-pointer ${
+                  className={`h-8 px-3 rounded-md flex items-center gap-2 transition-all duration-150 cursor-pointer ${
                     catalogFilterMode === 'all'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-                      : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#161F33] text-slate-900 dark:text-white shadow-2xs border border-slate-200/70 dark:border-[#28354D]'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white border border-transparent'
                   }`}
                   title="Ver todos los repuestos del Cotizador para habilitar piezas al canal mayorista"
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>Catálogo General Sotomayor</span>
-                  <span className={`px-1.5 py-0.2 rounded-full font-mono text-[10px] ${
-                    catalogFilterMode === 'all' ? 'bg-black/25 text-white' : 'bg-gray-200 dark:bg-[#1E293B] text-gray-700 dark:text-slate-300'
+                  <span className={`px-1.5 py-0.5 rounded-full font-mono tabular-nums text-[10px] leading-none font-semibold ${
+                    catalogFilterMode === 'all'
+                      ? 'bg-[#FF5C1B] text-white'
+                      : 'bg-slate-200/80 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                   }`}>
                     {products.length.toLocaleString()}
                   </span>
@@ -163,7 +164,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
             </div>
 
             {/* Pills de Categorías con Stock Crítico destacado */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-4 text-xs">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-3.5 text-xs">
               {categoryTabs.map(
                 (tab) => {
                   const isActive = activeCategoryTab === tab;
@@ -173,18 +174,19 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                   if (isCritical) {
                     return (
                       <button
+                        type="button"
                         key={tab}
                         onClick={() => setActiveCategoryTab(tab)}
-                        className={`px-3.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 border transition cursor-pointer shrink-0 ${
+                        className={`h-7 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition-all duration-150 active:scale-[0.98] cursor-pointer shrink-0 ${
                           isActive
-                            ? 'bg-red-500 text-white border-red-500 shadow-sm'
-                            : 'bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/40 hover:bg-red-100 dark:hover:bg-red-900/40'
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-rose-50 dark:bg-rose-950/35 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50'
                         }`}
                       >
-                        <AlertTriangle className="w-3.5 h-3.5" />
+                        <AlertTriangle className="w-3 h-3" />
                         <span>Stock Crítico</span>
-                        <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                          isActive ? 'bg-black/25 text-white' : 'bg-red-200/60 dark:bg-red-900/60 text-red-700 dark:text-red-300'
+                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono tabular-nums font-semibold ${
+                          isActive ? 'bg-black/20 text-white' : 'bg-rose-200/70 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200'
                         }`}>
                           {criticalCount}
                         </span>
@@ -194,12 +196,13 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 
                   return (
                     <button
+                      type="button"
                       key={tab}
                       onClick={() => setActiveCategoryTab(tab)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border shrink-0 ${
+                      className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer border shrink-0 ${
                         isActive
-                          ? 'bg-gray-900 dark:bg-[#161F33] text-white border-gray-900 dark:border-[#28354D] shadow-xs'
-                          : 'bg-white dark:bg-[#161F33]/40 text-gray-600 dark:text-slate-400 border-gray-200 dark:border-[#1E293B] hover:bg-gray-50 dark:hover:bg-[#161F33] hover:text-gray-900 dark:hover:text-white'
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white font-semibold'
+                          : 'bg-white dark:bg-[#0E1422] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#1E293B] hover:border-slate-300 dark:hover:border-[#28354D] hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {tab}
@@ -210,16 +213,16 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
             </div>
 
             {/* Barra de Filtros Secundaria */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 {/* Filtro Marca */}
                 <select
                   value={selectedSupplier}
                   onChange={(e) => setSelectedSupplier(e.target.value)}
-                  className="text-xs border border-gray-200 dark:border-[#1E293B] rounded-xl px-3 py-1.5 bg-white dark:bg-[#0E1422] text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-[#161F33] focus:outline-none focus:border-orange-500 cursor-pointer shadow-2xs"
+                  className="h-8 text-xs border border-slate-200 dark:border-[#1E293B] rounded-lg px-2.5 bg-white dark:bg-[#0E1422] text-slate-700 dark:text-slate-300 font-medium hover:border-slate-300 dark:hover:border-[#28354D] focus:outline-none focus:border-[#FF5C1B] cursor-pointer shadow-2xs transition"
                 >
                   {suppliersList.map(sup => (
-                    <option key={sup} value={sup} className="bg-white dark:bg-[#0E1422] text-gray-900 dark:text-slate-200">
+                    <option key={sup} value={sup} className="bg-white dark:bg-[#0E1422] text-slate-900 dark:text-slate-200">
                       {sup === 'Todos' ? 'Marca: Todas las Marcas' : `Marca: ${sup}`}
                     </option>
                   ))}
@@ -229,38 +232,39 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                 <select
                   value={selectedStockLevel}
                   onChange={(e) => setSelectedStockLevel(e.target.value)}
-                  className="text-xs border border-gray-200 dark:border-[#1E293B] rounded-xl px-3 py-1.5 bg-white dark:bg-[#0E1422] text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-[#161F33] focus:outline-none focus:border-orange-500 cursor-pointer shadow-2xs"
+                  className="h-8 text-xs border border-slate-200 dark:border-[#1E293B] rounded-lg px-2.5 bg-white dark:bg-[#0E1422] text-slate-700 dark:text-slate-300 font-medium hover:border-slate-300 dark:hover:border-[#28354D] focus:outline-none focus:border-[#FF5C1B] cursor-pointer shadow-2xs transition"
                 >
-                  <option value="Todos" className="bg-white dark:bg-[#0E1422] text-gray-900 dark:text-slate-200">Nivel de Stock: Todos</option>
-                  <option value="Alto" className="bg-white dark:bg-[#0E1422] text-gray-900 dark:text-slate-200">Nivel de Stock: Óptimo</option>
-                  <option value="Bajo" className="bg-white dark:bg-[#0E1422] text-gray-900 dark:text-slate-200">Nivel de Stock: Bajo / Crítico</option>
-                  <option value="Agotado" className="bg-white dark:bg-[#0E1422] text-gray-900 dark:text-slate-200">Nivel de Stock: Agotado</option>
+                  <option value="Todos" className="bg-white dark:bg-[#0E1422] text-slate-900 dark:text-slate-200">Nivel de Stock: Todos</option>
+                  <option value="Alto" className="bg-white dark:bg-[#0E1422] text-slate-900 dark:text-slate-200">Nivel de Stock: Óptimo</option>
+                  <option value="Bajo" className="bg-white dark:bg-[#0E1422] text-slate-900 dark:text-slate-200">Nivel de Stock: Bajo / Crítico</option>
+                  <option value="Agotado" className="bg-white dark:bg-[#0E1422] text-slate-900 dark:text-slate-200">Nivel de Stock: Agotado</option>
                 </select>
 
                 {/* Filtro Categoría */}
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="text-xs border border-gray-200 dark:border-[#1E293B] rounded-xl px-3 py-1.5 bg-white dark:bg-[#0E1422] text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-[#161F33] focus:outline-none focus:border-orange-500 cursor-pointer shadow-2xs"
+                  className="h-8 text-xs border border-slate-200 dark:border-[#1E293B] rounded-lg px-2.5 bg-white dark:bg-[#0E1422] text-slate-700 dark:text-slate-300 font-medium hover:border-slate-300 dark:hover:border-[#28354D] focus:outline-none focus:border-[#FF5C1B] cursor-pointer shadow-2xs transition"
                 >
                   {categoriesList.map(cat => (
-                    <option key={cat} value={cat} className="bg-white dark:bg-[#0E1422] text-gray-900 dark:text-slate-200">
+                    <option key={cat} value={cat} className="bg-white dark:bg-[#0E1422] text-slate-900 dark:text-slate-200">
                       {cat === 'Todas' ? 'Categoría: Todas' : `Categoría: ${cat}`}
                     </option>
                   ))}
                 </select>
 
-                <span className="text-xs text-gray-500 dark:text-slate-400 font-medium ml-2">
-                  Mostrando <b>{filteredProducts.length.toLocaleString()}</b> repuestos
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium ml-1.5">
+                  Mostrando <b className="font-mono tabular-nums text-slate-700 dark:text-slate-200">{filteredProducts.length.toLocaleString()}</b> repuestos
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={handleExportCsv}
-                  className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#0E1422] hover:bg-gray-50 dark:hover:bg-[#161F33] border border-gray-200 dark:border-[#1E293B] text-xs font-bold text-gray-700 dark:text-slate-200 flex items-center gap-2 transition cursor-pointer shadow-2xs group"
+                  className="btn-secondary h-8 px-3"
                 >
-                  <Download className="w-3.5 h-3.5 text-gray-500 dark:text-slate-400 group-hover:text-[#FF5C1B] transition-colors" />
+                  <Download className="w-3.5 h-3.5" />
                   <span>Exportar CSV</span>
                 </button>
               </div>
@@ -406,7 +410,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 
                             {/* Columna 4: Categoría */}
                             <td className="py-3 px-3 whitespace-nowrap">
-                              <span className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-[#161F33] border border-transparent dark:border-[#28354D] text-gray-700 dark:text-slate-300 font-medium text-[11px]">
+                              <span className="soft-badge-blue rounded-md">
                                 {product.category}
                               </span>
                             </td>
@@ -414,39 +418,38 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                             {/* Columna 5: SWITCH DISPONIBLE EN MAYORISTA */}
                             <td className="py-3 px-3 text-center whitespace-nowrap">
                               <button
+                                type="button"
                                 onClick={(e) => handleToggleWholesale(product, e)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer shadow-2xs ${
+                                className={`transition-all duration-150 active:scale-[0.97] cursor-pointer ${
                                   product.isWholesale
-                                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
-                                    : 'bg-gray-100 dark:bg-[#161F33] text-gray-500 dark:text-slate-400 border-gray-200 dark:border-[#28354D] hover:bg-gray-200/80 dark:hover:bg-[#1e2a44]'
+                                    ? 'soft-badge-emerald hover:brightness-95'
+                                    : 'soft-badge-neutral hover:brightness-95'
                                 }`}
                                 title={product.isWholesale ? 'Habilitado en Mayorista (Clic para desactivar)' : 'Solo en Detal (Clic para habilitar al Mayor)'}
                               >
-                                <span className={`w-2 h-2 rounded-full ${product.isWholesale ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400 dark:bg-slate-500'}`} />
+                                <span className={`w-1.5 h-1.5 rounded-full ${product.isWholesale ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'}`} />
                                 <span>{product.isWholesale ? 'Mayorista' : 'Solo Detal'}</span>
                               </button>
                             </td>
 
-                            {/* Columna 6: Stock Mayorista */}
+                            {/* Columna 6: Stock Mayorista (soft-pill badge) */}
                             <td className="py-3 px-3 whitespace-nowrap">
                               <div className="flex flex-col gap-0.5">
-                                <div className="flex items-center gap-1.5">
-                                  <Boxes className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                                  <span
-                                    className={`font-mono font-bold text-xs ${
-                                      wStock === 0
-                                        ? 'text-red-500'
-                                        : wStock <= product.minStock
-                                        ? 'text-amber-500'
-                                        : 'text-emerald-500'
-                                    }`}
-                                  >
-                                    {wStock} unds. ({wStock === 0 ? 'Agotado' : wStock <= product.minStock ? 'Bajo' : 'Óptimo'})
-                                  </span>
-                                </div>
+                                <span
+                                  className={`font-mono tabular-nums w-fit ${
+                                    wStock === 0
+                                      ? 'soft-badge-rose'
+                                      : wStock <= product.minStock
+                                      ? 'soft-badge-amber'
+                                      : 'soft-badge-emerald'
+                                  }`}
+                                >
+                                  <AlertTriangle className={`w-3 h-3 shrink-0 ${wStock > product.minStock ? 'hidden' : ''}`} />
+                                  {wStock} unds. ({wStock === 0 ? 'Agotado' : wStock <= product.minStock ? 'Bajo' : 'Óptimo'})
+                                </span>
                                 {catalogFilterMode === 'all' && (
-                                  <div className="text-[10px] text-gray-400 dark:text-slate-400 pl-5">
-                                    Detal: <b className="font-mono text-gray-600 dark:text-slate-300">{product.retailStock ?? 0}</b> unds.
+                                  <div className="text-[10px] text-slate-400 dark:text-slate-400 pl-1">
+                                    Detal: <b className="font-mono tabular-nums text-slate-600 dark:text-slate-300">{product.retailStock ?? 0}</b> unds.
                                   </div>
                                 )}
                               </div>
@@ -457,14 +460,14 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                               <>
                                 {/* Columna: Costo en el Cotizador */}
                                 <td className="py-3 px-3 whitespace-nowrap">
-                                  <span className="font-mono font-bold text-xs text-gray-900 dark:text-white">
+                                  <span className="font-mono tabular-nums font-semibold text-xs text-slate-800 dark:text-slate-200">
                                     ${(product.retailCost ?? product.cost ?? 0).toFixed(2)}
                                   </span>
                                 </td>
 
                                 {/* Columna: Precio de Venta al Detal */}
                                 <td className="py-3 px-3 whitespace-nowrap">
-                                  <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
+                                  <span className="font-mono tabular-nums font-semibold text-xs text-emerald-700 dark:text-emerald-400">
                                     ${(product.retailPrice ?? product.price ?? 0).toFixed(2)}
                                   </span>
                                 </td>
@@ -472,7 +475,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                             ) : (
                               /* Columna: Costo Mayorista */
                               <td className="py-3 px-3 whitespace-nowrap">
-                                <span className={`font-mono font-bold text-xs ${wCost > 0 && wPrice <= wCost ? 'text-amber-500 dark:text-amber-400 font-extrabold' : 'text-gray-900 dark:text-white'}`}>
+                                <span className={`font-mono tabular-nums font-semibold text-xs ${wCost > 0 && wPrice <= wCost ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'}`}>
                                   ${wCost.toFixed(2)}
                                 </span>
                               </td>
@@ -483,29 +486,30 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                               <div className="flex items-center justify-end gap-1.5">
                                 {wCost > 0 && wPrice <= wCost && (
                                   <span
-                                    title={`⚠️ Margen negativo: Precio ($${wPrice.toFixed(2)}) menor o igual al Costo ($${wCost.toFixed(2)})`}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-800 animate-pulse"
+                                    title={`Margen negativo: Precio ($${wPrice.toFixed(2)}) menor o igual al Costo ($${wCost.toFixed(2)})`}
+                                    className="soft-badge-rose text-[10px] py-0.5 px-1.5"
                                   >
-                                    <AlertTriangle className="w-3 h-3 text-rose-500 shrink-0" />
+                                    <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                                     Pérdida
                                   </span>
                                 )}
-                                <div className={`font-black text-sm ${wCost > 0 && wPrice <= wCost ? 'text-rose-600 dark:text-rose-400' : 'text-gray-900 dark:text-white'}`}>
+                                <div className={`font-mono tabular-nums font-semibold text-[13px] ${wCost > 0 && wPrice <= wCost ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
                                   ${wPrice.toFixed(2)}
                                 </div>
                               </div>
-                              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+                              <div className="text-[10.5px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                                 Bs. {(wPrice * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               </div>
                             </td>
 
-                            {/* Columna 9: Acciones Rápidas */}
+                            {/* Columna 9: Acciones Rápidas (minimal square icon buttons) */}
                             <td className="py-3 pl-2 pr-4 text-center whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
                                 {/* Configurar Mayorista */}
                                 <button
+                                  type="button"
                                   onClick={() => setEditingWholesaleProduct(product)}
-                                  className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-[#161F33] hover:bg-orange-50 dark:hover:bg-[#1E293B] border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:text-[#FF5C1B] dark:hover:text-[#FF5C1B] flex items-center justify-center transition cursor-pointer"
+                                  className="btn-icon"
                                   title="Configurar Precios, Stock y Parámetros Mayoristas"
                                 >
                                   <Sliders className="w-3.5 h-3.5" />
@@ -513,8 +517,9 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 
                                 {/* Agregar a Factura */}
                                 <button
+                                  type="button"
                                   onClick={() => handleSendToInvoice(product)}
-                                  className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition cursor-pointer"
+                                  className="btn-icon"
                                   title="Agregar a la Factura Mayorista"
                                 >
                                   <ShoppingCart className="w-3.5 h-3.5" />

@@ -34,9 +34,9 @@ function ThemeSelectorModal({
               <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-base font-display font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 Temas y Apariencia del Sistema
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-[#161F33] text-[#FF5C1B] border border-orange-200 dark:border-[#28354D]">
+                <span className="text-[10px] font-mono tabular-nums font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-[#161F33] text-[#FF5C1B] border border-orange-200 dark:border-[#28354D]">
                   6 Estilos
                 </span>
               </h2>
@@ -119,7 +119,7 @@ function ThemeSelectorModal({
                     <span className="text-2xl">{t.emoji}</span>
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md"
+                        className="text-[10px] font-mono tabular-nums font-bold px-2 py-0.5 rounded-md"
                         style={{
                           backgroundColor: `${t.colors.primary}20`,
                           color: t.colors.primary,
@@ -162,7 +162,7 @@ function ThemeSelectorModal({
                       <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.primary }} title="Color Primario" />
                       <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.accent }} title="Acento" />
                     </div>
-                    <span className="text-[10px] font-mono font-bold" style={{ color: t.colors.primary }}>
+                    <span className="text-[10px] font-mono tabular-nums font-bold" style={{ color: t.colors.primary }}>
                       {t.colors.primary}
                     </span>
                   </div>

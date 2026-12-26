@@ -120,7 +120,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                     placeholder="Ej. J-12345678-9"
                     value={newClientForm.rif}
                     onChange={(e) => setNewClientForm({ ...newClientForm, rif: e.target.value })}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono uppercase bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums uppercase bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
                 <div>
@@ -231,7 +231,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                     placeholder="Ej. V-14.892.120"
                     value={newSellerForm.cedula}
                     onChange={(e) => setNewSellerForm({ ...newSellerForm, cedula: e.target.value })}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono uppercase bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums uppercase bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
 
@@ -246,7 +246,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                     placeholder="Ej. 0414-1234567"
                     value={newSellerForm.phone}
                     onChange={(e) => setNewSellerForm({ ...newSellerForm, phone: e.target.value })}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
               </div>
@@ -328,13 +328,13 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 {sellerToDelete.cedula && (
                   <div className="flex items-center justify-between">
                     <span className="text-gray-500 dark:text-slate-400 font-medium">Cédula:</span>
-                    <span className="font-mono text-gray-800 dark:text-slate-200">{sellerToDelete.cedula}</span>
+                    <span className="font-mono tabular-nums text-gray-800 dark:text-slate-200">{sellerToDelete.cedula}</span>
                   </div>
                 )}
                 {sellerToDelete.phone && (
                   <div className="flex items-center justify-between">
                     <span className="text-gray-500 dark:text-slate-400 font-medium">Teléfono:</span>
-                    <span className="font-mono text-gray-800 dark:text-slate-200">{sellerToDelete.phone}</span>
+                    <span className="font-mono tabular-nums text-gray-800 dark:text-slate-200">{sellerToDelete.phone}</span>
                   </div>
                 )}
               </div>
@@ -401,13 +401,13 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
               <div className="p-3 bg-amber-50/60 dark:bg-[#161F33] rounded-xl border border-amber-200 dark:border-[#28354D] space-y-2">
                 <div className="flex justify-between text-gray-600 dark:text-slate-300">
                   <span>Total Facturado Histórico:</span>
-                  <span className="font-mono font-bold text-gray-900 dark:text-white">
+                  <span className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">
                     ${clientBlockedWarning.totalBilled.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between text-gray-600 dark:text-slate-300">
                   <span>Saldo Pendiente por Cobrar:</span>
-                  <span className={`font-mono font-bold ${clientBlockedWarning.pendingDebt > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                  <span className={`font-mono tabular-nums font-bold ${clientBlockedWarning.pendingDebt > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     ${clientBlockedWarning.pendingDebt.toFixed(2)}
                   </span>
                 </div>
@@ -476,10 +476,10 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 ¿Estás seguro de que deseas eliminar a <strong className="text-gray-900 dark:text-white">{clientToDelete.name}</strong> de la cartera de clientes?
               </p>
 
-              <div className="p-3 bg-gray-50 dark:bg-[#161F33] rounded-xl border border-gray-200 dark:border-[#28354D] space-y-1">
+              <div className="p-3 bg-gray-50 dark:bg-[#161F33] rounded-lg border border-slate-200 dark:border-[#28354D] space-y-1">
                 <div className="flex justify-between">
                   <span className="text-gray-500 dark:text-slate-400">RIF:</span>
-                  <span className="font-mono font-semibold text-gray-800 dark:text-slate-200">{clientToDelete.rif}</span>
+                  <span className="font-mono tabular-nums font-semibold text-gray-800 dark:text-slate-200">{clientToDelete.rif}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500 dark:text-slate-400">Ciudad:</span>
@@ -488,7 +488,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 {clientToDelete.phone && (
                   <div className="flex justify-between">
                     <span className="text-gray-500 dark:text-slate-400">Teléfono:</span>
-                    <span className="font-mono text-gray-800 dark:text-slate-200">{clientToDelete.phone}</span>
+                    <span className="font-mono tabular-nums text-gray-800 dark:text-slate-200">{clientToDelete.phone}</span>
                   </div>
                 )}
               </div>
@@ -555,7 +555,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                       <h3 className="font-bold text-base text-gray-900 dark:text-white">
                         Expediente de Cliente: {c.name}
                       </h3>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#1E293B] text-gray-600 dark:text-slate-300 font-semibold border border-gray-200 dark:border-[#28354D]">
+                      <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#1E293B] text-gray-600 dark:text-slate-300 font-semibold border border-gray-200 dark:border-[#28354D]">
                         {c.rif}
                       </span>
                     </div>
@@ -594,10 +594,10 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider block">
                     Total Facturado
                   </span>
-                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono mt-0.5">
+                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono tabular-nums mt-0.5">
                     ${totalBilled.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
-                  <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono">
+                  <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                     Bs. {(totalBilled * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -606,7 +606,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider block">
                     Total Cobrado / Abonos
                   </span>
-                  <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+                  <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums mt-0.5">
                     ${totalPaid.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80">
@@ -618,10 +618,10 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider block">
                     Saldo Pendiente (CxC)
                   </span>
-                  <div className={`text-base font-bold font-mono mt-0.5 ${totalPending > 0.009 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                  <div className={`text-base font-bold font-mono tabular-nums mt-0.5 ${totalPending > 0.009 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     ${totalPending.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
-                  <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono">
+                  <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                     Bs. {(totalPending * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -630,7 +630,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider block">
                     Facturas Emitidas
                   </span>
-                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono mt-0.5">
+                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono tabular-nums mt-0.5">
                     {clientInvoices.length} docs
                   </div>
                   <span className={`text-[10px] font-semibold ${overdueCount > 0 ? 'text-red-500' : 'text-gray-400 dark:text-slate-500'}`}>
@@ -702,26 +702,26 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setPreviewInvoice(inv)}
-                                  className="font-bold text-[#FF5C1B] hover:underline font-mono text-left cursor-pointer flex items-center gap-1"
+                                  className="font-bold text-[#FF5C1B] hover:underline font-mono tabular-nums text-left cursor-pointer flex items-center gap-1"
                                 >
                                   <span>{inv.id}</span>
                                   <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                                 </button>
-                                <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-gray-100 dark:bg-[#161F33] text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-[#28354D]">
+                                <span className="text-[10px] font-mono tabular-nums px-1 py-0.2 rounded bg-gray-100 dark:bg-[#161F33] text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-[#28354D]">
                                   N° {formatInvoiceDisplayNumber(inv.id)}
                                 </span>
                               </div>
                             </td>
 
                             {/* Emisión */}
-                            <td className="py-2.5 px-2 whitespace-nowrap text-gray-700 dark:text-slate-300 font-mono text-[11px]">
+                            <td className="py-2.5 px-2 whitespace-nowrap text-gray-700 dark:text-slate-300 font-mono tabular-nums text-[11px]">
                               {inv.date}
                             </td>
 
                             {/* Vencimiento */}
                             <td className="py-2.5 px-2 whitespace-nowrap text-[11px]">
                               {inv.dueDate ? (
-                                <span className={isOverdue ? 'text-red-600 dark:text-red-400 font-semibold font-mono' : 'text-gray-500 dark:text-slate-400 font-mono'}>
+                                <span className={isOverdue ? 'text-red-600 dark:text-red-400 font-semibold font-mono tabular-nums' : 'text-gray-500 dark:text-slate-400 font-mono tabular-nums'}>
                                   {inv.dueDate}
                                 </span>
                               ) : (
@@ -740,17 +740,17 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                             </td>
 
                             {/* Total $ */}
-                            <td className="py-2.5 px-2 text-right font-mono font-bold text-gray-900 dark:text-white">
+                            <td className="py-2.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 dark:text-white">
                               ${inv.totalUsd.toFixed(2)}
                             </td>
 
                             {/* Abonado $ */}
-                            <td className="py-2.5 px-2 text-right font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                            <td className="py-2.5 px-2 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">
                               ${paidUsd.toFixed(2)}
                             </td>
 
                             {/* Saldo $ */}
-                            <td className={`py-2.5 px-2 text-right font-mono font-bold ${pendingUsd > 0.009 ? 'text-red-600 dark:text-red-400' : 'text-gray-400 dark:text-slate-500'}`}>
+                            <td className={`py-2.5 px-2 text-right font-mono tabular-nums font-bold ${pendingUsd > 0.009 ? 'text-red-600 dark:text-red-400' : 'text-gray-400 dark:text-slate-500'}`}>
                               ${pendingUsd.toFixed(2)}
                             </td>
 
@@ -774,7 +774,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setPreviewInvoice(inv)}
-                                className="p-1.5 rounded-lg border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#161F33] cursor-pointer transition"
+                                className="btn-icon"
                                 title="Ver documento / Imprimir formato oficial"
                               >
                                 <Printer className="w-3.5 h-3.5" />
@@ -791,12 +791,12 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
               {/* Footer */}
               <div className="pt-4 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between shrink-0 mt-4 text-xs">
                 <span className="text-gray-400 dark:text-slate-500">
-                  Tasa cambiaria oficial: <strong className="font-mono text-gray-700 dark:text-slate-300">Bs. {bcvRate.toFixed(2)}</strong>
+                  Tasa cambiaria oficial: <strong className="font-mono tabular-nums text-gray-700 dark:text-slate-300">Bs. {bcvRate.toFixed(2)}</strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => setClientHistoryModal(null)}
-                  className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-[#161F33] hover:bg-gray-200 dark:hover:bg-[#1e2a44] text-gray-800 dark:text-white font-semibold transition cursor-pointer"
+                  className="btn-secondary transition cursor-pointer"
                 >
                   Cerrar Expediente
                 </button>
@@ -869,7 +869,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                         Ventas Concretadas: {s.name}
                       </h3>
                       {s.cedula && (
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#1E293B] text-gray-600 dark:text-slate-300 font-semibold border border-gray-200 dark:border-[#28354D]">
+                        <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#1E293B] text-gray-600 dark:text-slate-300 font-semibold border border-gray-200 dark:border-[#28354D]">
                           C.I. {s.cedula}
                         </span>
                       )}
@@ -906,7 +906,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider block">
                     Ventas Concretadas ($)
                   </span>
-                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono mt-0.5">
+                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono tabular-nums mt-0.5">
                     ${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <span className="text-[10px] text-gray-400 dark:text-slate-500">
@@ -918,7 +918,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider block">
                     Comisión Por Pagar ($)
                   </span>
-                  <div className="text-base font-bold text-amber-700 dark:text-amber-400 font-mono mt-0.5">
+                  <div className="text-base font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums mt-0.5">
                     ${commissionToPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <span className="text-[10px] text-amber-600 dark:text-amber-400">
@@ -930,7 +930,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider block">
                     Comisión Ya Pagada ($)
                   </span>
-                  <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 font-mono mt-0.5">
+                  <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums mt-0.5">
                     ${commissionAlreadyPaid.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
@@ -942,7 +942,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                   <span className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider block">
                     En Créditos ($)
                   </span>
-                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono mt-0.5">
+                  <div className="text-base font-bold text-gray-900 dark:text-white font-mono tabular-nums mt-0.5">
                     ${commissionInCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <span className="text-[10px] text-gray-400 dark:text-slate-500">
@@ -1015,7 +1015,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                     ) : (
                       filteredInvoices.map(inv => (
                         <tr key={inv.id} className="hover:bg-gray-50/70 dark:hover:bg-[#161F33]/40 transition">
-                          <td className="py-3 px-3 font-mono font-bold text-gray-900 dark:text-white">
+                          <td className="py-3 px-3 font-mono tabular-nums font-bold text-gray-900 dark:text-white">
                             {inv.id}
                           </td>
                           <td className="py-3 px-3 text-gray-500 dark:text-slate-400 whitespace-nowrap">
@@ -1023,7 +1023,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                           </td>
                           <td className="py-3 px-3">
                             <div className="font-semibold text-gray-800 dark:text-slate-200">{inv.clientName}</div>
-                            <div className="text-[10px] text-gray-400 dark:text-slate-500 font-mono">{inv.clientRif}</div>
+                            <div className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">{inv.clientRif}</div>
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap">
                             <span className="font-medium text-gray-700 dark:text-slate-300">{inv.paymentCondition}</span>
@@ -1031,13 +1031,13 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                               <div className="text-[10px] text-gray-400 dark:text-slate-500">Vence: {inv.dueDate}</div>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-right font-bold text-gray-900 dark:text-white font-mono">
+                          <td className="py-3 px-3 text-right font-bold text-gray-900 dark:text-white font-mono tabular-nums">
                             ${inv.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
-                          <td className="py-3 px-3 text-center font-mono text-gray-600 dark:text-slate-400">
+                          <td className="py-3 px-3 text-center font-mono tabular-nums text-gray-600 dark:text-slate-400">
                             {inv.commissionRate || 5}%
                           </td>
-                          <td className="py-3 px-3 text-right font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                          <td className="py-3 px-3 text-right font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                             ${(inv.commissionUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
                           <td className="py-3 px-3 text-center whitespace-nowrap">
@@ -1092,7 +1092,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                             <button
                               type="button"
                               onClick={() => setPreviewInvoice(inv)}
-                              className="p-1.5 rounded-lg border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#161F33] cursor-pointer transition"
+                              className="btn-icon"
                               title="Ver factura formal / Imprimir"
                             >
                               <Printer className="w-3.5 h-3.5" />
@@ -1108,12 +1108,12 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
               {/* Footer del Modal */}
               <div className="pt-4 mt-4 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between text-xs shrink-0 flex-wrap gap-2">
                 <span className="text-gray-500 dark:text-slate-400">
-                  Mostrando <strong className="text-gray-900 dark:text-white font-mono">{filteredInvoices.length}</strong> de <strong className="text-gray-900 dark:text-white font-mono">{sellerInvoices.length}</strong> ventas • Subtotal en lista: <strong className="text-gray-900 dark:text-white font-mono">${filteredTotal.toFixed(2)} USD</strong> (Por Pagar: <strong className="text-amber-600 dark:text-amber-400 font-mono">${filteredToPay.toFixed(2)} USD</strong> • Ya Pagada: <strong className="text-emerald-600 dark:text-emerald-400 font-mono">${filteredPaid.toFixed(2)} USD</strong>)
+                  Mostrando <strong className="text-gray-900 dark:text-white font-mono tabular-nums">{filteredInvoices.length}</strong> de <strong className="text-gray-900 dark:text-white font-mono tabular-nums">{sellerInvoices.length}</strong> ventas • Subtotal en lista: <strong className="text-gray-900 dark:text-white font-mono tabular-nums">${filteredTotal.toFixed(2)} USD</strong> (Por Pagar: <strong className="text-amber-600 dark:text-amber-400 font-mono tabular-nums">${filteredToPay.toFixed(2)} USD</strong> • Ya Pagada: <strong className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">${filteredPaid.toFixed(2)} USD</strong>)
                 </span>
                 <button
                   type="button"
                   onClick={() => setSellerSalesHistoryModal(null)}
-                  className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-[#161F33] hover:bg-gray-200 dark:hover:bg-[#1e2a44] text-gray-800 dark:text-white font-semibold transition cursor-pointer"
+                  className="btn-secondary transition cursor-pointer"
                 >
                   Cerrar
                 </button>

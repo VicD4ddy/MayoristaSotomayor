@@ -2,10 +2,220 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+}
+
+/* Precision ERP Component Tokens (theme-aware across all 6 themes) */
+@layer components {
+  .btn-primary {
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    background-color: #FF5C1B;
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid transparent;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: #ff4600;
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-primary:focus-visible {
+    box-shadow: 0 0 0 3px rgba(255, 92, 27, 0.28);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    background-color: #FFFFFF;
+    color: #1E293B;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-secondary:focus-visible {
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.22);
+  }
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  :where(.dark, .dark *) .btn-secondary {
+    background-color: #161F33;
+    border-color: #28354D;
+    color: #E2E8F0;
+  }
+  :where(.dark, .dark *) .btn-secondary:hover:not(:disabled) {
+    background-color: #1E293B;
+    border-color: #3B4D6E;
+    color: #FFFFFF;
+  }
+
+  .btn-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-icon:hover:not(:disabled) {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
+  }
+  .btn-icon:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .btn-icon:focus-visible {
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.22);
+  }
+  :where(.dark, .dark *) .btn-icon {
+    background-color: #161F33;
+    border-color: #28354D;
+    color: #94A3B8;
+  }
+  :where(.dark, .dark *) .btn-icon:hover:not(:disabled) {
+    background-color: #1E293B;
+    border-color: #3B4D6E;
+    color: #FFFFFF;
+  }
+
+  .soft-badge-emerald,
+  .soft-badge-rose,
+  .soft-badge-amber,
+  .soft-badge-blue,
+  .soft-badge-neutral {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    border-width: 1px;
+    border-style: solid;
+    white-space: nowrap;
+  }
+
+  .soft-badge-emerald {
+    background-color: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #047857;
+  }
+  :where(.dark, .dark *) .soft-badge-emerald {
+    background-color: rgba(6, 78, 59, 0.35);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #6EE7B7;
+  }
+
+  .soft-badge-rose {
+    background-color: #FFF1F2;
+    border-color: #FECDD3;
+    color: #BE123C;
+  }
+  :where(.dark, .dark *) .soft-badge-rose {
+    background-color: rgba(136, 19, 55, 0.35);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #FDA4AF;
+  }
+
+  .soft-badge-amber {
+    background-color: #FFFBEB;
+    border-color: #FDE68A;
+    color: #B45309;
+  }
+  :where(.dark, .dark *) .soft-badge-amber {
+    background-color: rgba(120, 53, 15, 0.35);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #FCD34D;
+  }
+
+  .soft-badge-blue {
+    background-color: #EFF6FF;
+    border-color: #DBEAFE;
+    color: #1D4ED8;
+  }
+  :where(.dark, .dark *) .soft-badge-blue {
+    background-color: rgba(30, 58, 138, 0.35);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #93C5FD;
+  }
+
+  .soft-badge-neutral {
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+    color: #475569;
+  }
+  :where(.dark, .dark *) .soft-badge-neutral {
+    background-color: #161F33;
+    border-color: #28354D;
+    color: #94A3B8;
   }
 }
 
@@ -117,12 +327,17 @@ html.dark body {
 }
 
 /* Brand Primary Accents (Cyan / Cobalt) */
+[data-theme="deep-cobalt"] .btn-primary,
 [data-theme="deep-cobalt"] .bg-\[\#FF5C1B\] {
   background-color: #06B6D4 !important;
 }
+[data-theme="deep-cobalt"] .btn-primary:hover:not(:disabled),
 [data-theme="deep-cobalt"] .hover\:bg-\[\#ff4600\]:hover,
 [data-theme="deep-cobalt"] .hover\:bg-\[\#e04d12\]:hover {
   background-color: #0891B2 !important;
+}
+[data-theme="deep-cobalt"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.3) !important;
 }
 [data-theme="deep-cobalt"] .text-\[\#FF5C1B\] {
   color: #38BDF8 !important;
@@ -185,12 +400,17 @@ html.dark body {
 }
 
 /* Brand Primary Accents (Emerald) */
+[data-theme="emerald-stealth"] .btn-primary,
 [data-theme="emerald-stealth"] .bg-\[\#FF5C1B\] {
   background-color: #10B981 !important;
 }
+[data-theme="emerald-stealth"] .btn-primary:hover:not(:disabled),
 [data-theme="emerald-stealth"] .hover\:bg-\[\#ff4600\]:hover,
 [data-theme="emerald-stealth"] .hover\:bg-\[\#e04d12\]:hover {
   background-color: #059669 !important;
+}
+[data-theme="emerald-stealth"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3) !important;
 }
 [data-theme="emerald-stealth"] .text-\[\#FF5C1B\] {
   color: #34D399 !important;
@@ -254,12 +474,17 @@ html.dark body {
 }
 
 /* Brand Primary Accents (Midnight Amber) */
+[data-theme="midnight-amber"] .btn-primary,
 [data-theme="midnight-amber"] .bg-\[\#FF5C1B\] {
   background-color: #F59E0B !important;
 }
+[data-theme="midnight-amber"] .btn-primary:hover:not(:disabled),
 [data-theme="midnight-amber"] .hover\:bg-\[\#ff4600\]:hover,
 [data-theme="midnight-amber"] .hover\:bg-\[\#e04d12\]:hover {
   background-color: #D97706 !important;
+}
+[data-theme="midnight-amber"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3) !important;
 }
 [data-theme="midnight-amber"] .text-\[\#FF5C1B\] {
   color: #FBBF24 !important;
@@ -331,12 +556,17 @@ html.dark body {
 }
 
 /* Brand Primary Accents (Amber Gold) */
+[data-theme="warm-stone"] .btn-primary,
 [data-theme="warm-stone"] .bg-\[\#FF5C1B\] {
   background-color: #D97706 !important;
 }
+[data-theme="warm-stone"] .btn-primary:hover:not(:disabled),
 [data-theme="warm-stone"] .hover\:bg-\[\#ff4600\]:hover,
 [data-theme="warm-stone"] .hover\:bg-\[\#e04d12\]:hover {
   background-color: #B45309 !important;
+}
+[data-theme="warm-stone"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.3) !important;
 }
 [data-theme="warm-stone"] .text-\[\#FF5C1B\] {
   color: #D97706 !important;
@@ -352,28 +582,28 @@ html.dark body {
    5. TEMA: CORPORATE NORDIC ICE & DEEP COBALT (LIGHT)
 ======================================================== */
 [data-theme="nordic-ice"] body {
-  background-color: #E8F0F8 !important;
+  background-color: #F6F8FB !important;
   color: #0F172A !important;
   background-image: none !important;
 }
-[data-theme="nordic-ice"] ::-webkit-scrollbar-track { background: #F0F4F8 !important; }
+[data-theme="nordic-ice"] ::-webkit-scrollbar-track { background: #F1F5F9 !important; }
 [data-theme="nordic-ice"] ::-webkit-scrollbar-thumb { background: #CBD5E1 !important; }
 [data-theme="nordic-ice"] ::-webkit-scrollbar-thumb:hover { background: #94A3B8 !important; }
 
 /* Canvas */
 [data-theme="nordic-ice"] .bg-\[\#F8F9FA\],
 [data-theme="nordic-ice"] main {
-  background-color: #E8F0F8 !important;
+  background-color: #F6F8FB !important;
 }
 
 /* Sidebar & Header */
 [data-theme="nordic-ice"] aside#sidebar {
-  background-color: #EDF4F9 !important;
-  border-color: #D8E4EE !important;
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
 }
 [data-theme="nordic-ice"] header {
-  background-color: rgba(237, 244, 249, 0.95) !important;
-  border-color: #D8E4EE !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #E2E8F0 !important;
 }
 
 /* Cards & Surfaces */
@@ -382,10 +612,10 @@ html.dark body {
 }
 [data-theme="nordic-ice"] .bg-gray-50,
 [data-theme="nordic-ice"] thead tr {
-  background-color: #EFF6FF !important;
+  background-color: #F8FAFC !important;
 }
 [data-theme="nordic-ice"] .bg-gray-100 {
-  background-color: #E2E8F0 !important;
+  background-color: #F1F5F9 !important;
 }
 
 /* Borders */
@@ -407,22 +637,27 @@ html.dark body {
   color: #475569 !important;
 }
 
-/* Brand Primary Accents (Cobalt Blue) */
+/* Brand Primary Accents (Deep Cobalt #2947A9 matching visual reference) */
+[data-theme="nordic-ice"] .btn-primary,
 [data-theme="nordic-ice"] .bg-\[\#FF5C1B\] {
-  background-color: #2563EB !important;
+  background-color: #2947A9 !important;
 }
+[data-theme="nordic-ice"] .btn-primary:hover:not(:disabled),
 [data-theme="nordic-ice"] .hover\:bg-\[\#ff4600\]:hover,
 [data-theme="nordic-ice"] .hover\:bg-\[\#e04d12\]:hover {
-  background-color: #1D4ED8 !important;
+  background-color: #1F388A !important;
+}
+[data-theme="nordic-ice"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(41, 71, 169, 0.28) !important;
 }
 [data-theme="nordic-ice"] .text-\[\#FF5C1B\] {
-  color: #2563EB !important;
+  color: #2947A9 !important;
 }
 [data-theme="nordic-ice"] .border-\[\#FF5C1B\] {
-  border-color: #2563EB !important;
+  border-color: #2947A9 !important;
 }
 [data-theme="nordic-ice"] .focus\:border-\[\#FF5C1B\]:focus {
-  border-color: #2563EB !important;
+  border-color: #2947A9 !important;
 }
 
 /* ========================================================
@@ -485,12 +720,17 @@ html.dark body {
 }
 
 /* Brand Primary Accents (Tangerine Sotomayor) */
+[data-theme="pure-alabaster"] .btn-primary,
 [data-theme="pure-alabaster"] .bg-\[\#FF5C1B\] {
   background-color: #F97316 !important;
 }
+[data-theme="pure-alabaster"] .btn-primary:hover:not(:disabled),
 [data-theme="pure-alabaster"] .hover\:bg-\[\#ff4600\]:hover,
 [data-theme="pure-alabaster"] .hover\:bg-\[\#e04d12\]:hover {
   background-color: #EA580C !important;
+}
+[data-theme="pure-alabaster"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3) !important;
 }
 [data-theme="pure-alabaster"] .text-\[\#FF5C1B\] {
   color: #F97316 !important;

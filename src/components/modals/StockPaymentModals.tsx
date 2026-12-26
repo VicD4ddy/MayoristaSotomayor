@@ -128,7 +128,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
               <div className="space-y-3 text-xs">
                 <div className="p-3 bg-gray-50 dark:bg-[#161F33] rounded-lg border border-gray-200/60 dark:border-[#28354D]">
                   <div className="font-bold text-gray-900 dark:text-white">{stockModalProduct.product.name}</div>
-                  <div className="text-gray-500 dark:text-slate-400 font-mono mt-0.5">
+                  <div className="text-gray-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
                     SKU: {stockModalProduct.product.sku} • Stock Actual: {stockModalProduct.product.stock} und
                   </div>
                 </div>
@@ -141,7 +141,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                           <div className="font-semibold text-gray-800 dark:text-slate-200">{h.type}</div>
                           <div className="text-[11px] text-gray-400 dark:text-slate-500">{h.date} • {h.user}</div>
                         </div>
-                        <span className="font-mono font-bold text-gray-900 dark:text-white">{h.qty} und</span>
+                        <span className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">{h.qty} und</span>
                       </div>
                     ))}
                   {stockHistory.filter(h => h.sku === stockModalProduct.product.sku).length === 0 && (
@@ -156,7 +156,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/60 dark:border-[#28354D]">
                   <div className="font-bold text-gray-900 dark:text-white">{stockModalProduct.product.name}</div>
                   <div className="text-gray-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-2">
-                    <span>SKU: <span className="font-mono text-[#FF5C1B]">{stockModalProduct.product.sku}</span></span>
+                    <span>SKU: <span className="font-mono tabular-nums text-[#FF5C1B]">{stockModalProduct.product.sku}</span></span>
                     <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800/40">
                       Stock Mayorista: {stockModalProduct.product.wholesaleStock ?? stockModalProduct.product.stock} unds
                     </span>
@@ -260,7 +260,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     placeholder="Ej. BOS-09812"
                     value={newPartForm.sku}
                     onChange={(e) => setNewPartForm({ ...newPartForm, sku: e.target.value })}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono uppercase bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums uppercase bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
                 <div>
@@ -353,7 +353,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                   Registrar Abono a Factura de Crédito
                 </h3>
                 <p className="text-gray-500 dark:text-slate-400 text-[11px] mt-0.5">
-                  Documento: <span className="font-mono font-bold text-[#FF5C1B]">{paymentModalInvoice.id}</span> • {paymentModalInvoice.clientName}
+                  Documento: <span className="font-mono tabular-nums font-bold text-[#FF5C1B]">{paymentModalInvoice.id}</span> • {paymentModalInvoice.clientName}
                 </p>
               </div>
               <button
@@ -369,16 +369,16 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
               <div>
                 <span className="text-[10px] uppercase text-gray-400 dark:text-slate-400 block font-bold">Monto Total Factura</span>
                 <span className="text-sm font-bold text-gray-800 dark:text-slate-200">${paymentModalInvoice.totalUsd.toFixed(2)} USD</span>
-                <span className="block text-[10px] text-gray-400 dark:text-slate-400 font-mono">
+                <span className="block text-[10px] text-gray-400 dark:text-slate-400 font-mono tabular-nums">
                   Abonado: ${(paymentModalInvoice.amountPaidUsd || 0).toFixed(2)}
                 </span>
               </div>
               <div className="text-right">
                 <span className="text-[10px] uppercase text-gray-400 dark:text-slate-400 block font-bold">Saldo Pendiente Hoy</span>
-                <span className="text-base font-black text-[#FF5C1B]">
+                <span className="text-base font-bold text-[#FF5C1B]">
                   ${(paymentModalInvoice.balancePendingUsd !== undefined ? paymentModalInvoice.balancePendingUsd : paymentModalInvoice.totalUsd).toFixed(2)} USD
                 </span>
-                <span className="block text-[11px] font-mono text-gray-600 dark:text-slate-300 font-bold">
+                <span className="block text-[11px] font-mono tabular-nums text-gray-600 dark:text-slate-300 font-bold">
                   Bs. {((paymentModalInvoice.balancePendingUsd !== undefined ? paymentModalInvoice.balancePendingUsd : paymentModalInvoice.totalUsd) * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="text-[9px] text-gray-400 dark:text-slate-500 block font-normal">
@@ -472,7 +472,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     placeholder="Ej. REF-849201"
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
               </div>
@@ -523,7 +523,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                   Historial de Abonos y Pagos
                 </h3>
                 <p className="text-gray-500 dark:text-slate-400 text-[11px] mt-0.5">
-                  Factura: <span className="font-mono font-bold text-[#FF5C1B]">{paymentHistoryInvoice.id}</span> • {paymentHistoryInvoice.clientName}
+                  Factura: <span className="font-mono tabular-nums font-bold text-[#FF5C1B]">{paymentHistoryInvoice.id}</span> • {paymentHistoryInvoice.clientName}
                 </p>
               </div>
               <button
@@ -563,7 +563,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     <div key={p.id || idx} className="p-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-[#161F33] transition">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-gray-900 dark:text-white">{p.id}</span>
+                          <span className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">{p.id}</span>
                           <span className="text-gray-400">•</span>
                           <span className="text-gray-500 dark:text-slate-400">{p.date}</span>
                           <span className="text-gray-400">•</span>
@@ -571,7 +571,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                             {p.method}
                           </span>
                         </div>
-                        <div className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 font-mono">
+                        <div className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
                           Ref: <span className="font-bold text-gray-800 dark:text-slate-200">{p.reference}</span>
                           {p.notes && <span className="text-gray-400 dark:text-slate-500 ml-2 font-sans font-normal">({p.notes})</span>}
                         </div>
@@ -582,7 +582,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                           <div className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                             +${p.amountUsd.toFixed(2)}
                           </div>
-                          <div className="text-[10px] text-gray-400 dark:text-slate-400 font-mono">
+                          <div className="text-[10px] text-gray-400 dark:text-slate-400 font-mono tabular-nums">
                             Bs. {p.amountVed.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </div>
                         </div>
@@ -656,7 +656,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
               <div className="bg-gray-50 dark:bg-[#12192B] border border-gray-200 dark:border-[#1E293B] rounded-xl p-3.5 space-y-2">
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-mono font-bold text-xs text-[#FF5C1B] mr-2">
+                    <span className="font-mono tabular-nums font-bold text-xs text-[#FF5C1B] mr-2">
                       {expressActivationModalProduct.sku}
                     </span>
                     <span className="font-semibold text-gray-900 dark:text-white">
@@ -671,19 +671,19 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                 <div className="grid grid-cols-3 gap-2 pt-1 border-t border-gray-200/60 dark:border-[#1E293B]">
                   <div className="bg-white dark:bg-[#0E1422] p-2 rounded-lg border border-gray-100 dark:border-[#1E293B]">
                     <span className="block text-[10px] text-gray-400 dark:text-slate-500">Costo Cotizador</span>
-                    <span className="font-mono font-bold text-gray-800 dark:text-slate-200">
+                    <span className="font-mono tabular-nums font-bold text-gray-800 dark:text-slate-200">
                       ${((expressActivationModalProduct.retailCost ?? expressActivationModalProduct.cost) || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="bg-white dark:bg-[#0E1422] p-2 rounded-lg border border-gray-100 dark:border-[#1E293B]">
                     <span className="block text-[10px] text-gray-400 dark:text-slate-500">Precio Detal</span>
-                    <span className="font-mono font-bold text-gray-800 dark:text-slate-200">
+                    <span className="font-mono tabular-nums font-bold text-gray-800 dark:text-slate-200">
                       ${((expressActivationModalProduct.retailPrice ?? expressActivationModalProduct.price) || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="bg-white dark:bg-[#0E1422] p-2 rounded-lg border border-gray-100 dark:border-[#1E293B]">
                     <span className="block text-[10px] text-gray-400 dark:text-slate-500">Stock Detal</span>
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                       {expressActivationModalProduct.retailStock ?? 0} unds
                     </span>
                   </div>
@@ -710,11 +710,11 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                       min="0"
                       value={expressForm.suggestedPrice}
                       onChange={(e) => setExpressForm(prev => ({ ...prev, suggestedPrice: parseFloat(e.target.value) || 0 }))}
-                      className="w-full pl-7 pr-3 py-2 border border-gray-200 dark:border-[#28354D] rounded-lg font-mono font-bold text-gray-900 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
+                      className="w-full pl-7 pr-3 py-2 border border-gray-200 dark:border-[#28354D] rounded-lg font-mono tabular-nums font-bold text-gray-900 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
                     />
                   </div>
                   <p className="mt-1 text-[10px] text-gray-400 dark:text-slate-500">
-                    Equivalente: <span className="font-mono text-gray-700 dark:text-slate-300 font-semibold">Bs. {((expressForm.suggestedPrice || 0) * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    Equivalente: <span className="font-mono tabular-nums text-gray-700 dark:text-slate-300 font-semibold">Bs. {((expressForm.suggestedPrice || 0) * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </p>
                 </div>
 
@@ -751,7 +751,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                             initialStock: prev.initialStock === prev.billQty ? val : Math.max(val, prev.initialStock)
                           }));
                         }}
-                        className="w-full text-center py-2 font-mono font-bold text-gray-900 dark:text-white bg-transparent focus:outline-none"
+                        className="w-full text-center py-2 font-mono tabular-nums font-bold text-gray-900 dark:text-white bg-transparent focus:outline-none"
                       />
                       <button
                         type="button"
@@ -784,7 +784,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                           const val = Math.max(expressForm.billQty, parseInt(e.target.value) || expressForm.billQty);
                           setExpressForm(prev => ({ ...prev, initialStock: val }));
                         }}
-                        className="w-full text-center py-2 font-mono font-bold text-gray-900 dark:text-white bg-transparent focus:outline-none"
+                        className="w-full text-center py-2 font-mono tabular-nums font-bold text-gray-900 dark:text-white bg-transparent focus:outline-none"
                       />
                     </div>
                     <p className="mt-1 text-[9px] text-gray-400 dark:text-slate-500">
@@ -834,7 +834,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
                     Pedidos en Espera y Borradores
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-mono">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-mono tabular-nums">
                       {drafts.length} {drafts.length === 1 ? 'borrador' : 'borradores'}
                     </span>
                   </h3>
@@ -867,17 +867,17 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                   {drafts.map(draft => (
                     <div
                       key={draft.id}
-                      className="p-3.5 rounded-xl border border-gray-200 dark:border-[#1E293B] bg-white dark:bg-[#12192B] hover:border-amber-400 dark:hover:border-amber-600 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+                      className="p-3.5 rounded-lg border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#12192B] hover:border-amber-400 dark:hover:border-amber-600 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/40">
+                          <span className="font-mono tabular-nums font-bold text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/40">
                             {draft.id}
                           </span>
                           <span className="text-xs font-bold text-gray-900 dark:text-white">
                             {draft.clientName || 'Cliente no definido'}
                           </span>
-                          <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono">
+                          <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                             • {draft.date}
                           </span>
                         </div>
@@ -886,7 +886,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                           <span>•</span>
                           <span>Ítems: <strong className="text-gray-700 dark:text-slate-300">{draft.itemsCount} repuesto(s)</strong></span>
                           <span>•</span>
-                          <span>Total: <strong className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">${draft.totalUsd.toFixed(2)}</strong></span>
+                          <span>Total: <strong className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums font-bold">${draft.totalUsd.toFixed(2)}</strong></span>
                         </div>
                       </div>
 
@@ -975,7 +975,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     value={newProductInvoiceForm.sku}
                     onChange={e => setNewProductInvoiceForm(prev => ({ ...prev, sku: e.target.value.toUpperCase() }))}
                     placeholder="Ej. MOOG-ES3456"
-                    className="w-full px-3 py-2 text-xs font-mono font-bold uppercase border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full px-3 py-2 text-xs font-mono tabular-nums font-bold uppercase border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
 
@@ -1043,7 +1043,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                       value={newProductInvoiceForm.cost}
                       onChange={e => setNewProductInvoiceForm(prev => ({ ...prev, cost: e.target.value }))}
                       placeholder="0.00"
-                      className="w-full pl-7 pr-3 py-2 text-xs font-mono border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                      className="w-full pl-7 pr-3 py-2 text-xs font-mono tabular-nums border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                     />
                   </div>
                 </div>
@@ -1062,7 +1062,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                       value={newProductInvoiceForm.price}
                       onChange={e => setNewProductInvoiceForm(prev => ({ ...prev, price: e.target.value }))}
                       placeholder="0.00"
-                      className="w-full pl-7 pr-3 py-2 text-xs font-mono font-bold border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                      className="w-full pl-7 pr-3 py-2 text-xs font-mono tabular-nums font-bold border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                     />
                   </div>
                 </div>
@@ -1080,7 +1080,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     required
                     value={newProductInvoiceForm.wholesaleStock}
                     onChange={e => setNewProductInvoiceForm(prev => ({ ...prev, wholesaleStock: e.target.value }))}
-                    className="w-full px-3 py-2 text-xs font-mono font-bold text-center border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full px-3 py-2 text-xs font-mono tabular-nums font-bold text-center border border-gray-200 dark:border-[#28354D] rounded-lg bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
                   />
                   <span className="block mt-0.5 text-[10px] text-gray-400">Existencias físicas iniciales</span>
                 </div>
@@ -1095,7 +1095,7 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     required
                     value={newProductInvoiceForm.quantityToInvoice}
                     onChange={e => setNewProductInvoiceForm(prev => ({ ...prev, quantityToInvoice: e.target.value }))}
-                    className="w-full px-3 py-2 text-xs font-mono font-bold text-center border border-[#FF5C1B]/50 rounded-lg bg-orange-50/40 dark:bg-[#161F33] text-[#FF5C1B] focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full px-3 py-2 text-xs font-mono tabular-nums font-bold text-center border border-[#FF5C1B]/50 rounded-lg bg-orange-50/40 dark:bg-[#161F33] text-[#FF5C1B] focus:outline-none focus:border-[#FF5C1B]"
                   />
                   <span className="block mt-0.5 text-[10px] text-gray-400">Se agregará al carrito actual</span>
                 </div>

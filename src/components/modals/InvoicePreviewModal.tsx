@@ -82,7 +82,7 @@ const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
                   type="button"
                   onClick={handlePrintPdfDocument}
                   title={`Guardar como PDF: ${getDocumentPdfTitle(previewInvoice)}.pdf`}
-                  className="px-3.5 py-1.5 rounded-xl border border-gray-200 font-bold text-gray-700 flex items-center gap-1.5 hover:bg-gray-50 cursor-pointer shadow-2xs transition"
+                  className="h-8 px-3 rounded-lg border border-slate-200 bg-white font-semibold text-xs text-slate-700 flex items-center gap-1.5 hover:bg-slate-50 cursor-pointer shadow-2xs active:scale-[0.98] transition"
                 >
                   <Printer className="w-3.5 h-3.5 text-gray-600" />
                   <span>Imprimir / Guardar PDF</span>
@@ -304,7 +304,7 @@ const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
                   sendWhatsApp(text, previewInvoice.clientPhone);
                   showToast('Documento enviado a WhatsApp');
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-2 cursor-pointer shadow-sm transition"
+                className="h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer active:scale-[0.98] transition shadow-2xs"
               >
                 <WhatsAppIcon className="w-4 h-4" />
                 <span>Enviar por WhatsApp</span>
@@ -315,7 +315,7 @@ const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
                   type="button"
                   onClick={handlePrintPdfDocument}
                   title={`Guardar como PDF: ${getDocumentPdfTitle(previewInvoice)}.pdf`}
-                  className="px-4 py-2 rounded-xl bg-[#235836] hover:bg-[#1b442a] text-white font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition"
+                  className="h-9 px-4 rounded-lg bg-[#235836] hover:bg-[#1b442a] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition shadow-2xs"
                 >
                   <Printer className="w-4 h-4 text-white" />
                   <span>Imprimir / Guardar PDF</span>
@@ -324,7 +324,7 @@ const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setPreviewInvoice(null)}
-                  className="px-4 py-2 rounded-xl bg-gray-900 hover:bg-black text-white font-bold cursor-pointer transition shadow-2xs"
+                  className="h-9 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer active:scale-[0.98] transition shadow-2xs"
                 >
                   Cerrar
                 </button>

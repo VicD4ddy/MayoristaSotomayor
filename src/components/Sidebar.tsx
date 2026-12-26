@@ -7,7 +7,7 @@ import usersAnimation from 'react-useanimations/lib/users';
 import shoppingBagAnimation from 'react-useanimations/lib/shoppingBag';
 import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import activityAnimation from 'react-useanimations/lib/activity';
-import { Moon, Palette, Sun } from 'lucide-react';
+import { Moon, Palette, Plus, Sun } from 'lucide-react';
 import type { ModuleId, ThemeConfig, ThemeId } from '../types';
 
 export interface SidebarProps {
@@ -40,16 +40,17 @@ const Sidebar: React.FC<SidebarProps> = ({
   return (
       <div className="w-64 shrink-0 relative z-30">
         <aside
-          className="fixed top-0 bottom-0 left-0 w-64 px-3 bg-white dark:bg-[#0E1422] border-r border-gray-200 dark:border-[#1E293B] flex flex-col justify-between py-4 z-40 transition-colors"
+          id="sidebar"
+          className="fixed top-0 bottom-0 left-0 w-64 px-3 bg-white dark:bg-[#0E1422] border-r border-slate-200 dark:border-[#1E293B] flex flex-col justify-between py-4 z-40 transition-colors"
         >
-          <div className="flex flex-col gap-4 w-full">
+          <div className="flex flex-col gap-3.5 w-full">
             {/* Logo Oficial Repuestos Sotomayor Mayorista */}
             <div
               onClick={() => setActiveModule('inventory')}
-              className={`flex items-center justify-center cursor-pointer group py-2 px-3 rounded-xl transition ${
+              className={`flex items-center justify-center cursor-pointer group py-2 px-3 rounded-lg transition ${
                 isDarkMode
                   ? 'bg-[#F8FAFC] border border-slate-200/80 shadow-xs hover:bg-white'
-                  : 'hover:bg-gray-50'
+                  : 'hover:bg-slate-50'
               }`}
               title="Repuestos Sotomayor, C.A. - Ir a Inventario"
             >
@@ -60,31 +61,16 @@ const Sidebar: React.FC<SidebarProps> = ({
               />
             </div>
 
-            {/* Botón Naranja de Acción Rápida: Iniciar Nueva Factura */}
-            <UseAnimations
-              animation={fileTextAnimation}
-              size={18}
-              strokeColor="#FFFFFF"
-              interaction="hover-replay"
-              render={(eventProps, animationProps) => (
-                <button
-                  {...eventProps}
-                  onClick={(e) => {
-                    eventProps.onClick?.(e);
-                    setActiveModule('invoicing');
-                  }}
-                  title="Iniciar Nueva Factura"
-                  className="group h-10 rounded-xl bg-[#FF5C1B] hover:bg-[#ff4600] text-white flex items-center transition-all duration-200 shadow-md shadow-orange-500/20 transform active:scale-95 cursor-pointer w-full px-3 gap-2.5 justify-start"
-                >
-                  <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
-                    <span {...animationProps} />
-                  </div>
-                  <span className="text-xs font-bold whitespace-nowrap">
-                    Nueva Factura
-                  </span>
-                </button>
-              )}
-            />
+            {/* Botón Principal de Acción Rápida: Nueva Factura */}
+            <button
+              type="button"
+              onClick={() => setActiveModule('invoicing')}
+              title="Iniciar Nueva Factura"
+              className="btn-primary w-full justify-start px-3"
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span className="whitespace-nowrap">Nueva Factura</span>
+            </button>
 
             {/* Iconos de Navegación Animados */}
             <nav className="flex flex-col gap-1.5 w-full mt-1">
@@ -102,22 +88,22 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('inventory');
                     }}
                     title="Inventario Mayorista"
-                    className={`group w-full h-10 rounded-xl flex items-center transition cursor-pointer px-3 justify-between ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] cursor-pointer px-3 justify-between border ${
                       activeModule === 'inventory'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 flex items-center justify-center">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Inventario y Stock
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-200 dark:bg-[#1E293B] text-gray-700 dark:text-slate-300">
-                      {productsCount}
+                    <span className="font-mono tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300">
+                      {productsCount.toLocaleString()}
                     </span>
                   </button>
                 )}
@@ -137,17 +123,17 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('invoicing');
                     }}
                     title="Emitir Facturas / Notas Mayoristas"
-                    className={`group w-full h-10 rounded-xl flex items-center transition relative cursor-pointer px-3 justify-between ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] relative cursor-pointer px-3 justify-between border ${
                       activeModule === 'invoicing'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 relative flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 relative flex items-center justify-center transition-transform duration-200 ">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Facturación Mayorista
                       </span>
                     </div>
@@ -174,17 +160,17 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('receiving');
                     }}
                     title="Ingreso de Mercancía / Compras"
-                    className={`group w-full h-10 rounded-xl flex items-center transition cursor-pointer px-3 justify-start ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] cursor-pointer px-3 justify-start border ${
                       activeModule === 'receiving'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 ">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Recepción de Lotes
                       </span>
                     </div>
@@ -206,22 +192,22 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('cxc');
                     }}
                     title="Cuentas por Cobrar & Abonos"
-                    className={`group w-full h-10 rounded-xl flex items-center transition relative cursor-pointer px-3 justify-between ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] relative cursor-pointer px-3 justify-between border ${
                       activeModule === 'cxc'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 relative flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 relative flex items-center justify-center">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Cuentas por Cobrar
                       </span>
                     </div>
                     {pendingInvoicesCount > 0 && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-400">
+                      <span className="soft-badge-rose font-mono tabular-nums text-[10px] py-0.5 px-1.5">
                         {pendingInvoicesCount} pend.
                       </span>
                     )}
@@ -243,17 +229,17 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('commissions');
                     }}
                     title="Comisiones de Vendedores"
-                    className={`group w-full h-10 rounded-xl flex items-center transition cursor-pointer px-3 justify-start ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] cursor-pointer px-3 justify-start border ${
                       activeModule === 'commissions'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 ">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Comisiones Vendedores
                       </span>
                     </div>
@@ -275,17 +261,17 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('analytics');
                     }}
                     title="Estadísticas y Analítica de Negocio"
-                    className={`group w-full h-10 rounded-xl flex items-center transition cursor-pointer px-3 justify-start ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] cursor-pointer px-3 justify-start border ${
                       activeModule === 'analytics'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 ">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Estadísticas y Analítica
                       </span>
                     </div>
@@ -307,21 +293,21 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setActiveModule('clients');
                     }}
                     title="Cartera de Clientes Mayoristas"
-                    className={`group w-full h-10 rounded-xl flex items-center transition cursor-pointer px-3 justify-between ${
+                    className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] cursor-pointer px-3 justify-between border ${
                       activeModule === 'clients'
-                        ? 'bg-gray-100 dark:bg-[#161F33] text-gray-900 dark:text-white border border-transparent dark:border-[#28354D] font-bold shadow-2xs'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#161F33]'
+                        ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 flex items-center justify-center">
                         <span {...animationProps} />
                       </div>
-                      <span className="text-xs font-semibold truncate group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                      <span className="text-xs truncate transition-colors">
                         Cartera de Clientes
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-[#1E293B] text-gray-600 dark:text-slate-300">
+                    <span className="soft-badge-blue font-mono tabular-nums text-[10px] py-0.5 px-1.5">
                       {clientsCount}
                     </span>
                   </button>
@@ -331,33 +317,37 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Iconos y Opciones Inferiores */}
-          <div className="flex flex-col gap-2 w-full pt-3 border-t border-gray-100 dark:border-[#1E293B]">
+          <div className="flex flex-col gap-2 w-full pt-3 border-t border-slate-100 dark:border-[#1E293B]">
             {/* Botón para Abrir Selector de 6 Temas */}
             <button
+              type="button"
               onClick={() => setThemeModalOpen(true)}
               title="Personalizar Tema (6 temas disponibles)"
-              className="group h-10 rounded-xl flex items-center transition cursor-pointer w-full px-3 gap-2.5 justify-start bg-gray-100 dark:bg-[#161F33] text-gray-700 dark:text-slate-200 hover:bg-gray-200 dark:hover:bg-[#1c2842] border border-gray-200 dark:border-[#28354D]"
+              className="group h-11 rounded-lg flex items-center transition-all duration-150 active:scale-[0.98] cursor-pointer w-full px-3 gap-2.5 justify-start bg-slate-50/90 dark:bg-[#161F33] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E293B] border border-slate-200 dark:border-[#28354D]"
             >
-              <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+              <div className="shrink-0 flex items-center justify-center">
                 <Palette className="w-4 h-4 text-[#FF5C1B]" />
               </div>
               <div className="flex items-center justify-between w-full min-w-0">
                 <div className="flex flex-col text-left truncate">
-                  <span className="text-xs font-semibold text-gray-700 dark:text-slate-200 truncate">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                     Temas del Sistema
                   </span>
-                  <span className="text-[10px] text-gray-400 dark:text-slate-400 font-mono truncate">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                     {activeTheme.name}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-200 dark:bg-[#1E293B] text-gray-700 dark:text-[#FF5C1B]">
+                <span className="font-mono tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#28354D] text-slate-600 dark:text-slate-300">
                   6
                 </span>
               </div>
             </button>
 
-            {/* Selector Rápido de Modo Oscuro / Modo Claro */}
+            {/* Interruptor Físico (Toggle Switch) de Modo Claro / Oscuro */}
             <button
+              type="button"
+              role="switch"
+              aria-checked={isDarkMode}
               onClick={() => {
                 if (activeTheme.isDark) {
                   setCurrentThemeId('nordic-ice');
@@ -368,32 +358,36 @@ const Sidebar: React.FC<SidebarProps> = ({
                 }
               }}
               title={isDarkMode ? 'Cambiar a Modo Claro (Nordic Ice)' : 'Cambiar a Modo Oscuro (Deep Cobalt)'}
-              className={`group h-10 rounded-xl flex items-center transition cursor-pointer w-full px-3 gap-2.5 justify-start ${
-                isDarkMode
-                  ? 'bg-[#161F33] text-amber-400 border border-[#28354D] hover:bg-[#1c2842]'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
-              }`}
+              className="group h-9 rounded-lg flex items-center justify-between transition-all duration-150 cursor-pointer w-full px-3 gap-2.5 bg-slate-50/90 dark:bg-[#161F33] hover:bg-slate-100 dark:hover:bg-[#1E293B] border border-slate-200 dark:border-[#28354D]"
             >
-              <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
+              <div className="flex items-center gap-2 min-w-0">
                 {isDarkMode ? (
-                  <Moon className="w-4 h-4 text-amber-400 fill-amber-400/20" />
+                  <Moon className="w-4 h-4 text-amber-400 shrink-0" />
                 ) : (
-                  <Sun className="w-4 h-4 text-amber-500" />
+                  <Sun className="w-4 h-4 text-slate-600 shrink-0" />
                 )}
-              </div>
-              <div className="flex items-center justify-between w-full min-w-0">
-                <span className="text-xs font-semibold text-gray-700 dark:text-slate-200 truncate">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
                   {isDarkMode ? 'Modo Oscuro' : 'Modo Claro'}
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-200 dark:bg-[#1E293B] text-gray-700 dark:text-amber-400">
-                  {isDarkMode ? 'ON' : 'OFF'}
-                </span>
               </div>
+              <span
+                className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors duration-200 ${
+                  isDarkMode
+                    ? 'bg-[#FF5C1B] border-transparent'
+                    : 'bg-slate-300/80 border-slate-300'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-xs transform transition-transform duration-200 mt-[1px] ${
+                    isDarkMode ? 'translate-x-[17px]' : 'translate-x-[1px]'
+                  }`}
+                />
+              </span>
             </button>
 
             {/* Pie de Firma */}
-            <div className="mt-1 pt-2 border-t border-gray-100 dark:border-[#1E293B] px-2 text-[10px] text-gray-400 dark:text-slate-500 flex items-center justify-between">
-              <span className="font-mono">J-07590371-4</span>
+            <div className="mt-1 pt-2 border-t border-slate-100 dark:border-[#1E293B] px-2 text-[10px] text-slate-400 dark:text-slate-500 flex items-center justify-between">
+              <span className="font-mono tabular-nums">J-07590371-4</span>
               <span>Valencia, VE</span>
             </div>
           </div>

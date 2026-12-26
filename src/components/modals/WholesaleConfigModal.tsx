@@ -92,7 +92,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
             )}
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-gray-200 dark:bg-[#0B0F17] text-gray-800 dark:text-orange-400 border border-transparent dark:border-[#28354D]">
+                <span className="font-mono tabular-nums text-[11px] font-bold px-2 py-0.5 rounded bg-gray-200 dark:bg-[#0B0F17] text-gray-800 dark:text-orange-400 border border-transparent dark:border-[#28354D]">
                   {product.sku}
                 </span>
                 {product.supplierLogo ? (
@@ -157,13 +157,13 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
             </div>
             <div className="bg-white/80 dark:bg-[#0E1422] p-2 rounded-lg border border-blue-100 dark:border-[#28354D]">
               <div className="text-[10px] text-gray-500 dark:text-slate-400 font-medium">Costo Detal</div>
-              <div className="text-xs font-bold text-gray-800 dark:text-slate-200 font-mono">
+              <div className="text-xs font-bold text-gray-800 dark:text-slate-200 font-mono tabular-nums">
                 ${(product.retailCost ?? 0).toFixed(2)}
               </div>
             </div>
             <div className="bg-white/80 dark:bg-[#0E1422] p-2 rounded-lg border border-blue-100 dark:border-[#28354D]">
               <div className="text-[10px] text-gray-500 dark:text-slate-400 font-medium">Precio Detal (PVP)</div>
-              <div className="text-xs font-bold text-blue-800 dark:text-blue-400 font-mono">
+              <div className="text-xs font-bold text-blue-800 dark:text-blue-400 font-mono tabular-nums">
                 ${(product.retailPrice ?? 0).toFixed(2)}
               </div>
             </div>
@@ -236,7 +236,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
               min="0"
               value={wholesaleStock}
               onChange={(e) => setWholesaleStock(Math.max(0, parseInt(e.target.value) || 0))}
-              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono font-bold text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums font-bold text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
             />
             <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
               Stock físico destinado exclusivamente a ventas al mayor.
@@ -253,7 +253,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
               min="0"
               value={minStock}
               onChange={(e) => setMinStock(Math.max(0, parseInt(e.target.value) || 0))}
-              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
             />
             <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
               Umbral para notificar stock crítico al mayor.
@@ -264,7 +264,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="font-bold text-gray-700 dark:text-slate-300">Costo Real Mayorista ($ USD)</label>
-              <span className="text-[10px] font-bold font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#0B0F17] text-gray-800 dark:text-slate-300 border border-transparent dark:border-[#28354D]">
+              <span className="text-[10px] font-bold font-mono tabular-nums px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#0B0F17] text-gray-800 dark:text-slate-300 border border-transparent dark:border-[#28354D]">
                 ${wholesaleCost.toFixed(2)} USD
               </span>
             </div>
@@ -274,7 +274,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
               min="0"
               value={wholesaleCost}
               onChange={(e) => setWholesaleCost(Math.max(0, parseFloat(e.target.value) || 0))}
-              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono font-bold text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums font-bold text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
             />
             <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
               Costo real de compra o importación para venta al mayor.
@@ -301,25 +301,25 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
               min="0"
               value={wholesalePrice}
               onChange={(e) => setWholesalePrice(Math.max(0, parseFloat(e.target.value) || 0))}
-              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-emerald-700/60 rounded-lg px-3 py-2 font-mono font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:border-emerald-600"
+              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-emerald-700/60 rounded-lg px-3 py-2 font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:border-emerald-600"
             />
             <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
               Equivalente BCV:{' '}
-              <span className="font-mono font-bold text-gray-700 dark:text-slate-300">Bs. {priceBs}</span>
+              <span className="font-mono tabular-nums font-bold text-gray-700 dark:text-slate-300">Bs. {priceBs}</span>
             </p>
           </div>
         </div>
 
         {/* Resumen de Margen y Ahorro */}
-        <div className="mt-4 p-3 bg-gray-50 dark:bg-[#161F33] rounded-xl border border-gray-200 dark:border-[#28354D] text-xs flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-4 p-3 bg-gray-50 dark:bg-[#161F33] rounded-lg border border-slate-200 dark:border-[#28354D] text-xs flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-gray-500 dark:text-slate-400 font-medium">Ganancia Unitaria:</span>{' '}
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">+${profit.toFixed(2)} USD</span>
+            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">+${profit.toFixed(2)} USD</span>
           </div>
           {retailSavingsPercent && (
             <div className="text-blue-700 dark:text-blue-400 font-medium">
               Ahorro vs Detal:{' '}
-              <span className="font-bold font-mono">
+              <span className="font-bold font-mono tabular-nums">
                 -${retailSavings.toFixed(2)} USD ({retailSavingsPercent}%)
               </span>
             </div>
@@ -331,7 +331,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-gray-200 dark:border-[#28354D] text-gray-700 dark:text-slate-300 bg-white dark:bg-[#161F33] hover:bg-gray-50 dark:hover:bg-[#1E293B] font-bold cursor-pointer transition text-xs"
+            className="px-4 py-2 rounded-lg border border-slate-200 dark:border-[#28354D] text-gray-700 dark:text-slate-300 bg-white dark:bg-[#161F33] hover:bg-gray-50 dark:hover:bg-[#1E293B] font-bold cursor-pointer transition text-xs"
           >
             Cancelar
           </button>
@@ -346,7 +346,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
                 minStock,
               });
             }}
-            className="px-5 py-2 rounded-xl bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-bold cursor-pointer transition text-xs shadow-md shadow-orange-500/20 flex items-center gap-2"
+            className="px-5 py-2 rounded-xl bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-bold cursor-pointer transition text-xs shadow-2xs flex items-center gap-2"
           >
             <Check className="w-4 h-4" />
             <span>Guardar Configuración Mayorista</span>

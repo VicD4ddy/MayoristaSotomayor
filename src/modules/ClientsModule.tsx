@@ -38,8 +38,9 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setNewClientModalOpen(true)}
-                className="bg-[#FF5C1B] hover:bg-[#ff4600] text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs group transition"
+                className="btn-primary group"
               >
                 <UseAnimations
                   animation={plusToXAnimation}
@@ -87,7 +88,7 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
                   return (
                     <div
                       key={c.id}
-                      className="bg-white dark:bg-[#0E1422] p-5 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs hover:border-gray-300 dark:hover:border-[#28354D] transition flex flex-col justify-between gap-4 group"
+                      className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs hover:border-gray-300 dark:hover:border-[#28354D] transition flex flex-col justify-between gap-4 group"
                     >
                       {/* Header de la tarjeta con nombre, datos y botón eliminar */}
                       <div className="flex items-start justify-between gap-2">
@@ -95,7 +96,7 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
                           <h3 className="font-bold text-sm text-gray-900 dark:text-white truncate" title={c.name}>
                             {c.name}
                           </h3>
-                          <p className="text-xs text-gray-500 dark:text-slate-400 font-mono mt-0.5">
+                          <p className="text-xs text-gray-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
                             RIF: {c.rif} • {c.city}
                           </p>
                           {c.sellerId && (
@@ -107,7 +108,7 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
                             </div>
                           )}
                           {c.phone && (
-                            <p className="text-[11px] text-gray-400 dark:text-slate-500 font-mono mt-0.5">
+                            <p className="text-[11px] text-gray-400 dark:text-slate-500 font-mono tabular-nums mt-0.5">
                               Tel: {c.phone}
                             </p>
                           )}

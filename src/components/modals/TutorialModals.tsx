@@ -49,7 +49,7 @@ const TutorialModals: React.FC<TutorialModalsProps> = ({
                     <h3 className="font-bold text-base text-gray-900 dark:text-white">
                       Centro de Aprendizaje & Tutorial del Sistema
                     </h3>
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950 text-[#FF5C1B] font-semibold border border-orange-200 dark:border-orange-900/40">
+                    <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950 text-[#FF5C1B] font-semibold border border-orange-200 dark:border-orange-900/40">
                       Mayorista Sotomayor
                     </span>
                   </div>
@@ -141,7 +141,7 @@ const TutorialModals: React.FC<TutorialModalsProps> = ({
                         <div className="p-3 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/80 dark:border-[#28354D]">
                           <strong className="text-gray-900 dark:text-white block mb-1">🔍 Búsqueda Rápida Ultraveloz</strong>
                           <p className="text-gray-600 dark:text-slate-300">
-                            Presiona la tecla <kbd className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">/</kbd> en cualquier lugar. Busca por nombre de repuesto, SKU, marca (ej. CLO, MOOG) o número de parte OEM.
+                            Presiona la tecla <kbd className="font-mono tabular-nums bg-gray-200 dark:bg-gray-700 px-1 rounded">/</kbd> en cualquier lugar. Busca por nombre de repuesto, SKU, marca (ej. CLO, MOOG) o número de parte OEM.
                           </p>
                         </div>
                         <div className="p-3 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/80 dark:border-[#28354D]">
@@ -544,15 +544,15 @@ const TutorialModals: React.FC<TutorialModalsProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="p-2.5 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/80 dark:border-[#28354D] flex items-center justify-between">
                           <span className="text-gray-700 dark:text-slate-300">Buscador global rápido:</span>
-                          <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 font-mono text-[11px] font-bold">/</kbd>
+                          <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 font-mono tabular-nums text-[11px] font-bold">/</kbd>
                         </div>
                         <div className="p-2.5 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/80 dark:border-[#28354D] flex items-center justify-between">
                           <span className="text-gray-700 dark:text-slate-300">Cerrar modales o ventanas:</span>
-                          <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 font-mono text-[11px] font-bold">Esc</kbd>
+                          <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 font-mono tabular-nums text-[11px] font-bold">Esc</kbd>
                         </div>
                         <div className="p-2.5 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/80 dark:border-[#28354D] flex items-center justify-between">
                           <span className="text-gray-700 dark:text-slate-300">Confirmar o añadir en listas:</span>
-                          <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 font-mono text-[11px] font-bold">Enter</kbd>
+                          <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 font-mono tabular-nums text-[11px] font-bold">Enter</kbd>
                         </div>
                         <div className="p-2.5 rounded-lg bg-gray-50 dark:bg-[#161F33] border border-gray-200/80 dark:border-[#28354D] flex items-center justify-between">
                           <span className="text-gray-700 dark:text-slate-300">Cambiar esquema de color:</span>
@@ -573,7 +573,7 @@ const TutorialModals: React.FC<TutorialModalsProps> = ({
               <button
                 type="button"
                 onClick={() => setTutorialModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-[#161F33] hover:bg-gray-200 dark:hover:bg-[#1e2a44] text-gray-800 dark:text-white font-semibold transition cursor-pointer"
+                className="btn-secondary transition cursor-pointer"
               >
                 Cerrar Guía
               </button>
@@ -593,7 +593,7 @@ const TutorialModals: React.FC<TutorialModalsProps> = ({
                 <span className="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-[#FF5C1B] font-bold text-[10px] uppercase tracking-wider">
                   {TOUR_STEPS[tourStep].badge}
                 </span>
-                <span className="text-xs text-gray-400 dark:text-slate-500 font-mono">
+                <span className="text-xs text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                   Paso {tourStep + 1} de {TOUR_STEPS.length}
                 </span>
               </div>

@@ -115,15 +115,16 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setDraftsModalOpen(true)}
-                  className="px-3.5 py-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-semibold text-amber-600 dark:text-amber-400 cursor-pointer flex items-center gap-1.5 transition"
+                  className="btn-secondary"
                   title="Ver facturas en espera y borradores guardados"
                 >
-                  <FileText className="w-4 h-4 text-amber-500" />
-                  <span>📂 Pedidos en Espera ({drafts.length})</span>
+                  <FileText className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Pedidos en Espera ({drafts.length})</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveModule('commissions')}
-                  className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#0E1422] border border-gray-200 dark:border-[#1E293B] text-xs font-semibold text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-[#161F33] cursor-pointer flex items-center gap-1.5 transition"
+                  className="btn-secondary"
                 >
                   <UseAnimations
                     animation={activityAnimation}
@@ -140,7 +141,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
               <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                  <span>Modo Borrador Activo: estás editando el pedido en espera <strong className="font-mono bg-amber-200/60 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">{activeDraftId}</strong></span>
+                  <span>Modo Borrador Activo: estás editando el pedido en espera <strong className="font-mono tabular-nums bg-amber-200/60 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">{activeDraftId}</strong></span>
                 </div>
                 <button
                   type="button"
@@ -196,7 +197,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                 {/* Panel Izquierdo: Datos del Cliente, Vendedor y Líneas de Factura */}
                 <div className="lg:col-span-2 space-y-5">
                 {/* Tarjeta de Cabecera de Factura */}
-                <div className="bg-white dark:bg-[#0E1422] p-5 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div className="lg:col-span-2">
                     <label className="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase mb-1">
                       Cliente Mayorista
@@ -328,7 +329,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                 </div>
 
                 {/* Buscador para agregar repuestos a la factura */}
-                <div className="bg-white dark:bg-[#0E1422] p-5 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs">
+                <div className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       Agregar Repuestos al Documento
@@ -376,7 +377,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                                   className="px-3 py-2.5 flex items-center justify-between text-xs hover:bg-white dark:hover:bg-[#161F33] transition"
                                 >
                                   <div>
-                                    <span className="font-mono font-bold text-[#FF5C1B] mr-2">
+                                    <span className="font-mono tabular-nums font-bold text-[#FF5C1B] mr-2">
                                       {prod.sku}
                                     </span>
                                     <span className="text-gray-700 dark:text-slate-200 font-medium">{prod.name}</span>
@@ -476,7 +477,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                         ) : (
                           invoiceCart.map((item, idx) => (
                             <tr key={item.productId} className="hover:bg-gray-50/50 dark:hover:bg-[#161F33]/40">
-                              <td className="py-3 font-mono font-semibold text-[#FF5C1B]">
+                              <td className="py-3 font-mono tabular-nums font-semibold text-[#FF5C1B]">
                                 {item.sku}
                               </td>
                               <td className="py-3 font-medium text-gray-900 dark:text-slate-200">
@@ -504,7 +505,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                               </td>
                               <td className="py-3 text-right">
                                 <div className="inline-flex items-center justify-end relative">
-                                  <span className="text-gray-400 dark:text-slate-500 font-mono text-xs mr-1">$</span>
+                                  <span className="text-gray-400 dark:text-slate-500 font-mono tabular-nums text-xs mr-1">$</span>
                                   <input
                                     type="number"
                                     step="0.01"
@@ -551,12 +552,12 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
 
               {/* Panel Derecho: Liquidación, Totales Bimoneda y Comisión del Vendedor */}
               <div className="space-y-4">
-                <div className="bg-white dark:bg-[#0E1422] p-5 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs space-y-4">
+                <div className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs space-y-4">
                   <div className="flex items-center justify-between border-b border-gray-100 dark:border-[#1E293B] pb-3">
                     <span className="text-xs font-bold uppercase text-gray-400 dark:text-slate-400">
                       Resumen del Documento
                     </span>
-                    <span className="text-xs font-mono font-semibold text-[#FF5C1B]">
+                    <span className="text-xs font-mono tabular-nums font-semibold text-[#FF5C1B]">
                       Tasa BCV: {bcvRate.toFixed(2)}
                     </span>
                   </div>
@@ -596,7 +597,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                   <div className="bg-orange-50/70 dark:bg-[#161F33] border border-orange-200/80 dark:border-[#FF5C1B]/30 rounded-lg p-3 text-xs space-y-1">
                     <div className="flex items-center justify-between font-bold text-orange-950 dark:text-white">
                       <span>Comisión Vendedor ({activeSeller?.name})</span>
-                      <span className="text-[#FF5C1B] font-mono">{invoiceCommissionRate}%</span>
+                      <span className="text-[#FF5C1B] font-mono tabular-nums">{invoiceCommissionRate}%</span>
                     </div>
                     <div className="flex justify-between text-orange-800 dark:text-slate-300">
                       <span>Monto acreditado por esta venta:</span>
@@ -635,7 +636,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                 </div>
 
                 {/* Historial reciente de facturas emitidas */}
-                <div className="bg-white dark:bg-[#0E1422] p-4 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs">
+                <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
                   <h4 className="text-xs font-bold uppercase text-gray-400 dark:text-slate-400 mb-3">
                     Últimas Facturas Emitidas
                   </h4>

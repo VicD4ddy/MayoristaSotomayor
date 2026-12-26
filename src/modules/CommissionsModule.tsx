@@ -50,17 +50,19 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                   Control automático de comisiones por ventas mayoristas cobradas y pendientes en USD ($) y Bolívares (BCV).
                 </p>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setNewSellerModalOpen(true)}
-                  className="bg-[#FF5C1B] hover:bg-[#ff4600] text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs group transition"
+                  className="btn-primary"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
                   <span>Nuevo Vendedor</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => showToast('Reporte de corte de comisiones exportado correctamente')}
-                  className="bg-gray-900 dark:bg-[#161F33] hover:bg-black dark:hover:bg-[#1e2a44] text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs border border-transparent dark:border-[#28354D] group transition"
+                  className="btn-secondary group"
                 >
                   <UseAnimations
                     animation={activityAnimation}
@@ -134,7 +136,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <h3 className="text-xs font-bold text-gray-900 dark:text-white">{seller.name}</h3>
                               {seller.cedula && (
-                                <span className="text-[10px] text-gray-400 font-mono">({seller.cedula})</span>
+                                <span className="text-[10px] text-gray-400 font-mono tabular-nums">({seller.cedula})</span>
                               )}
                             </div>
                             <p className="text-[11px] text-gray-400 dark:text-slate-500">{seller.zone}</p>
@@ -170,7 +172,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                       <div className="space-y-1.5 text-xs border-t border-gray-100 dark:border-[#1E293B] pt-3">
                         <div className="flex justify-between text-gray-500 dark:text-slate-400">
                           <span>Ventas Concretadas:</span>
-                          <span className="font-semibold text-gray-800 dark:text-white font-mono">
+                          <span className="font-semibold text-gray-800 dark:text-white font-mono tabular-nums">
                             ${totalSales.toFixed(2)}
                             <span className="text-[11px] text-gray-400 dark:text-slate-500 ml-1 font-sans">
                               ({sellerInvoices.length} {sellerInvoices.length === 1 ? 'venta' : 'ventas'})
@@ -179,15 +181,15 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                         </div>
                         <div className="flex justify-between text-amber-600 dark:text-amber-400 font-bold">
                           <span>Comisión Por Pagar:</span>
-                          <span className="font-mono">${commissionToPay.toFixed(2)}</span>
+                          <span className="font-mono tabular-nums">${commissionToPay.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold">
                           <span>Comisión Ya Pagada:</span>
-                          <span className="font-mono">${commissionAlreadyPaid.toFixed(2)}</span>
+                          <span className="font-mono tabular-nums">${commissionAlreadyPaid.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between text-gray-500 dark:text-slate-400 text-[11px]">
                           <span>En facturas a crédito:</span>
-                          <span className="font-mono">${commissionInCredit.toFixed(2)}</span>
+                          <span className="font-mono tabular-nums">${commissionInCredit.toFixed(2)}</span>
                         </div>
                       </div>
                     </div>
@@ -195,7 +197,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                     <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-[#1E293B] flex flex-col gap-2">
                       <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
                         <span>Equiv. Por Pagar BCV:</span>
-                        <span className="font-bold text-gray-800 dark:text-amber-400 font-mono">
+                        <span className="font-bold text-gray-800 dark:text-amber-400 font-mono tabular-nums">
                           Bs. {(commissionToPay * bcvRate).toFixed(2)}
                         </span>
                       </div>
@@ -222,7 +224,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
             )}
 
             {/* Tabla Detallada de Facturas y Comisiones Generadas */}
-            <div className="bg-white dark:bg-[#0E1422] rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs overflow-hidden">
+            <div className="bg-white dark:bg-[#0E1422] rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs overflow-hidden">
               <div className="p-4 border-b border-gray-200 dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
                   Desglose de Comisiones por Factura Emitida
@@ -274,7 +276,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                       )
                       .map(inv => (
                         <tr key={inv.id} className="hover:bg-gray-50 dark:hover:bg-[#161F33]/40 transition">
-                          <td className="py-3 px-4 font-mono font-bold text-[#FF5C1B]">{inv.id}</td>
+                          <td className="py-3 px-4 font-mono tabular-nums font-bold text-[#FF5C1B]">{inv.id}</td>
                           <td className="py-3 px-3 text-gray-500 dark:text-slate-400">{inv.date}</td>
                           <td className="py-3 px-3 font-medium text-gray-800 dark:text-slate-200">{inv.clientName}</td>
                           <td className="py-3 px-3 font-semibold text-gray-900 dark:text-white">{inv.sellerName}</td>
@@ -282,7 +284,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                             ${inv.totalUsd.toFixed(2)}
                           </td>
                           <td className="py-3 px-3 text-center">
-                            <span className="bg-gray-100 dark:bg-[#161F33] text-gray-700 dark:text-slate-300 border border-transparent dark:border-[#28354D] px-2 py-0.5 rounded font-mono">
+                            <span className="bg-gray-100 dark:bg-[#161F33] text-gray-700 dark:text-slate-300 border border-transparent dark:border-[#28354D] px-2 py-0.5 rounded font-mono tabular-nums">
                               {inv.commissionRate}%
                             </span>
                           </td>

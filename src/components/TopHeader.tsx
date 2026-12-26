@@ -118,7 +118,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                     ? "Buscar por cliente, RIF, N° factura, vendedor o repuesto en CxC..."
                     : "Buscar repuesto, OEM, marca, categoría..."
                 }
-                className="w-full bg-gray-100/90 dark:bg-[#161F33] hover:bg-gray-100 dark:hover:bg-[#1a253d] focus:bg-white dark:focus:bg-[#161F33] text-xs text-gray-800 dark:text-slate-200 placeholder-gray-400 dark:placeholder-slate-500 pl-9 pr-12 py-2 rounded-full border border-transparent dark:border-[#28354D] focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] focus:outline-none transition shadow-2xs"
+                className="w-full h-9 bg-slate-50/90 dark:bg-[#161F33] hover:bg-slate-100/80 dark:hover:bg-[#1a253d] focus:bg-white dark:focus:bg-[#161F33] text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 pl-9 pr-12 rounded-lg border border-slate-200 dark:border-[#28354D] focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] focus:outline-none transition shadow-2xs"
               />
               <div className="absolute right-3 flex items-center gap-1.5">
                 {(activeModule === 'cxc' ? cxcSearch : searchQuery) ? (
@@ -154,12 +154,12 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                   ? 'Sincronizando operaciones con Supabase...'
                   : 'Modo local (sin conexión a Supabase). Haz clic para reintentar.'
               }
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition shadow-2xs cursor-pointer select-none ${
+              className={`hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-all duration-150 active:scale-[0.98] shadow-2xs cursor-pointer select-none ${
                 supabaseSyncStatus === 'online'
-                  ? 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60'
+                  ? 'bg-emerald-50 hover:bg-emerald-100/80 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/90 dark:border-emerald-800/60'
                   : supabaseSyncStatus === 'syncing'
-                  ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60 animate-pulse'
-                  : 'bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/60'
+                  ? 'bg-amber-50 hover:bg-amber-100/80 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border-amber-200/90 dark:border-amber-800/60 animate-pulse'
+                  : 'bg-rose-50 hover:bg-rose-100/80 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border-rose-200/90 dark:border-rose-800/60'
               }`}
             >
               <span
@@ -185,25 +185,19 @@ const TopHeader: React.FC<TopHeaderProps> = ({
             <button
               type="button"
               onClick={() => setTutorialModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 dark:hover:bg-orange-900/60 border border-orange-200 dark:border-orange-800/60 text-[#FF5C1B] hover:text-[#ff4600] text-xs font-bold transition shadow-2xs hover:shadow-xs cursor-pointer group"
+              className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-amber-50/90 hover:bg-amber-100/80 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 border border-amber-200/90 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-all duration-150 active:scale-[0.98] shadow-2xs cursor-pointer"
               title="Abrir Tutorial y Guía Interactiva del Sistema"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#FF5C1B] group-hover:scale-110 transition-transform" />
+              <BookOpen className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Tutorial</span>
-              <span className="hidden md:inline-block text-[10px] bg-orange-100 dark:bg-orange-900/60 text-[#FF5C1B] px-1.5 py-0.2 rounded-full font-mono">
+              <span className="hidden md:inline-block text-[10px] bg-amber-100/90 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 rounded font-medium leading-none">
                 Guía
               </span>
             </button>
 
             {/* CONMUTADOR INTELIGENTE DE TASA CAMBIARIA (BINANCE P2P / BCV / MANUAL) */}
             <div className="relative">
-              <div className={`hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full border transition shadow-xs ${
-                rateMode === 'binance'
-                  ? 'bg-amber-50 dark:bg-[#1C180A] hover:bg-amber-100/70 dark:hover:bg-[#2A230F] border-amber-300 dark:border-amber-500/40'
-                  : rateMode === 'bcv'
-                  ? 'bg-emerald-50 dark:bg-[#0D241E] hover:bg-emerald-100/70 dark:hover:bg-[#102e26] border-emerald-300 dark:border-emerald-500/40'
-                  : 'bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100/70 dark:hover:bg-orange-900/40 border-orange-300 dark:border-orange-500/40'
-              }`}>
+              <div className="hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg border transition shadow-2xs bg-slate-50/90 hover:bg-slate-100/80 dark:bg-[#161F33] dark:hover:bg-[#1E293B] border-slate-200 dark:border-[#28354D]">
                 <button
                   onClick={() => setRateDropdownOpen(!rateDropdownOpen)}
                   className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
@@ -398,7 +392,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                 setActiveCategoryTab('Stock Crítico');
                 setActiveModule('inventory');
               }}
-              className="w-8 h-8 rounded-full bg-gray-100 dark:bg-[#161F33] hover:bg-gray-200 dark:hover:bg-[#1e2a44] border border-transparent dark:border-[#28354D] flex items-center justify-center text-gray-500 dark:text-slate-300 relative transition cursor-pointer"
+              className="btn-icon relative"
               title="Ver Alertas de Stock Bajo"
             >
               <Bell className="w-4 h-4 text-gray-600 dark:text-slate-300" />

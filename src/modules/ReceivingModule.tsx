@@ -91,8 +91,9 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                 </p>
               </div>
               <button
+                type="button"
                 onClick={handleProcessReceipt}
-                className="bg-[#FF5C1B] hover:bg-[#ff4600] text-white px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 shadow-xs cursor-pointer group transition"
+                className="btn-primary group"
               >
                 <UseAnimations
                   animation={downloadAnimation}
@@ -126,7 +127,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                       type="text"
                       value={receiptRef}
                       onChange={(e) => setReceiptRef(e.target.value)}
-                      className="w-full border border-gray-200 dark:border-[#28354D] rounded-xl px-3.5 py-2.5 text-sm font-mono text-gray-800 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B] transition shadow-2xs"
+                      className="w-full border border-gray-200 dark:border-[#28354D] rounded-xl px-3.5 py-2.5 text-sm font-mono tabular-nums text-gray-800 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B] transition shadow-2xs"
                     />
                   </div>
                   <div className="relative" ref={batchSearchContainerRef}>
@@ -199,7 +200,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                                 >
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2 mb-0.5">
-                                      <span className="font-mono font-bold text-xs text-[#FF5C1B]">{prod.sku}</span>
+                                      <span className="font-mono tabular-nums font-bold text-xs text-[#FF5C1B]">{prod.sku}</span>
                                       {prod.supplierLogo ? (
                                         <div
                                           title={prod.supplier}
@@ -315,7 +316,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                                   setQuickRowDropdownOpen(false);
                                 }
                               }}
-                              className="w-full min-w-[140px] border border-orange-400 dark:border-orange-500/50 rounded-lg px-3 py-2 text-sm font-mono font-bold text-gray-900 dark:text-white bg-white dark:bg-[#0E1422] focus:outline-none focus:ring-2 focus:ring-[#FF5C1B]/50 transition shadow-2xs"
+                              className="w-full min-w-[140px] border border-orange-400 dark:border-orange-500/50 rounded-lg px-3 py-2 text-sm font-mono tabular-nums font-bold text-gray-900 dark:text-white bg-white dark:bg-[#0E1422] focus:outline-none focus:ring-2 focus:ring-[#FF5C1B]/50 transition shadow-2xs"
                             />
                             {/* Dropdown flotante predictivo para la fila rápida */}
                             {quickRowDropdownOpen && quickRowSku.trim() && !quickRowProduct && (
@@ -329,7 +330,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                                     >
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-2 mb-0.5">
-                                          <span className="font-mono font-bold text-sm text-[#FF5C1B]">{p.sku}</span>
+                                          <span className="font-mono tabular-nums font-bold text-sm text-[#FF5C1B]">{p.sku}</span>
                                           {p.supplierLogo ? (
                                             <div
                                               title={p.supplier}
@@ -472,7 +473,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                           />
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <span className="font-mono font-bold text-sm text-gray-900 dark:text-white">
+                          <span className="font-mono tabular-nums font-bold text-sm text-gray-900 dark:text-white">
                             ${(quickRowQty * quickRowCost).toFixed(2)}
                           </span>
                         </td>
@@ -521,7 +522,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                       ) : (
                         receiptItems.map((item, idx) => (
                           <tr key={`${item.productId}-${idx}`} className="hover:bg-gray-50/70 dark:hover:bg-[#161F33]/50 transition">
-                            <td className="py-3.5 px-4 font-mono font-bold text-sm text-[#FF5C1B]">{item.sku}</td>
+                            <td className="py-3.5 px-4 font-mono tabular-nums font-bold text-sm text-[#FF5C1B]">{item.sku}</td>
                             <td className="py-3.5 px-4 font-semibold text-sm text-gray-900 dark:text-slate-100">{item.name}</td>
                             <td className="py-3.5 px-4">
                               {item.brandLogo ? (
@@ -580,7 +581,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                               />
                             </td>
                             <td className="py-3.5 px-4 text-right">
-                              <span className="font-mono font-bold text-sm text-gray-900 dark:text-white">
+                              <span className="font-mono tabular-nums font-bold text-sm text-gray-900 dark:text-white">
                                 ${(item.qtyToEnter * item.unitCost).toFixed(2)}
                               </span>
                             </td>
@@ -621,20 +622,20 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
               <div className="pt-4 mt-4 border-t border-gray-100 dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-4 text-xs">
                 <div className="flex items-center gap-4">
                   <span className="text-gray-500 dark:text-slate-400">
-                    Renglones en Lote: <strong className="text-gray-900 dark:text-white font-mono text-sm">{receiptItems.length}</strong>
+                    Renglones en Lote: <strong className="text-gray-900 dark:text-white font-mono tabular-nums text-sm">{receiptItems.length}</strong>
                   </span>
                   <span className="text-gray-300 dark:text-[#28354D]">|</span>
                   <span className="text-gray-500 dark:text-slate-400">
-                    Total Unidades: <strong className="text-emerald-600 dark:text-emerald-400 font-mono text-sm">+{receiptItems.reduce((acc, i) => acc + i.qtyToEnter, 0)} und</strong>
+                    Total Unidades: <strong className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums text-sm">+{receiptItems.reduce((acc, i) => acc + i.qtyToEnter, 0)} und</strong>
                   </span>
                 </div>
                 <div className="flex items-center gap-6">
                   <div>
                     <span className="text-gray-400 dark:text-slate-500 block text-[11px] text-right">Inversión Total del Lote:</span>
-                    <span className="font-mono font-bold text-base text-gray-900 dark:text-white">
+                    <span className="font-mono tabular-nums font-bold text-base text-gray-900 dark:text-white">
                       ${receiptItems.reduce((acc, i) => acc + (i.qtyToEnter * i.unitCost), 0).toFixed(2)} USD
                     </span>
-                    <span className="text-[11px] text-gray-400 dark:text-slate-500 font-mono ml-2">
+                    <span className="text-[11px] text-gray-400 dark:text-slate-500 font-mono tabular-nums ml-2">
                       (Bs. {(receiptItems.reduce((acc, i) => acc + (i.qtyToEnter * i.unitCost), 0) * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                     </span>
                   </div>
@@ -643,7 +644,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
             </div>
 
             {/* Historial de Recepciones Anteriores */}
-            <div className="bg-white dark:bg-[#0E1422] p-5 rounded-xl border border-gray-200 dark:border-[#1E293B] shadow-2xs">
+            <div className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 flex items-center gap-2">
                   <History className="w-4 h-4 text-[#FF5C1B]" />
@@ -670,7 +671,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                     <div>
                       <span className="font-bold text-gray-900 dark:text-white mr-2">{r.id}</span>
                       <span className="text-gray-600 dark:text-slate-300 font-medium">{r.supplier}</span>
-                      <span className="ml-2 text-gray-400 dark:text-slate-500 font-mono">({r.invoiceRef})</span>
+                      <span className="ml-2 text-gray-400 dark:text-slate-500 font-mono tabular-nums">({r.invoiceRef})</span>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
