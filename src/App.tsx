@@ -837,17 +837,26 @@ export default function App() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Atajo de teclado '/' para enfocar el buscador superior
+  // Atajo de teclado '/' para enfocar el buscador de inventario
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      if (activeModule !== 'inventory') return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = activeEl?.tagName;
+      if (
+        e.key === '/' &&
+        tag !== 'INPUT' &&
+        tag !== 'TEXTAREA' &&
+        tag !== 'SELECT' &&
+        !activeEl?.isContentEditable
+      ) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [activeModule]);
 
   // Cerrar menú contextual si se hace click fuera
   useEffect(() => {
@@ -2662,11 +2671,6 @@ export default function App() {
           activeModule={activeModule}
           setActiveModule={setActiveModule}
           moduleTitles={moduleTitles}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          cxcSearch={cxcSearch}
-          setCxcSearch={setCxcSearch}
-          searchInputRef={searchInputRef}
           isDarkMode={isDarkMode}
           supabaseSyncStatus={supabaseSyncStatus}
           onRefreshSync={handleRefreshAllSync}
@@ -2695,6 +2699,9 @@ export default function App() {
             <InventoryModule
               products={products}
               filteredProducts={filteredProducts}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              searchInputRef={searchInputRef}
               catalogFilterMode={catalogFilterMode}
               setCatalogFilterMode={setCatalogFilterMode}
               activeCategoryTab={activeCategoryTab}

@@ -1,9 +1,8 @@
 import React from 'react';
 import UseAnimations from 'react-useanimations';
-import searchToXAnimation from 'react-useanimations/lib/searchToX';
 import chevronDownAnimation from 'react-useanimations/lib/chevronDown';
 import rotateCcwAnimation from 'react-useanimations/lib/rotateCcw';
-import { Bell, BookOpen, ChevronDown, Database, DollarSign, RefreshCw, X } from 'lucide-react';
+import { Bell, BookOpen, ChevronDown, Database, DollarSign, RefreshCw } from 'lucide-react';
 import type { ModuleId, Product } from '../types';
 import { BinanceIcon } from './BrandIcons';
 
@@ -11,11 +10,6 @@ export interface TopHeaderProps {
   activeModule: ModuleId;
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
   moduleTitles: Record<ModuleId, string>;
-  searchQuery: string;
-  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
-  cxcSearch: string;
-  setCxcSearch: React.Dispatch<React.SetStateAction<string>>;
-  searchInputRef: React.RefObject<HTMLInputElement | null>;
   isDarkMode: boolean;
   supabaseSyncStatus: 'online' | 'syncing' | 'offline';
   onRefreshSync: () => void;
@@ -43,11 +37,6 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   activeModule,
   setActiveModule,
   moduleTitles,
-  searchQuery,
-  setSearchQuery,
-  cxcSearch,
-  setCxcSearch,
-  searchInputRef,
   isDarkMode,
   supabaseSyncStatus,
   onRefreshSync,
@@ -88,58 +77,6 @@ const TopHeader: React.FC<TopHeaderProps> = ({
             </div>
             <span className="text-gray-300 dark:text-slate-600">/</span>
             <span className="font-bold text-gray-900 dark:text-[#FF5C1B]">{moduleTitles[activeModule]}</span>
-          </div>
-
-          {/* Buscador Central Estilo Comando Contextual */}
-          <div className="flex-1 max-w-md mx-4">
-            <div className="relative flex items-center">
-              <div className="absolute left-3.5 pointer-events-none flex items-center">
-                <UseAnimations
-                  animation={searchToXAnimation}
-                  size={16}
-                  strokeColor={isDarkMode ? '#8B9BB4' : '#9CA3AF'}
-                />
-              </div>
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={activeModule === 'cxc' ? cxcSearch : searchQuery}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (activeModule === 'cxc') {
-                    setCxcSearch(val);
-                  } else {
-                    setSearchQuery(val);
-                    if (activeModule !== 'inventory') setActiveModule('inventory');
-                  }
-                }}
-                placeholder={
-                  activeModule === 'cxc'
-                    ? "Buscar por cliente, RIF, N° factura, vendedor o repuesto en CxC..."
-                    : "Buscar repuesto, OEM, marca, categoría..."
-                }
-                className="w-full h-9 bg-slate-50/90 dark:bg-[#161F33] hover:bg-slate-100/80 dark:hover:bg-[#1a253d] focus:bg-white dark:focus:bg-[#161F33] text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 pl-9 pr-12 rounded-lg border border-slate-200 dark:border-[#28354D] focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] focus:outline-none transition shadow-2xs"
-              />
-              <div className="absolute right-3 flex items-center gap-1.5">
-                {(activeModule === 'cxc' ? cxcSearch : searchQuery) ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (activeModule === 'cxc') setCxcSearch('');
-                      else setSearchQuery('');
-                    }}
-                    className="p-1 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-white cursor-pointer"
-                    title="Limpiar búsqueda"
-                  >
-                    <X size={12} />
-                  </button>
-                ) : (
-                  <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-gray-400 dark:text-slate-400 bg-gray-200 dark:bg-[#1E293B] border border-gray-300 dark:border-[#28354D] rounded pointer-events-none">
-                    /
-                  </kbd>
-                )}
-              </div>
-            </div>
           </div>
 
           {/* Acciones Derechas: Badge Supabase + Botón Tutorial + Tasa BCV + Notificaciones + Avatar */}

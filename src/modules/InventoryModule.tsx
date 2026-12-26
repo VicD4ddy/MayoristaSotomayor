@@ -6,9 +6,11 @@ import {
   Download,
   Layers,
   Plus,
+  Search,
   ShoppingCart,
   Sliders,
   Store,
+  X,
 } from 'lucide-react';
 import type { ModuleId, Product } from '../types';
 import { getProductSystem } from '../lib/supabase';
@@ -16,6 +18,9 @@ import { getProductSystem } from '../lib/supabase';
 export interface InventoryModuleProps {
   products: Product[];
   filteredProducts: Product[];
+  searchQuery: string;
+  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
+  searchInputRef: React.RefObject<HTMLInputElement | null>;
   catalogFilterMode: 'wholesale' | 'all';
   setCatalogFilterMode: React.Dispatch<React.SetStateAction<'wholesale' | 'all'>>;
   activeCategoryTab: string;
@@ -41,6 +46,9 @@ export interface InventoryModuleProps {
 const InventoryModule: React.FC<InventoryModuleProps> = ({
   products,
   filteredProducts,
+  searchQuery,
+  setSearchQuery,
+  searchInputRef,
   catalogFilterMode,
   setCatalogFilterMode,
   activeCategoryTab,
@@ -215,6 +223,40 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
             {/* Barra de Filtros Secundaria */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
               <div className="flex flex-wrap items-center gap-2">
+                {/* Buscador de Inventario */}
+                <div className="relative flex items-center w-full sm:w-64 lg:w-80">
+                  <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar repuesto, OEM, marca, categoría..."
+                    aria-label="Buscar repuesto en inventario"
+                    className="w-full h-8 pl-8 pr-9 text-xs rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] focus:outline-none transition shadow-2xs"
+                  />
+                  <div className="absolute right-2 flex items-center">
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          searchInputRef.current?.focus();
+                        }}
+                        className="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer transition"
+                        title="Limpiar búsqueda"
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
+                        /
+                      </kbd>
+                    )}
+                  </div>
+                </div>
+
                 {/* Filtro Marca */}
                 <select
                   value={selectedSupplier}
