@@ -2993,6 +2993,7 @@ export default function App() {
         invoiceTotals={invoiceTotals}
         handleSaveDraft={handleSaveDraft}
         handleEmitInvoice={handleEmitInvoice}
+        setNewClientModalOpen={setNewClientModalOpen}
       />
     </div>
   );

@@ -8,6 +8,7 @@ import searchToXAnimation from 'react-useanimations/lib/searchToX';
 import trash2Animation from 'react-useanimations/lib/trash2';
 import { FileText, Plus, Save, Zap } from 'lucide-react';
 import type { Client, Invoice, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
+import ClientSearchSelect from '../components/ClientSearchSelect';
 
 export interface InvoicingModuleProps {
   activeClient: Client | undefined;
@@ -199,20 +200,26 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                 {/* Tarjeta de Cabecera de Factura */}
                 <div className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div className="lg:col-span-2">
-                    <label className="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase mb-1">
-                      Cliente Mayorista
-                    </label>
-                    <select
-                      value={selectedClientId}
-                      onChange={(e) => setSelectedClientId(e.target.value)}
-                      className="w-full border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-xs font-semibold text-gray-800 dark:text-white bg-gray-50/50 dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
-                    >
-                      {clients.map(c => (
-                        <option key={c.id} value={c.id} className="dark:bg-[#0E1422] dark:text-white">
-                          {c.name} ({c.rif})
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
+                        Cliente Mayorista
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setNewClientModalOpen(true)}
+                        className="text-[10px] font-semibold text-[#FF5C1B] hover:underline cursor-pointer"
+                        title="Registrar nuevo cliente mayorista"
+                      >
+                        + Nuevo
+                      </button>
+                    </div>
+                    <ClientSearchSelect
+                      clients={clients}
+                      selectedClientId={selectedClientId}
+                      onSelectClient={setSelectedClientId}
+                      onCreateNewClient={() => setNewClientModalOpen(true)}
+                      showRifInTrigger={true}
+                    />
                   </div>
 
                   <div className="lg:col-span-2">

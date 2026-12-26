@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, ChevronRight, Minus, Plus, Save, ShoppingCart, Trash2, X } from 'lucide-react';
 import type { Client, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
+import ClientSearchSelect from './ClientSearchSelect';
 
 export interface InvoiceDrawerProps {
   activeModule: ModuleId;
@@ -22,6 +23,7 @@ export interface InvoiceDrawerProps {
   invoiceTotals: InvoiceTotals;
   handleSaveDraft: () => void;
   handleEmitInvoice: () => void;
+  setNewClientModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
@@ -44,6 +46,7 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
   invoiceTotals,
   handleSaveDraft,
   handleEmitInvoice,
+  setNewClientModalOpen,
 }) => {
   return (
     <>
@@ -89,23 +92,20 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
             </div>
 
             {/* Selectores Rápidos de Cliente y Vendedor */}
-            <div className="p-4 bg-gray-50/70 dark:bg-[#12192B] border-b border-gray-100 dark:border-[#1E293B] space-y-2.5 shrink-0">
+            <div className="p-4 bg-slate-50/80 dark:bg-[#12192B] border-b border-slate-100 dark:border-[#1E293B] space-y-2.5 shrink-0 relative z-20">
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase mb-1">
+                  <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
                     Cliente Mayorista
                   </label>
-                  <select
-                    value={selectedClientId}
-                    onChange={e => setSelectedClientId(e.target.value)}
-                    className="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-gray-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
-                  >
-                    {clients.map(c => (
-                      <option key={c.id} value={c.id} className="dark:bg-[#0E1422]">
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <ClientSearchSelect
+                    clients={clients}
+                    selectedClientId={selectedClientId}
+                    onSelectClient={setSelectedClientId}
+                    onCreateNewClient={() => setNewClientModalOpen(true)}
+                    compact={true}
+                    showRifInTrigger={false}
+                  />
                 </div>
 
                 <div>
