@@ -725,7 +725,7 @@ export default function App() {
     }
   };
 
-  const [partSearchInvoice, setPartSearchInvoice] = useState('');
+  const [partSearchResetKey, setPartSearchResetKey] = useState(0);
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
 
   // Sincronizar título de la pestaña con el documento activo para que al Guardar como PDF
@@ -1112,7 +1112,7 @@ export default function App() {
 
     const sku = expressActivationModalProduct.sku;
     setExpressActivationModalProduct(null);
-    setPartSearchInvoice('');
+    setPartSearchResetKey(k => k + 1);
     setIsInvoiceDrawerOpen(true);
     showToast(`⚡ ${sku} incorporado a la factura. Se activará en mayorista al emitir.`);
   };
@@ -1926,7 +1926,7 @@ export default function App() {
       ];
     });
 
-    setPartSearchInvoice('');
+    setPartSearchResetKey(k => k + 1);
     setNewProductFromInvoiceModalOpen(false);
     setSupabaseSyncStatus('online');
     showToast(`✓ Repuesto ${sku} creado en inventario y agregado a la factura (${billQty} und).`);
@@ -2666,8 +2666,7 @@ export default function App() {
               setInvoiceCommissionRate={setInvoiceCommissionRate}
               invoiceCart={invoiceCart}
               setInvoiceCart={setInvoiceCart}
-              partSearchInvoice={partSearchInvoice}
-              setPartSearchInvoice={setPartSearchInvoice}
+              partSearchResetKey={partSearchResetKey}
               editingInvoicePrices={editingInvoicePrices}
               handleInvoiceLinePriceChange={handleInvoiceLinePriceChange}
               handleInvoiceLinePriceBlur={handleInvoiceLinePriceBlur}

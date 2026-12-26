@@ -1,12 +1,10 @@
-import React from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import UseAnimations from 'react-useanimations';
 import activityAnimation from 'react-useanimations/lib/activity';
 import checkmarkAnimation from 'react-useanimations/lib/checkmark';
 import fileTextAnimation from 'react-useanimations/lib/fileText';
-import plusToXAnimation from 'react-useanimations/lib/plusToX';
-import searchToXAnimation from 'react-useanimations/lib/searchToX';
 import trash2Animation from 'react-useanimations/lib/trash2';
-import { FileText, Plus, Save, Zap } from 'lucide-react';
+import { FileText, Plus, Save, Search, X, Zap } from 'lucide-react';
 import type { Client, Invoice, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
 import ClientSearchSelect from '../components/ClientSearchSelect';
 
@@ -35,8 +33,7 @@ export interface InvoicingModuleProps {
   setInvoiceCommissionRate: React.Dispatch<React.SetStateAction<number | string>>;
   invoiceCart: InvoiceLine[];
   setInvoiceCart: React.Dispatch<React.SetStateAction<InvoiceLine[]>>;
-  partSearchInvoice: string;
-  setPartSearchInvoice: React.Dispatch<React.SetStateAction<string>>;
+  partSearchResetKey: number;
   editingInvoicePrices: Record<string, string>;
   handleInvoiceLinePriceChange: (productId: string, rawValue: string) => void;
   handleInvoiceLinePriceBlur: (productId: string) => void;
@@ -81,8 +78,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
   setInvoiceCommissionRate,
   invoiceCart,
   setInvoiceCart,
-  partSearchInvoice,
-  setPartSearchInvoice,
+  partSearchResetKey,
   editingInvoicePrices,
   handleInvoiceLinePriceChange,
   handleInvoiceLinePriceBlur,
@@ -101,6 +97,42 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
   setActiveModule,
   showToast,
 }) => {
+  const [partSearch, setPartSearch] = useState('');
+  const deferredPartSearch = useDeferredValue(partSearch);
+
+  useEffect(() => {
+    if (partSearchResetKey > 0) setPartSearch('');
+  }, [partSearchResetKey]);
+
+  const invoiceSearchMatches = useMemo(() => {
+    const q = deferredPartSearch.trim().toLowerCase();
+    if (!q) return { items: [] as Product[], totalMatches: 0 };
+
+    const exactSku: Product[] = [];
+    const wholesaleMatches: Product[] = [];
+    const otherMatches: Product[] = [];
+    let totalMatches = 0;
+
+    for (let i = 0; i < products.length; i++) {
+      const p = products[i];
+      const skuLower = p.sku.toLowerCase();
+      const nameLower = p.name.toLowerCase();
+      if (skuLower.includes(q) || nameLower.includes(q)) {
+        totalMatches++;
+        if (skuLower === q || skuLower.startsWith(q)) {
+          if (exactSku.length < 15) exactSku.push(p);
+        } else if (p.isWholesale) {
+          if (wholesaleMatches.length < 15) wholesaleMatches.push(p);
+        } else if (otherMatches.length < 15) {
+          otherMatches.push(p);
+        }
+      }
+    }
+
+    const items = [...exactSku, ...wholesaleMatches, ...otherMatches].slice(0, 15);
+    return { items, totalMatches };
+  }, [products, deferredPartSearch]);
+
   return (
           <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -344,122 +376,125 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                   </div>
 
                   <div className="relative mb-4 flex items-center">
-                    <div className="absolute left-3 pointer-events-none flex items-center">
-                      <UseAnimations
-                        animation={searchToXAnimation}
-                        size={16}
-                        strokeColor={isDarkMode ? '#8B9BB4' : '#9CA3AF'}
-                      />
-                    </div>
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
                     <input
                       type="text"
-                      value={partSearchInvoice}
-                      onChange={(e) => setPartSearchInvoice(e.target.value)}
+                      value={partSearch}
+                      onChange={(e) => setPartSearch(e.target.value)}
                       placeholder="Escribe el nombre o SKU para añadir a la factura (ej. Kit, Mozo, TRW, MOOG)..."
-                      className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] bg-white dark:bg-[#161F33] text-gray-900 dark:text-white"
+                      className="w-full h-9 pl-9 pr-8 text-xs border border-slate-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] bg-white dark:bg-[#161F33] text-slate-900 dark:text-white transition"
                     />
+                    {partSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setPartSearch('')}
+                        className="absolute right-2.5 p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                        title="Limpiar búsqueda"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
 
-                  {partSearchInvoice.trim() !== '' && (() => {
-                    const filteredProducts = products.filter(
-                      p =>
-                        p.name.toLowerCase().includes(partSearchInvoice.toLowerCase()) ||
-                        p.sku.toLowerCase().includes(partSearchInvoice.toLowerCase())
-                    );
+                  {partSearch.trim() !== '' && (
+                    <div className="mb-4 border border-slate-200 dark:border-[#28354D] rounded-xl overflow-hidden bg-slate-50/60 dark:bg-[#12192B] shadow-2xs">
+                      <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-[#1E293B]">
+                        {invoiceSearchMatches.items.length > 0 ? (
+                          invoiceSearchMatches.items.map(prod => {
+                            const isWholesale = Boolean(prod.isWholesale);
+                            const wStock = prod.wholesaleStock ?? prod.stock ?? 0;
+                            const hasWholesaleStock = wStock > 0;
+                            const formulaBPrice = getFormulaBPrice(prod);
+                            const displayPrice = isWholesale ? (prod.wholesalePrice ?? prod.price) : formulaBPrice;
 
-                    return (
-                      <div className="mb-4 border border-gray-200 dark:border-[#28354D] rounded-xl overflow-hidden bg-gray-50/50 dark:bg-[#12192B] shadow-sm">
-                        <div className="max-h-52 overflow-y-auto divide-y divide-gray-100 dark:divide-[#1E293B]">
-                          {filteredProducts.length > 0 ? (
-                            filteredProducts.map(prod => {
-                              const isWholesale = Boolean(prod.isWholesale);
-                              const wStock = prod.wholesaleStock ?? prod.stock ?? 0;
-                              const hasWholesaleStock = wStock > 0;
-                              const formulaBPrice = getFormulaBPrice(prod);
-                              const displayPrice = isWholesale ? (prod.wholesalePrice ?? prod.price) : formulaBPrice;
-
-                              return (
-                                <div
-                                  key={prod.id}
-                                  className="px-3 py-2.5 flex items-center justify-between text-xs hover:bg-white dark:hover:bg-[#161F33] transition"
-                                >
-                                  <div>
-                                    <span className="font-mono tabular-nums font-bold text-[#FF5C1B] mr-2">
-                                      {prod.sku}
-                                    </span>
-                                    <span className="text-gray-700 dark:text-slate-200 font-medium">{prod.name}</span>
-                                    {isWholesale ? (
-                                      hasWholesaleStock ? (
-                                        <span className="ml-2 text-[11px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/40">
-                                          Mayor: {wStock} und
-                                        </span>
-                                      ) : (
-                                        <span className="ml-2 text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/40">
-                                          Mayor: 0 und
-                                        </span>
-                                      )
-                                    ) : (
-                                      <span className="ml-2 text-[11px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/60 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700">
-                                        No en Mayorista
-                                      </span>
-                                    )}
-                                    <span className="ml-1.5 text-[10px] text-gray-500 dark:text-slate-400">
-                                      (Detal: {prod.retailStock ?? 0})
-                                    </span>
-                                  </div>
+                            return (
+                              <div
+                                key={prod.id}
+                                className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-white dark:hover:bg-[#161F33] transition"
+                              >
+                                <div className="min-w-0">
+                                  <span className="font-mono tabular-nums font-bold text-[#FF5C1B] mr-2">
+                                    {prod.sku}
+                                  </span>
+                                  <span className="text-slate-800 dark:text-slate-200 font-medium">{prod.name}</span>
                                   {isWholesale ? (
-                                    <button
-                                      onClick={() => {
-                                        handleSendToInvoice(prod);
-                                        setPartSearchInvoice('');
-                                      }}
-                                      className="px-2.5 py-1 rounded bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-semibold text-[11px] cursor-pointer flex items-center gap-1 group shadow-xs transition"
-                                    >
-                                      <UseAnimations
-                                        animation={plusToXAnimation}
-                                        size={12}
-                                        strokeColor="#FFFFFF"
-                                        interaction="hover-replay"
-                                      />
-                                      <span>Añadir (${displayPrice.toFixed(2)})</span>
-                                    </button>
+                                    hasWholesaleStock ? (
+                                      <span className="soft-badge-emerald ml-2 text-[10px] py-0.5 px-1.5">
+                                        Mayor: <span className="font-mono tabular-nums">{wStock}</span> und
+                                      </span>
+                                    ) : (
+                                      <span className="soft-badge-amber ml-2 text-[10px] py-0.5 px-1.5">
+                                        Mayor: <span className="font-mono tabular-nums">0</span> und
+                                      </span>
+                                    )
                                   ) : (
-                                    <button
-                                      onClick={() => openExpressActivationModal(prod)}
-                                      className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[11px] cursor-pointer flex items-center gap-1.5 group shadow-xs transition"
-                                      title="No está en el catálogo mayorista. Clic para activar e incorporar a la factura."
-                                    >
-                                      <Zap size={12} className="text-white fill-white" />
-                                      <span>+ Activar y Añadir (${displayPrice.toFixed(2)})</span>
-                                    </button>
+                                    <span className="soft-badge-neutral ml-2 text-[10px] py-0.5 px-1.5">
+                                      No en Mayorista
+                                    </span>
                                   )}
+                                  <span className="ml-1.5 text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                                    (Detal: {prod.retailStock ?? 0})
+                                  </span>
                                 </div>
-                              );
-                            })
-                          ) : (
-                            <div className="p-3 text-center text-xs text-gray-500 dark:text-slate-400">
-                              No se encontraron repuestos con "{partSearchInvoice}"
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Opción rápida: Crear repuesto nuevo directamente y añadir a la factura */}
-                        <div className="p-2.5 bg-orange-50/70 dark:bg-orange-950/20 border-t border-orange-100 dark:border-orange-900/40 flex items-center justify-between gap-3">
-                          <span className="text-[11px] text-gray-600 dark:text-slate-300">
-                            ¿El repuesto no existe en el catálogo?
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenCreatePartFromInvoice(partSearchInvoice)}
-                            className="px-3 py-1.5 rounded-lg bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-bold text-[11px] cursor-pointer flex items-center gap-1.5 shadow-xs transition"
-                          >
-                            <Plus size={13} />
-                            <span>+ Crear Repuesto Nuevo y Añadir a la Factura</span>
-                          </button>
-                        </div>
+                                {isWholesale ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleSendToInvoice(prod);
+                                      setPartSearch('');
+                                    }}
+                                    className="btn-primary h-7 px-2.5 text-[11px] shrink-0"
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                    <span className="font-mono tabular-nums">Añadir (${displayPrice.toFixed(2)})</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => openExpressActivationModal(prod)}
+                                    className="h-7 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[11px] cursor-pointer flex items-center gap-1 shadow-2xs active:scale-[0.98] transition shrink-0"
+                                    title="No está en el catálogo mayorista. Clic para activar e incorporar a la factura."
+                                  >
+                                    <Zap size={12} className="text-white fill-white" />
+                                    <span className="font-mono tabular-nums">+ Activar (${displayPrice.toFixed(2)})</span>
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">
+                            No se encontraron repuestos con "{partSearch}"
+                          </div>
+                        )}
                       </div>
-                    );
-                  })()}
+
+                      {invoiceSearchMatches.totalMatches > 15 && (
+                        <div className="px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-[#0E1422] border-t border-slate-200/70 dark:border-[#1E293B]">
+                          Mostrando <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">15</strong> de{' '}
+                          <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                            {invoiceSearchMatches.totalMatches.toLocaleString()}
+                          </strong>{' '}
+                          coincidencias — escribe más caracteres para afinar.
+                        </div>
+                      )}
+
+                      {/* Opción rápida: Crear repuesto nuevo directamente y añadir a la factura */}
+                      <div className="p-2.5 bg-amber-50/70 dark:bg-amber-950/20 border-t border-amber-100 dark:border-amber-900/40 flex items-center justify-between gap-3">
+                        <span className="text-[11px] text-slate-600 dark:text-slate-300">
+                          ¿El repuesto no existe en el catálogo?
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCreatePartFromInvoice(partSearch)}
+                          className="btn-primary h-7 px-3 text-[11px]"
+                        >
+                          <Plus size={12} />
+                          <span>Crear Repuesto Nuevo y Añadir a la Factura</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Tabla de Ítems en la Factura */}
                   <div className="overflow-x-auto">
