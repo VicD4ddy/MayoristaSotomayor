@@ -727,7 +727,31 @@ export default function App() {
   };
 
   const [partSearchResetKey, setPartSearchResetKey] = useState(0);
+  const [customInvoiceNumber, setCustomInvoiceNumber] = useState<string | null>(null);
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
+
+  // Correlativo automático sugerido por defecto (número más alto + 1 en 5 dígitos)
+  const defaultNextInvoiceNumber = useMemo(() => {
+    const numericInvoices = invoices
+      .map(inv => {
+        const clean = inv.id.replace(/\D/g, '');
+        const num = parseInt(clean, 10);
+        return isNaN(num) ? 0 : num;
+      })
+      .filter(n => n > 0);
+    const highestNum = numericInvoices.length > 0 ? Math.max(...numericInvoices) : 0;
+    return String(highestNum + 1).padStart(5, '0');
+  }, [invoices]);
+
+  const resolvedInvoiceNumber = useMemo(() => {
+    if (customInvoiceNumber === null) return defaultNextInvoiceNumber;
+    return customInvoiceNumber.trim() || defaultNextInvoiceNumber;
+  }, [customInvoiceNumber, defaultNextInvoiceNumber]);
+
+  const isDuplicateInvoiceNumber = useMemo(() => {
+    const target = resolvedInvoiceNumber.toLowerCase();
+    return invoices.some(inv => inv.id.trim().toLowerCase() === target);
+  }, [invoices, resolvedInvoiceNumber]);
 
   // Sincronizar título de la pestaña con el documento activo para que al Guardar como PDF
   // el navegador sugiera automáticamente: [CLIENTE] - [TIPO DOC] #[PREFIJO]-[NUMERO].pdf
@@ -1549,17 +1573,12 @@ export default function App() {
       return;
     }
 
-    // Adoptar correlativo numérico de 5 dígitos continuo iniciando en 00001 (00001, 00002...)
-    const numericInvoices = invoices
-      .map(inv => {
-        const clean = inv.id.replace(/\D/g, '');
-        const num = parseInt(clean, 10);
-        return isNaN(num) ? 0 : num;
-      })
-      .filter(n => n > 0);
-
-    const highestNum = numericInvoices.length > 0 ? Math.max(...numericInvoices) : 0;
-    const newInvoiceNumber = String(highestNum + 1).padStart(5, '0');
+    // Usar el N° de documento elegido (alfanumérico libre) o el correlativo sugerido por defecto
+    const newInvoiceNumber = resolvedInvoiceNumber;
+    if (isDuplicateInvoiceNumber) {
+      showToast(`El N° de documento "${newInvoiceNumber}" ya existe. Elige otro número.`);
+      return;
+    }
     const isPaidImmediately = !paymentCondition.toLowerCase().includes('crédito') && !paymentCondition.toLowerCase().includes('credito');
 
     const now = new Date();
@@ -1708,6 +1727,7 @@ export default function App() {
     setPreviewInvoice(newInvoiceObj);
     setInvoiceCart([]);
     setInvoiceCommissionRate('');
+    setCustomInvoiceNumber(null);
     setIsInvoiceDrawerOpen(false);
 
     // Si provenía de un borrador / pedido en espera, eliminarlo
@@ -2725,6 +2745,10 @@ export default function App() {
               invoiceCart={invoiceCart}
               setInvoiceCart={setInvoiceCart}
               partSearchResetKey={partSearchResetKey}
+              customInvoiceNumber={customInvoiceNumber}
+              setCustomInvoiceNumber={setCustomInvoiceNumber}
+              defaultNextInvoiceNumber={defaultNextInvoiceNumber}
+              isDuplicateInvoiceNumber={isDuplicateInvoiceNumber}
               editingInvoicePrices={editingInvoicePrices}
               handleInvoiceLinePriceChange={handleInvoiceLinePriceChange}
               handleInvoiceLinePriceBlur={handleInvoiceLinePriceBlur}
@@ -3063,6 +3087,10 @@ export default function App() {
         handleSaveDraft={handleSaveDraft}
         handleEmitInvoice={handleEmitInvoice}
         setNewClientModalOpen={setNewClientModalOpen}
+        customInvoiceNumber={customInvoiceNumber}
+        setCustomInvoiceNumber={setCustomInvoiceNumber}
+        defaultNextInvoiceNumber={defaultNextInvoiceNumber}
+        isDuplicateInvoiceNumber={isDuplicateInvoiceNumber}
       />
     </div>
   );

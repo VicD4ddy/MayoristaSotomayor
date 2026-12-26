@@ -24,6 +24,10 @@ export interface InvoiceDrawerProps {
   handleSaveDraft: () => void;
   handleEmitInvoice: () => void;
   setNewClientModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  customInvoiceNumber: string | null;
+  setCustomInvoiceNumber: React.Dispatch<React.SetStateAction<string | null>>;
+  defaultNextInvoiceNumber: string;
+  isDuplicateInvoiceNumber: boolean;
 }
 
 const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
@@ -47,6 +51,10 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
   handleSaveDraft,
   handleEmitInvoice,
   setNewClientModalOpen,
+  customInvoiceNumber,
+  setCustomInvoiceNumber,
+  defaultNextInvoiceNumber,
+  isDuplicateInvoiceNumber,
 }) => {
   return (
     <>
@@ -125,6 +133,40 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                   </select>
                 </div>
               </div>
+
+              {/* Selector compacto de N° de Documento */}
+              <div className="flex items-center gap-2 text-xs">
+                <label className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase whitespace-nowrap">
+                  N° Doc.:
+                </label>
+                <input
+                  type="text"
+                  value={customInvoiceNumber === null ? defaultNextInvoiceNumber : customInvoiceNumber}
+                  onChange={(e) => setCustomInvoiceNumber(e.target.value)}
+                  placeholder={defaultNextInvoiceNumber}
+                  className={`flex-1 h-8 px-2.5 rounded-lg border font-mono tabular-nums font-semibold text-xs bg-white dark:bg-[#161F33] text-slate-900 dark:text-white focus:outline-none transition ${
+                    isDuplicateInvoiceNumber
+                      ? 'border-rose-500 focus:border-rose-500'
+                      : 'border-slate-200 dark:border-[#28354D] focus:border-[#FF5C1B]'
+                  }`}
+                  title="Escribe un N° personalizado (ej. NE-0510) o deja el correlativo automático"
+                />
+                {customInvoiceNumber !== null && customInvoiceNumber.trim() !== defaultNextInvoiceNumber && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomInvoiceNumber(null)}
+                    className="h-8 px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-[10px] font-semibold text-[#FF5C1B] hover:bg-slate-50 dark:hover:bg-[#1E293B] cursor-pointer transition shrink-0"
+                    title={`Restaurar correlativo automático (${defaultNextInvoiceNumber})`}
+                  >
+                    Auto
+                  </button>
+                )}
+              </div>
+              {isDuplicateInvoiceNumber && (
+                <p className="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400">
+                  Este N° de documento ya existe en el historial.
+                </p>
+              )}
             </div>
 
             {/* Listado de Repuestos en el Carrito */}
@@ -269,7 +311,7 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                 <button
                   type="button"
                   onClick={handleEmitInvoice}
-                  disabled={invoiceCart.length === 0}
+                  disabled={invoiceCart.length === 0 || isDuplicateInvoiceNumber}
                   className="btn-primary w-full"
                 >
                   <Check size={14} />

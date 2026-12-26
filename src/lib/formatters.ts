@@ -125,13 +125,8 @@ export const formatDateMMDDYYYY = (dateStr?: string): string => {
 };
 
 export const formatInvoiceDisplayNumber = (id: string): string => {
-  if (!id) return '00001';
-  if (/^\d{5}$/.test(id)) return id;
-  const digits = id.replace(/\D/g, '');
-  if (digits.length >= 5) {
-    return digits.slice(-5);
-  }
-  return digits ? digits.padStart(5, '0') : id.padStart(5, '0');
+  if (!id || !id.trim()) return '00001';
+  return id.trim();
 };
 
 export const getDocumentTitle = (docType?: string): string => {
@@ -166,7 +161,7 @@ export const getCleanClientName = (clientName?: string): string => {
 export const getDocumentPdfTitle = (invoice: Invoice): string => {
   const clientName = getCleanClientName(invoice.clientName);
   const docTypeStr = getDocumentTitle(invoice.documentType);
-  const docNumber = formatInvoiceDisplayNumber(invoice.id);
+  const docNumber = formatInvoiceDisplayNumber(invoice.id).replace(/[/\\:*?"<>|]/g, '-').trim();
 
   let docTypeName = 'NOTA DE ENTREGA';
   let prefix = 'NE';

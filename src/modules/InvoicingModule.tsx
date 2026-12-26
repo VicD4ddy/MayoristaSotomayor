@@ -34,6 +34,10 @@ export interface InvoicingModuleProps {
   invoiceCart: InvoiceLine[];
   setInvoiceCart: React.Dispatch<React.SetStateAction<InvoiceLine[]>>;
   partSearchResetKey: number;
+  customInvoiceNumber: string | null;
+  setCustomInvoiceNumber: React.Dispatch<React.SetStateAction<string | null>>;
+  defaultNextInvoiceNumber: string;
+  isDuplicateInvoiceNumber: boolean;
   editingInvoicePrices: Record<string, string>;
   handleInvoiceLinePriceChange: (productId: string, rawValue: string) => void;
   handleInvoiceLinePriceBlur: (productId: string) => void;
@@ -79,6 +83,10 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
   invoiceCart,
   setInvoiceCart,
   partSearchResetKey,
+  customInvoiceNumber,
+  setCustomInvoiceNumber,
+  defaultNextInvoiceNumber,
+  isDuplicateInvoiceNumber,
   editingInvoicePrices,
   handleInvoiceLinePriceChange,
   handleInvoiceLinePriceBlur,
@@ -315,7 +323,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                     </span>
                   </div>
 
-                  <div className="lg:col-span-3">
+                  <div className="lg:col-span-2">
                     <label className="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase mb-1">
                       Condición de Pago
                     </label>
@@ -345,6 +353,49 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                       <option className="dark:bg-[#0E1422]">Cotización Mayorista Formal</option>
                       <option className="dark:bg-[#0E1422]">Factura Fiscal SENIAT (+16% IVA)</option>
                     </select>
+                  </div>
+
+                  <div className="lg:col-span-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase truncate">
+                        N° Documento
+                      </label>
+                      {customInvoiceNumber !== null && customInvoiceNumber.trim() !== defaultNextInvoiceNumber && (
+                        <button
+                          type="button"
+                          onClick={() => setCustomInvoiceNumber(null)}
+                          className="text-[10px] font-semibold text-[#FF5C1B] hover:underline cursor-pointer shrink-0"
+                          title={`Restaurar correlativo automático (${defaultNextInvoiceNumber})`}
+                        >
+                          Auto
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={customInvoiceNumber === null ? defaultNextInvoiceNumber : customInvoiceNumber}
+                      onChange={(e) => setCustomInvoiceNumber(e.target.value)}
+                      placeholder={defaultNextInvoiceNumber}
+                      className={`w-full border rounded-lg px-2.5 py-2 text-xs font-mono tabular-nums font-semibold bg-white dark:bg-[#161F33] text-slate-900 dark:text-white focus:outline-none transition ${
+                        isDuplicateInvoiceNumber
+                          ? 'border-rose-500 focus:border-rose-500'
+                          : 'border-slate-200 dark:border-[#28354D] focus:border-[#FF5C1B]'
+                      }`}
+                      title="Escribe un N° personalizado (ej. NE-0510) o deja el correlativo automático"
+                    />
+                    <span
+                      className={`block mt-1 text-[9.5px] leading-tight truncate ${
+                        isDuplicateInvoiceNumber
+                          ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                          : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      {isDuplicateInvoiceNumber
+                        ? 'Ya existe este N°'
+                        : customInvoiceNumber !== null && customInvoiceNumber.trim() !== defaultNextInvoiceNumber
+                        ? `Auto: ${defaultNextInvoiceNumber}`
+                        : 'Correlativo auto'}
+                    </span>
                   </div>
 
                   {/* Dirección de Despacho / Entrega (Editable con Ciudad Asignada) */}
@@ -663,7 +714,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                     <button
                       type="button"
                       onClick={handleEmitInvoice}
-                      disabled={invoiceCart.length === 0}
+                      disabled={invoiceCart.length === 0 || isDuplicateInvoiceNumber}
                       className="w-1/2 bg-[#FF5C1B] hover:bg-[#ff4600] disabled:opacity-40 text-white py-3 rounded-xl font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer group"
                     >
                       <UseAnimations
