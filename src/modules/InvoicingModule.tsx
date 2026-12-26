@@ -679,9 +679,18 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
 
                 {/* Historial reciente de facturas emitidas */}
                 <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
-                  <h4 className="text-xs font-bold uppercase text-gray-400 dark:text-slate-400 mb-3">
-                    Últimas Facturas Emitidas
-                  </h4>
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-xs font-bold uppercase text-gray-400 dark:text-slate-400">
+                      Últimas Facturas Emitidas
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModule('invoices_history')}
+                      className="text-[11px] font-semibold text-[#FF5C1B] hover:underline cursor-pointer"
+                    >
+                      Ver todas →
+                    </button>
+                  </div>
                   <div className="space-y-2.5">
                     {invoices.slice(0, 4).map(inv => (
                       <div

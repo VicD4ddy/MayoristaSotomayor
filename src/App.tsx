@@ -56,6 +56,7 @@ import InvoiceDrawer from './components/InvoiceDrawer';
 // Módulos y modales pesados cargados bajo demanda (Code-Splitting con React.lazy)
 const InventoryModule = lazy(() => import('./modules/InventoryModule'));
 const InvoicingModule = lazy(() => import('./modules/InvoicingModule'));
+const InvoicesHistoryModule = lazy(() => import('./modules/InvoicesHistoryModule'));
 const ReceivingModule = lazy(() => import('./modules/ReceivingModule'));
 const CxcModule = lazy(() => import('./modules/CxcModule'));
 const CommissionsModule = lazy(() => import('./modules/CommissionsModule'));
@@ -1827,6 +1828,61 @@ export default function App() {
     showToast(`Borrador ${draftId} eliminado.`);
   };
 
+  // Anular / eliminar una factura emitida (con opción de devolver el stock al inventario mayorista)
+  const handleDeleteIssuedInvoice = async (inv: Invoice, restoreStock: boolean) => {
+    setInvoices(prev => prev.filter(item => item.id !== inv.id));
+
+    if (restoreStock && inv.lines && inv.lines.length > 0) {
+      const qtyByProduct = new Map<string, number>();
+      inv.lines.forEach(line => {
+        qtyByProduct.set(line.productId, (qtyByProduct.get(line.productId) || 0) + line.qty);
+      });
+
+      setProducts(prev =>
+        prev.map(prod => {
+          const qtyToRestore = qtyByProduct.get(prod.id);
+          if (!qtyToRestore) return prod;
+          const currentWStock = prod.wholesaleStock ?? prod.stock ?? 0;
+          const newWStock = currentWStock + qtyToRestore;
+          saveLocalWholesaleOverride(prod.id, { wholesaleStock: newWStock });
+          void updateProductWholesale(prod.id, { wholesale_stock: newWStock });
+          return {
+            ...prod,
+            wholesaleStock: newWStock,
+            stock: newWStock,
+          };
+        })
+      );
+
+      const displayNum = formatInvoiceDisplayNumber(inv.id);
+      inv.lines.forEach(line => {
+        setStockHistory(prev => [
+          {
+            id: Date.now() + Math.random(),
+            date: new Date().toLocaleDateString('es-VE'),
+            sku: line.sku,
+            product: line.name,
+            type: `Anulación (${displayNum})`,
+            qty: `+${line.qty}`,
+            user: inv.sellerName || 'Sistema',
+          },
+          ...prev,
+        ]);
+      });
+    }
+
+    setSupabaseSyncStatus('syncing');
+    const ok = await deleteWholesaleInvoice(inv.id);
+    setSupabaseSyncStatus(ok ? 'online' : 'offline');
+
+    const docLabel = formatInvoiceDisplayNumber(inv.id);
+    showToast(
+      restoreStock && inv.lines && inv.lines.length > 0
+        ? `Factura #${docLabel} anulada y stock devuelto al inventario mayorista.`
+        : `Factura #${docLabel} eliminada del historial.`
+    );
+  };
+
   // Abrir Modal de Creación de Repuesto desde Facturador
   const handleOpenCreatePartFromInvoice = (searchQuery: string) => {
     const trimmed = searchQuery.trim();
@@ -2287,6 +2343,7 @@ export default function App() {
   const moduleTitles: Record<ModuleId, string> = {
     inventory: 'Inventario',
     invoicing: 'Facturación Mayorista',
+    invoices_history: 'Historial de Facturas',
     receiving: 'Ingreso de Mercancía',
     cxc: 'Cuentas por Cobrar (CxC)',
     commissions: 'Comisiones de Vendedores',
@@ -2575,6 +2632,7 @@ export default function App() {
         showToast={showToast}
         productsCount={products.length}
         invoiceCartCount={invoiceCart.length}
+        invoicesCount={invoices.length}
         pendingInvoicesCount={pendingInvoicesCount}
         clientsCount={clients.length}
       />
@@ -2683,6 +2741,18 @@ export default function App() {
               setNewSellerModalOpen={setNewSellerModalOpen}
               setPreviewInvoice={setPreviewInvoice}
               setActiveModule={setActiveModule}
+              showToast={showToast}
+            />
+          )}
+
+          {activeModule === 'invoices_history' && (
+            <InvoicesHistoryModule
+              invoices={invoices}
+              bcvRate={bcvRate}
+              activeRateLabel={activeRateLabel}
+              setActiveModule={setActiveModule}
+              setPreviewInvoice={setPreviewInvoice}
+              onDeleteInvoice={handleDeleteIssuedInvoice}
               showToast={showToast}
             />
           )}

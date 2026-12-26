@@ -1,4 +1,4 @@
-export type ModuleId = 'inventory' | 'invoicing' | 'receiving' | 'cxc' | 'commissions' | 'analytics' | 'clients';
+export type ModuleId = 'inventory' | 'invoicing' | 'invoices_history' | 'receiving' | 'cxc' | 'commissions' | 'analytics' | 'clients';
 
 export interface WholesaleProduct {
   id: string;

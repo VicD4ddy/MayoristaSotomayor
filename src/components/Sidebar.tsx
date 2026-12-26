@@ -7,7 +7,7 @@ import usersAnimation from 'react-useanimations/lib/users';
 import shoppingBagAnimation from 'react-useanimations/lib/shoppingBag';
 import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import activityAnimation from 'react-useanimations/lib/activity';
-import { Moon, Palette, Plus, Sun } from 'lucide-react';
+import { History, Moon, Palette, Plus, Sun } from 'lucide-react';
 import type { ModuleId, ThemeConfig, ThemeId } from '../types';
 
 export interface SidebarProps {
@@ -20,6 +20,7 @@ export interface SidebarProps {
   showToast: (msg: string) => void;
   productsCount: number;
   invoiceCartCount: number;
+  invoicesCount: number;
   pendingInvoicesCount: number;
   clientsCount: number;
 }
@@ -34,6 +35,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   showToast,
   productsCount,
   invoiceCartCount,
+  invoicesCount,
   pendingInvoicesCount,
   clientsCount,
 }) => {
@@ -145,6 +147,30 @@ const Sidebar: React.FC<SidebarProps> = ({
                   </button>
                 )}
               />
+
+              {/* Historial de Facturas Emitidas */}
+              <button
+                type="button"
+                onClick={() => setActiveModule('invoices_history')}
+                title="Historial de Facturas Emitidas"
+                className={`group w-full h-9 rounded-lg flex items-center transition-all duration-150 active:scale-[0.99] cursor-pointer px-3 justify-between border ${
+                  activeModule === 'invoices_history'
+                    ? 'bg-slate-100/90 dark:bg-[#161F33] text-slate-900 dark:text-white border-slate-200/80 dark:border-[#28354D] font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#161F33]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-[22px] shrink-0 flex items-center justify-center">
+                    <History className="w-[18px] h-[18px]" />
+                  </div>
+                  <span className="text-xs truncate transition-colors">
+                    Historial de Facturas
+                  </span>
+                </div>
+                <span className="font-mono tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300">
+                  {invoicesCount.toLocaleString()}
+                </span>
+              </button>
 
               {/* Recepción de Mercancía */}
               <UseAnimations
