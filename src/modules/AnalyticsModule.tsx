@@ -47,7 +47,7 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
               {/* Controles de Rango de Fechas y Moneda */}
               <div className="flex items-center gap-3 flex-wrap">
                 {/* Selector de Rango de Fecha */}
-                <div className="flex items-center bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-xl p-1 shadow-2xs">
+                <div className="flex items-center bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-lg p-1 shadow-2xs">
                   <button
                     onClick={() => setAnalyticsTimeRange('today')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
@@ -91,7 +91,7 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                 </div>
 
                 {/* Selector de Moneda */}
-                <div className="flex items-center bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-xl p-1 shadow-2xs">
+                <div className="flex items-center bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-lg p-1 shadow-2xs">
                   <button
                     onClick={() => setAnalyticsCurrency('USD')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
@@ -120,40 +120,40 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
             {/* 4 TARJETAS KPI EJECUTIVAS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               {/* KPI 1: Facturación Total */}
-              <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-4 shadow-2xs relative overflow-hidden group hover:border-[#10B981]/50 transition">
+              <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 shadow-2xs relative overflow-hidden group hover:border-[#10B981]/50 transition">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-gray-500 dark:text-slate-400">
                     Facturación Total
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                     <DollarSign className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                <div className="text-2xl font-mono tabular-nums font-bold text-gray-900 dark:text-white tracking-tight">
                   {analyticsCurrency === 'USD'
                     ? `$ ${analyticsData.totalBilledUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     : `Bs. ${analyticsData.totalBilledBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                 </div>
-                <div className="text-[11px] font-medium text-gray-400 dark:text-slate-400 mt-1">
+                <div className="text-[11px] font-mono tabular-nums font-medium text-gray-400 dark:text-slate-400 mt-1">
                   {analyticsCurrency === 'USD'
                     ? `≈ Bs. ${analyticsData.totalBilledBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })}`
                     : `≈ $ ${analyticsData.totalBilledUsd.toFixed(2)} USD`}
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
-                  <span>{analyticsData.filteredInvoices.length} facturas</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono tabular-nums">{analyticsData.filteredInvoices.length} facturas</span>
+                  <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
                     {analyticsData.totalUnitsSold} repuestos
                   </span>
                 </div>
               </div>
 
               {/* KPI 2: Margen Bruto de Ganancia Real */}
-              <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-4 shadow-2xs relative overflow-hidden group hover:border-[#FF5C1B]/50 transition">
+              <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 shadow-2xs relative overflow-hidden group hover:border-[#FF5C1B]/50 transition">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-gray-500 dark:text-slate-400">
                     Margen Bruto de Ganancia Real
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-950/50 text-[#FF5C1B] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-[#FF5C1B] flex items-center justify-center">
                     <Percent className="w-4 h-4" />
                   </div>
                 </div>
@@ -183,44 +183,44 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
               </div>
 
               {/* KPI 3: Ticket Promedio por Factura */}
-              <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-4 shadow-2xs relative overflow-hidden group hover:border-blue-500/50 transition">
+              <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 shadow-2xs relative overflow-hidden group hover:border-sky-500/50 transition">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-gray-500 dark:text-slate-400">
                     Ticket Promedio
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                     <Target className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                <div className="text-2xl font-mono tabular-nums font-bold text-gray-900 dark:text-white tracking-tight">
                   {analyticsCurrency === 'USD'
                     ? `$ ${analyticsData.avgTicketUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     : `Bs. ${(analyticsData.avgTicketUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                 </div>
-                <div className="text-[11px] font-medium text-gray-400 dark:text-slate-400 mt-1">
+                <div className="text-[11px] font-mono tabular-nums font-medium text-gray-400 dark:text-slate-400 mt-1">
                   {analyticsCurrency === 'USD'
                     ? `≈ Bs. ${(analyticsData.avgTicketUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2 })}`
                     : `≈ $ ${analyticsData.avgTicketUsd.toFixed(2)} USD`}
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
                   <span>Promedio por factura:</span>
-                  <span className="font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="font-mono tabular-nums font-semibold text-sky-600 dark:text-sky-400">
                     {analyticsData.filteredInvoices.length > 0 ? (analyticsData.totalUnitsSold / analyticsData.filteredInvoices.length).toFixed(1) : 0} unds
                   </span>
                 </div>
               </div>
 
               {/* KPI 4: Valoración del Almacén Mayorista */}
-              <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-4 shadow-2xs relative overflow-hidden group hover:border-purple-500/50 transition">
+              <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 shadow-2xs relative overflow-hidden group hover:border-slate-400/50 transition">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-gray-500 dark:text-slate-400">
                     Almacén Mayorista (Venta)
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#161F33] text-slate-700 dark:text-slate-300 flex items-center justify-center">
                     <Boxes className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                <div className="text-2xl font-mono tabular-nums font-bold text-gray-900 dark:text-white tracking-tight">
                   {analyticsCurrency === 'USD'
                     ? `$ ${analyticsData.inventoryValSale.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     : `Bs. ${(analyticsData.inventoryValSale * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
@@ -229,8 +229,8 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                   A Costo: {formatCurrency(analyticsData.inventoryValCost, analyticsCurrency, bcvRate)}
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
-                  <span>Stock disponible:</span>
-                  <span className="font-semibold text-purple-600 dark:text-purple-400">
+                  <span>Stock actual:</span>
+                  <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
                     {analyticsData.totalWholesaleUnits} unds ({analyticsData.wholesaleActiveCount} SKUs)
                   </span>
                 </div>
@@ -240,7 +240,7 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
             {/* FILA 1: Top Repuestos Más Vendidos + Ventas por Categoría */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
               {/* TOP REPUESTOS MÁS VENDIDOS (7 COLS) */}
-              <div className="lg:col-span-7 bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-5 shadow-2xs">
+              <div className="lg:col-span-7 bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 shadow-2xs">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -321,7 +321,7 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
               </div>
 
               {/* DESGLOSE POR CATEGORÍA DE REPUESTOS (5 COLS) */}
-              <div className="lg:col-span-5 bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
+              <div className="lg:col-span-5 bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 shadow-2xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div>
@@ -411,7 +411,7 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
             {/* FILA 2: Rendimiento por Vendedor + Salud de Cobranza & Top Clientes */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
               {/* RENDIMIENTO POR VENDEDOR (6 COLS) */}
-              <div className="lg:col-span-6 bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-5 shadow-2xs">
+              <div className="lg:col-span-6 bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 shadow-2xs">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -422,23 +422,28 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                       Facturación alcanzada, comisiones y efectividad de cobro
                     </p>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-                    {sellers.filter(s => !s.isDeleted).length} Asesores
+                  <span className="font-mono tabular-nums text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+                    {analyticsData.sellersRanking.length} Asesores
                   </span>
                 </div>
 
-                <div className="space-y-3.5">
-                  {analyticsData.sellersRanking.map((s) => {
-                    const sellerObj = sellers.find(item => item.id === s.id);
-                    const barPct = Math.max(8, (s.totalUsd / analyticsData.maxSellerSales) * 100);
-                    const collectionRate = s.totalUsd > 0 ? (s.paidUsd / s.totalUsd) * 100 : 0;
-                    return (
-                      <div key={s.id} className="p-3 rounded-xl bg-gray-50/70 dark:bg-[#1a253c]/70 border border-gray-100 dark:border-[#28354D]">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                              {s.name.charAt(0)}
-                            </div>
+                {analyticsData.sellersRanking.length === 0 ? (
+                  <div className="py-12 text-center text-gray-400 dark:text-slate-500 text-xs">
+                    No hay asesores con actividad registrada en este período.
+                  </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    {analyticsData.sellersRanking.map((s) => {
+                      const sellerObj = sellers.find(item => item.id === s.id);
+                      const barPct = Math.max(8, (s.totalUsd / analyticsData.maxSellerSales) * 100);
+                      const collectionRate = s.totalUsd > 0 ? (s.paidUsd / s.totalUsd) * 100 : 0;
+                      return (
+                        <div key={s.id} className="p-3 rounded-lg bg-slate-50/80 dark:bg-[#12192B] border border-slate-100 dark:border-[#1E293B]">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-7 h-7 rounded-full bg-slate-900 dark:bg-[#FF5C1B]/15 text-white dark:text-[#FF5C1B] border border-transparent dark:border-[#FF5C1B]/30 flex items-center justify-center font-bold text-xs shrink-0">
+                                {s.name.charAt(0)}
+                              </div>
                             <div>
                               <div className="font-bold text-xs text-gray-900 dark:text-white flex items-center gap-1.5">
                                 <span>{s.name}</span>
@@ -479,13 +484,14 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* SALUD DE COBRANZA & CARTERA DE CLIENTES (6 COLS) */}
               <div className="lg:col-span-6 space-y-5">
                 {/* SALUD DE COBRANZA */}
-                <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-5 shadow-2xs">
+                <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 shadow-2xs">
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -552,11 +558,11 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                 </div>
 
                 {/* CONCENTRACIÓN DE VENTAS POR CLIENTE */}
-                <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-5 shadow-2xs">
+                <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 shadow-2xs">
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                        <Users className="w-4 h-4 text-purple-500" />
+                        <Users className="w-4 h-4 text-[#FF5C1B]" />
                         <span>Top Clientes Mayoristas</span>
                       </h2>
                       <p className="text-[11px] text-gray-500 dark:text-slate-400">
@@ -565,37 +571,43 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    {analyticsData.topClients.map((cli, idx) => {
-                      const sharePct = analyticsData.totalBilledUsd > 0 ? (cli.totalUsd / analyticsData.totalBilledUsd) * 100 : 0;
-                      return (
-                        <div key={cli.rif || idx} className="flex items-center justify-between text-xs p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1a253c] transition">
-                          <div className="min-w-0 pr-2">
-                            <div className="font-semibold text-gray-900 dark:text-white truncate">
-                              {cli.name}
+                  {analyticsData.topClients.length === 0 ? (
+                    <div className="py-8 text-center text-gray-400 dark:text-slate-500 text-xs">
+                      No hay compras de clientes registradas en este período.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {analyticsData.topClients.map((cli, idx) => {
+                        const sharePct = analyticsData.totalBilledUsd > 0 ? (cli.totalUsd / analyticsData.totalBilledUsd) * 100 : 0;
+                        return (
+                          <div key={cli.rif || idx} className="flex items-center justify-between text-xs p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#161F33] transition">
+                            <div className="min-w-0 pr-2">
+                              <div className="font-semibold text-gray-900 dark:text-white truncate">
+                                {cli.name}
+                              </div>
+                              <div className="text-[10px] text-gray-400 dark:text-slate-400 font-mono tabular-nums">
+                                {cli.rif} · {cli.invoicesCount} facturas
+                              </div>
                             </div>
-                            <div className="text-[10px] text-gray-400 dark:text-slate-400 font-mono tabular-nums">
-                              {cli.rif} · {cli.invoicesCount} facturas
+                            <div className="text-right shrink-0">
+                              <div className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">
+                                {formatCurrency(cli.totalUsd, analyticsCurrency, bcvRate)}
+                              </div>
+                              <span className="text-[10px] font-mono tabular-nums text-[#FF5C1B] font-semibold">
+                                {sharePct.toFixed(1)}% total
+                              </span>
                             </div>
                           </div>
-                          <div className="text-right shrink-0">
-                            <div className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">
-                              {formatCurrency(cli.totalUsd, analyticsCurrency, bcvRate)}
-                            </div>
-                            <span className="text-[10px] font-mono tabular-nums text-purple-600 dark:text-purple-400 font-semibold">
-                              {sharePct.toFixed(1)}% total
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* FILA 3: Evolución Cronológica de Ventas (Interactive SVG Daily Bar Chart) */}
-            <div className="bg-white dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] rounded-2xl p-5 shadow-2xs">
+            <div className="bg-white dark:bg-[#0E1422] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
                   <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">

@@ -1,14 +1,12 @@
 import React from 'react';
-import UseAnimations from 'react-useanimations';
-import chevronDownAnimation from 'react-useanimations/lib/chevronDown';
-import rotateCcwAnimation from 'react-useanimations/lib/rotateCcw';
-import { Bell, BookOpen, ChevronDown, Database, DollarSign, RefreshCw } from 'lucide-react';
+import { Bell, BookOpen, ChevronDown, Database, DollarSign, Menu, RefreshCw } from 'lucide-react';
 import type { ModuleId, Product } from '../types';
 import { BinanceIcon } from './BrandIcons';
 
 export interface TopHeaderProps {
   activeModule: ModuleId;
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
+  onOpenMobileMenu: () => void;
   moduleTitles: Record<ModuleId, string>;
   isDarkMode: boolean;
   supabaseSyncStatus: 'online' | 'syncing' | 'offline';
@@ -36,8 +34,8 @@ export interface TopHeaderProps {
 const TopHeader: React.FC<TopHeaderProps> = ({
   activeModule,
   setActiveModule,
+  onOpenMobileMenu,
   moduleTitles,
-  isDarkMode,
   supabaseSyncStatus,
   onRefreshSync,
   setTutorialModalOpen,
@@ -46,7 +44,6 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   bcvOfficialRate,
   binanceRate,
   binanceBidRate,
-  manualRate,
   manualInputVal,
   setManualInputVal,
   rateDropdownOpen,
@@ -60,27 +57,31 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   products,
 }) => {
   return (
-        <header className="h-14 border-b border-gray-200 dark:border-[#1E293B] px-6 flex items-center justify-between gap-4 bg-white/95 dark:bg-[#0E1422]/95 backdrop-blur-md sticky top-0 z-20 transition-colors">
-          {/* Breadcrumb Izquierdo */}
-          <div className="flex items-center gap-2 text-sm">
-            <div
+        <header className="h-14 border-b border-gray-200 dark:border-[#1E293B] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 bg-white/95 dark:bg-[#0E1422]/95 backdrop-blur-md sticky top-0 z-20 transition-colors">
+          {/* Menú móvil + Breadcrumb Izquierdo */}
+          <div className="flex items-center gap-2 text-sm min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobileMenu}
+              className="lg:hidden btn-icon shrink-0"
+              title="Abrir menú"
+              aria-label="Abrir menú de navegación"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveModule('inventory')}
-              className="flex items-center gap-1.5 font-semibold text-gray-700 dark:text-slate-300 cursor-pointer hover:text-black dark:hover:text-white group"
+              className="hidden sm:inline-flex items-center gap-1 font-semibold text-gray-700 dark:text-slate-300 cursor-pointer hover:text-black dark:hover:text-white truncate"
             >
               <span>Repuestos Sotomayor, C.A.</span>
-              <UseAnimations
-                animation={chevronDownAnimation}
-                size={16}
-                strokeColor={isDarkMode ? '#8B9BB4' : '#9CA3AF'}
-                interaction="hover"
-              />
-            </div>
-            <span className="text-gray-300 dark:text-slate-600">/</span>
-            <span className="font-bold text-gray-900 dark:text-[#FF5C1B]">{moduleTitles[activeModule]}</span>
+            </button>
+            <span className="hidden sm:inline text-gray-300 dark:text-slate-600">/</span>
+            <span className="font-bold text-gray-900 dark:text-[#FF5C1B] truncate">{moduleTitles[activeModule]}</span>
           </div>
 
-          {/* Acciones Derechas: Badge Supabase + Botón Tutorial + Tasa BCV + Notificaciones + Avatar */}
-          <div className="flex items-center gap-3">
+          {/* Acciones Derechas: Badge Supabase + Botón Tutorial + Tasa Activa + Notificaciones */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* BADGE DE CONEXIÓN EN VIVO A SUPABASE */}
             <div
               onClick={onRefreshSync}
@@ -134,8 +135,9 @@ const TopHeader: React.FC<TopHeaderProps> = ({
 
             {/* CONMUTADOR INTELIGENTE DE TASA CAMBIARIA (BINANCE P2P / BCV / MANUAL) */}
             <div className="relative">
-              <div className="hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg border transition shadow-2xs bg-slate-50/90 hover:bg-slate-100/80 dark:bg-[#161F33] dark:hover:bg-[#1E293B] border-slate-200 dark:border-[#28354D]">
+              <div className="flex items-center gap-1.5 h-8 px-2 sm:px-2.5 rounded-lg border transition shadow-2xs bg-slate-50/90 hover:bg-slate-100/80 dark:bg-[#161F33] dark:hover:bg-[#1E293B] border-slate-200 dark:border-[#28354D]">
                 <button
+                  type="button"
                   onClick={() => setRateDropdownOpen(!rateDropdownOpen)}
                   className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                   title="Haz clic para cambiar entre Binance P2P, BCV o Tasa Manual"
@@ -145,19 +147,22 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                   }`} />
                   
                   {rateMode === 'binance' && (
-                    <span className="font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1">
-                      <BinanceIcon className="w-3.5 h-3.5 text-amber-500" />
-                      <span>P2P Binance: Bs. {bcvRate.toFixed(2)}</span>
+                    <span className="font-mono tabular-nums font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1">
+                      <BinanceIcon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <span className="hidden sm:inline">P2P Binance: </span>
+                      <span>Bs. {bcvRate.toFixed(2)}</span>
                     </span>
                   )}
                   {rateMode === 'bcv' && (
-                    <span className="font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1">
-                      <span>🇻🇪 BCV: Bs. {bcvRate.toFixed(2)}</span>
+                    <span className="font-mono tabular-nums font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1">
+                      <span className="hidden sm:inline">BCV: </span>
+                      <span>Bs. {bcvRate.toFixed(2)}</span>
                     </span>
                   )}
                   {rateMode === 'manual' && (
-                    <span className="font-bold text-orange-900 dark:text-orange-300 flex items-center gap-1">
-                      <span>✏️ Manual: Bs. {bcvRate.toFixed(2)}</span>
+                    <span className="font-mono tabular-nums font-bold text-orange-900 dark:text-orange-300 flex items-center gap-1">
+                      <span className="hidden sm:inline">Manual: </span>
+                      <span>Bs. {bcvRate.toFixed(2)}</span>
                     </span>
                   )}
 
@@ -167,19 +172,13 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                 <div className="h-3 w-px bg-gray-300 dark:bg-slate-700 mx-0.5" />
 
                 <button
+                  type="button"
                   onClick={() => fetchAllRates(true)}
                   disabled={rateLoading}
                   title="Actualizar tasas en vivo (Binance P2P y BCV)"
                   className="text-gray-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-300 cursor-pointer flex items-center p-0.5 transition"
                 >
-                  <div className={rateLoading ? 'animate-spin' : ''}>
-                    <UseAnimations
-                      animation={rotateCcwAnimation}
-                      size={14}
-                      strokeColor={rateLoading ? '#F59E0B' : (isDarkMode ? '#CBD5E1' : '#6B7280')}
-                      interaction="hover-replay"
-                    />
-                  </div>
+                  <RefreshCw className={`w-3.5 h-3.5 ${rateLoading ? 'animate-spin text-amber-500' : ''}`} />
                 </button>
               </div>
 
@@ -190,7 +189,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                     className="fixed inset-0 z-40"
                     onClick={() => setRateDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-84 bg-white dark:bg-[#121929] border border-gray-200 dark:border-[#1E293B] rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#121929] border border-gray-200 dark:border-[#1E293B] rounded-xl shadow-2xl p-3 z-50">
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-gray-100 dark:border-slate-800">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-gray-800 dark:text-white">
                         <DollarSign className="w-4 h-4 text-emerald-500" />
@@ -344,15 +343,16 @@ const TopHeader: React.FC<TopHeaderProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => {
                 setActiveCategoryTab('Stock Crítico');
                 setActiveModule('inventory');
               }}
               className="btn-icon relative"
-              title="Ver Alertas de Stock Bajo"
+              title="Ver Alertas de Stock Bajo Mayorista"
             >
               <Bell className="w-4 h-4 text-gray-600 dark:text-slate-300" />
-              {products.some(p => p.stock <= p.minStock) && (
+              {products.some(p => p.isWholesale && (p.wholesaleStock ?? p.stock) <= p.minStock) && (
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FF5C1B] rounded-full animate-pulse" />
               )}
             </button>

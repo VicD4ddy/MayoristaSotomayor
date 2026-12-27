@@ -1,6 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import UseAnimations from 'react-useanimations';
-import rotateCcwAnimation from 'react-useanimations/lib/rotateCcw';
 import {
   AlertCircle,
   ArrowDown,
@@ -13,6 +11,7 @@ import {
   ExternalLink,
   History,
   Printer,
+  RefreshCw,
   Search,
   X,
 } from 'lucide-react';
@@ -198,14 +197,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                   disabled={rateLoading}
                   className="bg-white dark:bg-[#0E1422] border border-gray-200 dark:border-[#1E293B] hover:bg-gray-50 dark:hover:bg-[#161F33] text-gray-700 dark:text-slate-300 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs group transition"
                 >
-                  <div className={rateLoading ? 'animate-spin' : ''}>
-                    <UseAnimations
-                      animation={rotateCcwAnimation}
-                      size={15}
-                      strokeColor={isDarkMode ? '#8B9BB4' : '#4B5563'}
-                      interaction="hover-replay"
-                    />
-                  </div>
+                  <RefreshCw className={`w-3.5 h-3.5 ${rateLoading ? 'animate-spin' : ''}`} />
                   <span>{rateLoading ? 'Sincronizando...' : `Actualizar ${activeRateLabel}`}</span>
                 </button>
 

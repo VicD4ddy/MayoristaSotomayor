@@ -1,12 +1,7 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import UseAnimations from 'react-useanimations';
-import activityAnimation from 'react-useanimations/lib/activity';
-import checkmarkAnimation from 'react-useanimations/lib/checkmark';
-import fileTextAnimation from 'react-useanimations/lib/fileText';
-import trash2Animation from 'react-useanimations/lib/trash2';
-import { AlertTriangle, FileText, Plus, Save, Search, Trash2, X, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, Plus, Save, Search, Trash2, TrendingUp, X, Zap } from 'lucide-react';
 import type { Client, Invoice, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
-import { normalizeSearchText } from '../lib/formatters';
+import { formatUsd, normalizeSearchText } from '../lib/formatters';
 import ClientSearchSelect from '../components/ClientSearchSelect';
 
 export interface InvoicingModuleProps {
@@ -15,6 +10,7 @@ export interface InvoicingModuleProps {
   activeDraftId: string | null;
   setActiveDraftId: React.Dispatch<React.SetStateAction<string | null>>;
   bcvRate: number;
+  activeRateLabel: string;
   clients: Client[];
   sellers: Seller[];
   products: Product[];
@@ -64,6 +60,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
   activeDraftId,
   setActiveDraftId,
   bcvRate,
+  activeRateLabel,
   clients,
   sellers,
   products,
@@ -186,12 +183,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                   onClick={() => setActiveModule('commissions')}
                   className="btn-secondary"
                 >
-                  <UseAnimations
-                    animation={activityAnimation}
-                    size={16}
-                    strokeColor={isDarkMode ? '#8B9BB4' : '#4B5563'}
-                    interaction="hover-replay"
-                  />
+                  <TrendingUp className="w-3.5 h-3.5 text-[#FF5C1B]" />
                   <span>Ver Corte de Comisiones</span>
                 </button>
               </div>
@@ -734,18 +726,14 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                               </td>
                               <td className="py-3 text-right">
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     setInvoiceCart(prev => prev.filter((_, i) => i !== idx))
                                   }
-                                  className="text-gray-400 hover:text-red-600 p-1 cursor-pointer flex items-center justify-end transition"
+                                  className="text-gray-400 hover:text-red-600 p-1 cursor-pointer inline-flex items-center justify-end transition"
                                   title="Quitar ítem"
                                 >
-                                  <UseAnimations
-                                    animation={trash2Animation}
-                                    size={18}
-                                    strokeColor={isDarkMode ? '#8B9BB4' : '#9CA3AF'}
-                                    interaction="hover-replay"
-                                  />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </td>
                             </tr>
@@ -766,36 +754,36 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                       Resumen del Documento
                     </span>
                     <span className="text-xs font-mono tabular-nums font-semibold text-[#FF5C1B]">
-                      Tasa BCV: {bcvRate.toFixed(2)}
+                      {activeRateLabel}: Bs. {bcvRate.toFixed(2)}
                     </span>
                   </div>
 
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between text-gray-600 dark:text-slate-400">
                       <span>Subtotal Bruto:</span>
-                      <span className="font-semibold text-gray-900 dark:text-white">${invoiceTotals.subtotal.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums font-semibold text-gray-900 dark:text-white">${formatUsd(invoiceTotals.subtotal)}</span>
                     </div>
                     {invoiceTotals.discount > 0 && (
                       <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                         <span>Descuento Cliente ({activeClient?.discount || 0}%):</span>
-                        <span className="font-semibold">-${invoiceTotals.discount.toFixed(2)}</span>
+                        <span className="font-mono tabular-nums font-semibold">-${formatUsd(invoiceTotals.discount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-gray-600 dark:text-slate-400">
                       <span>IVA ({documentType.includes('IVA') ? '16%' : '0%'}):</span>
-                      <span className="font-semibold text-gray-900 dark:text-white">${invoiceTotals.tax.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums font-semibold text-gray-900 dark:text-white">${formatUsd(invoiceTotals.tax)}</span>
                     </div>
 
                     <div className="pt-3 border-t border-gray-200 dark:border-[#1E293B] flex justify-between items-baseline">
                       <span className="text-sm font-bold text-gray-900 dark:text-white">Total a Pagar ($):</span>
-                      <span className="text-2xl font-extrabold text-gray-900 dark:text-white">
-                        ${invoiceTotals.totalUsd.toFixed(2)}
+                      <span className="text-2xl font-mono tabular-nums font-extrabold text-gray-900 dark:text-white">
+                        ${formatUsd(invoiceTotals.totalUsd)}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center bg-gray-50 dark:bg-[#12192B] p-2.5 rounded-lg border border-gray-200/60 dark:border-[#1E293B]">
                       <span className="text-gray-500 dark:text-slate-400 font-medium">Equivalente en Bolívares:</span>
-                      <span className="font-bold text-gray-800 dark:text-emerald-400 text-sm">
+                      <span className="font-mono tabular-nums font-bold text-gray-800 dark:text-emerald-400 text-sm">
                         Bs. {invoiceTotals.totalBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -805,12 +793,12 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                   <div className="bg-orange-50/70 dark:bg-[#161F33] border border-orange-200/80 dark:border-[#FF5C1B]/30 rounded-lg p-3 text-xs space-y-1">
                     <div className="flex items-center justify-between font-bold text-orange-950 dark:text-white">
                       <span>Comisión Vendedor ({activeSeller?.name})</span>
-                      <span className="text-[#FF5C1B] font-mono tabular-nums">{invoiceCommissionRate}%</span>
+                      <span className="text-[#FF5C1B] font-mono tabular-nums">{invoiceCommissionRate || 0}%</span>
                     </div>
                     <div className="flex justify-between text-orange-800 dark:text-slate-300">
                       <span>Monto acreditado por esta venta:</span>
-                      <span className="font-bold text-[#FF5C1B]">
-                        +${invoiceTotals.sellerCommissionUsd.toFixed(2)} (Bs. {(invoiceTotals.sellerCommissionUsd * bcvRate).toFixed(2)})
+                      <span className="font-mono tabular-nums font-bold text-[#FF5C1B]">
+                        +${formatUsd(invoiceTotals.sellerCommissionUsd)} (Bs. {(invoiceTotals.sellerCommissionUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                       </span>
                     </div>
                   </div>
@@ -820,7 +808,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                       type="button"
                       onClick={handleSaveDraft}
                       disabled={invoiceCart.length === 0}
-                      className="w-1/2 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white py-3 rounded-xl font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="btn-secondary w-1/2 h-10"
                       title="Guardar como borrador para continuar después. No descuenta stock."
                     >
                       <Save size={15} />
@@ -830,14 +818,9 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                       type="button"
                       onClick={handleEmitInvoice}
                       disabled={invoiceCart.length === 0 || isDuplicateInvoiceNumber}
-                      className="w-1/2 bg-[#FF5C1B] hover:bg-[#ff4600] disabled:opacity-40 text-white py-3 rounded-xl font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer group"
+                      className="btn-primary w-1/2 h-10"
                     >
-                      <UseAnimations
-                        animation={checkmarkAnimation}
-                        size={18}
-                        strokeColor="#FFFFFF"
-                        interaction="hover-replay"
-                      />
+                      <CheckCircle2 className="w-4 h-4" />
                       <span>Emitir Factura</span>
                     </button>
                   </div>
@@ -858,40 +841,43 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                     </button>
                   </div>
                   <div className="space-y-2.5">
-                    {invoices.slice(0, 4).map(inv => (
-                      <div
-                        key={inv.id}
-                        onClick={() => setPreviewInvoice(inv)}
-                        className="p-2.5 rounded-lg border border-gray-100 dark:border-[#1E293B] hover:bg-gray-50 dark:hover:bg-[#161F33] flex items-center justify-between text-xs cursor-pointer transition group"
-                      >
-                        <div className="flex items-center gap-2">
-                          <UseAnimations
-                            animation={fileTextAnimation}
-                            size={16}
-                            strokeColor={isDarkMode ? '#8B9BB4' : '#9CA3AF'}
-                            interaction="hover"
-                          />
-                          <div>
-                            <div className="font-bold text-gray-900 dark:text-white">{inv.id}</div>
-                            <div className="text-[11px] text-gray-500 dark:text-slate-400 truncate max-w-[150px]">
-                              {inv.clientName}
+                    {invoices.length === 0 ? (
+                      <div className="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+                        Aún no hay facturas emitidas.
+                      </div>
+                    ) : (
+                      invoices.slice(0, 4).map(inv => (
+                        <div
+                          key={inv.id}
+                          onClick={() => setPreviewInvoice(inv)}
+                          className="p-2.5 rounded-lg border border-gray-100 dark:border-[#1E293B] hover:bg-gray-50 dark:hover:bg-[#161F33] flex items-center justify-between text-xs cursor-pointer transition group"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">{inv.id}</div>
+                              <div className="text-[11px] text-gray-500 dark:text-slate-400 truncate max-w-[150px]">
+                                {inv.clientName}
+                              </div>
                             </div>
                           </div>
+                          <div className="text-right shrink-0">
+                            <div className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">${formatUsd(inv.totalUsd)}</div>
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                                inv.status === 'Cobrada'
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'
+                                  : inv.status === 'Vencida'
+                                  ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400'
+                                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400'
+                              }`}
+                            >
+                              {inv.status}
+                            </span>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="font-bold text-gray-900 dark:text-white">${inv.totalUsd.toFixed(2)}</div>
-                          <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
-                              inv.status === 'Cobrada'
-                                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'
-                                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400'
-                            }`}
-                          >
-                            {inv.status}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
               </div>

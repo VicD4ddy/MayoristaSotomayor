@@ -59,6 +59,7 @@ export interface ClientSellerModalsProps {
   handleToggleCommissionPaid: (inv: Invoice) => void;
   invoices: Invoice[];
   bcvRate: number;
+  activeRateLabel: string;
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
   setSelectedClientId: React.Dispatch<React.SetStateAction<string>>;
   setPreviewInvoice: React.Dispatch<React.SetStateAction<Invoice | null>>;
@@ -100,6 +101,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
   handleToggleCommissionPaid,
   invoices,
   bcvRate,
+  activeRateLabel,
   setActiveModule,
   setSelectedClientId,
   setPreviewInvoice,
@@ -939,7 +941,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
               {/* Footer */}
               <div className="pt-4 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between shrink-0 mt-4 text-xs">
                 <span className="text-gray-400 dark:text-slate-500">
-                  Tasa cambiaria oficial: <strong className="font-mono tabular-nums text-gray-700 dark:text-slate-300">Bs. {bcvRate.toFixed(2)}</strong>
+                  {activeRateLabel}: <strong className="font-mono tabular-nums text-gray-700 dark:text-slate-300">Bs. {bcvRate.toFixed(2)}</strong>
                 </span>
                 <button
                   type="button"

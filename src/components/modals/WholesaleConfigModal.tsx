@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Layers, Store, ToggleRight, ToggleLeft, AlertTriangle, CheckCircle2, RefreshCw, Check, Sparkles } from 'lucide-react';
+import { X, Check, Sparkles, Store } from 'lucide-react';
 import type { Product } from '../../types';
 import { getProductSystem } from '../../lib/supabase';
 
@@ -9,6 +9,7 @@ import { getProductSystem } from '../../lib/supabase';
 interface WholesaleConfigModalProps {
   product: Product;
   bcvRate: number;
+  activeRateLabel: string;
   onClose: () => void;
   onSave: (
     id: string,
@@ -25,6 +26,7 @@ interface WholesaleConfigModalProps {
 const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
   product,
   bcvRate,
+  activeRateLabel,
   onClose,
   onSave,
 }) => {
@@ -34,10 +36,11 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
   const [wholesalePrice, setWholesalePrice] = useState<number>(product.wholesalePrice ?? product.price ?? 0);
   const [minStock, setMinStock] = useState<number>(product.minStock ?? 2);
 
-  const profit = Math.max(0, wholesalePrice - wholesaleCost);
+  const profit = wholesalePrice - wholesaleCost;
+  const isLoss = profit < 0;
   const marginPercent =
     wholesalePrice > 0
-      ? (((wholesalePrice - wholesaleCost) / wholesalePrice) * 100).toFixed(1)
+      ? ((profit / wholesalePrice) * 100).toFixed(1)
       : '0.0';
   const priceBs = (wholesalePrice * bcvRate).toLocaleString('es-VE', {
     minimumFractionDigits: 2,
@@ -52,7 +55,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-[#0E1422] rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-gray-200 dark:border-[#1E293B] text-gray-900 dark:text-slate-100 my-8">
+      <div className="bg-white dark:bg-[#0E1422] rounded-xl max-w-xl w-full p-6 shadow-2xl border border-gray-200 dark:border-[#1E293B] text-gray-900 dark:text-slate-100 my-8">
         {/* Cabecera */}
         <div className="flex items-start justify-between pb-4 border-b border-gray-100 dark:border-[#1E293B]">
           <div className="flex items-center gap-3">
@@ -286,10 +289,12 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
             <div className="flex items-center justify-between mb-1">
               <label className="font-bold text-gray-700 dark:text-slate-300">Precio Mayorista ($ USD)</label>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  parseFloat(marginPercent) >= 15
-                    ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800'
-                    : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-800'
+                className={`text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded border ${
+                  isLoss
+                    ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-400 border-rose-300 dark:border-rose-800'
+                    : parseFloat(marginPercent) >= 15
+                    ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800'
+                    : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-400 border-amber-300 dark:border-amber-800'
                 }`}
               >
                 Margen {marginPercent}%
@@ -301,10 +306,14 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
               min="0"
               value={wholesalePrice}
               onChange={(e) => setWholesalePrice(Math.max(0, parseFloat(e.target.value) || 0))}
-              className="w-full bg-white dark:bg-[#161F33] border border-gray-300 dark:border-emerald-700/60 rounded-lg px-3 py-2 font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:border-emerald-600"
+              className={`w-full bg-white dark:bg-[#161F33] border rounded-lg px-3 py-2 font-mono tabular-nums font-bold focus:outline-none ${
+                isLoss
+                  ? 'border-rose-400 dark:border-rose-700 text-rose-600 dark:text-rose-400 focus:border-rose-600'
+                  : 'border-gray-300 dark:border-emerald-700/60 text-emerald-600 dark:text-emerald-400 focus:border-emerald-600'
+              }`}
             />
             <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
-              Equivalente BCV:{' '}
+              Equivalente ({activeRateLabel}):{' '}
               <span className="font-mono tabular-nums font-bold text-gray-700 dark:text-slate-300">Bs. {priceBs}</span>
             </p>
           </div>
@@ -313,8 +322,12 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
         {/* Resumen de Margen y Ahorro */}
         <div className="mt-4 p-3 bg-gray-50 dark:bg-[#161F33] rounded-lg border border-slate-200 dark:border-[#28354D] text-xs flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-gray-500 dark:text-slate-400 font-medium">Ganancia Unitaria:</span>{' '}
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">+${profit.toFixed(2)} USD</span>
+            <span className="text-gray-500 dark:text-slate-400 font-medium">
+              {isLoss ? 'Pérdida Unitaria:' : 'Ganancia Unitaria:'}
+            </span>{' '}
+            <span className={`font-bold font-mono tabular-nums ${isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              {profit >= 0 ? '+' : '-'}${Math.abs(profit).toFixed(2)} USD
+            </span>
           </div>
           {retailSavingsPercent && (
             <div className="text-blue-700 dark:text-blue-400 font-medium">
@@ -346,7 +359,7 @@ const WholesaleConfigModal: React.FC<WholesaleConfigModalProps> = ({
                 minStock,
               });
             }}
-            className="px-5 py-2 rounded-xl bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-bold cursor-pointer transition text-xs shadow-2xs flex items-center gap-2"
+            className="btn-primary px-5"
           >
             <Check className="w-4 h-4" />
             <span>Guardar Configuración Mayorista</span>

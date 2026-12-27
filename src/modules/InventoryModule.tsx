@@ -39,6 +39,7 @@ export interface InventoryModuleProps {
   categoriesList: string[];
   isLoadingSupabase: boolean;
   bcvRate: number;
+  activeRateLabel: string;
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
   setEditingWholesaleProduct: React.Dispatch<React.SetStateAction<Product | null>>;
   handleToggleWholesale: (product: Product, e?: React.MouseEvent) => void;
@@ -67,6 +68,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
   categoriesList,
   isLoadingSupabase,
   bcvRate,
+  activeRateLabel,
   setActiveModule,
   setEditingWholesaleProduct,
   handleToggleWholesale,
@@ -75,6 +77,19 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 }) => {
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const colCount = catalogFilterMode === 'all' ? 10 : 9;
+
+  const wholesaleCount = useMemo(
+    () => products.filter(p => p.isWholesale).length,
+    [products]
+  );
+
+  const criticalCount = useMemo(
+    () =>
+      products.filter(
+        p => (catalogFilterMode === 'all' || p.isWholesale) && p.stock <= p.minStock
+      ).length,
+    [products, catalogFilterMode]
+  );
 
   type InventorySortKey = 'default' | 'supplier' | 'name' | 'sku' | 'stock' | 'cost' | 'price';
   const [sortBy, setSortBy] = useState<InventorySortKey>('default');
@@ -172,7 +187,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                   Catálogo e Inventario Mayorista
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Control de existencias bicanal, precios al mayor en USD y equivalentes BCV
+                  Control de existencias bicanal, precios al mayor en USD y equivalentes ({activeRateLabel})
                 </p>
               </div>
 
@@ -217,7 +232,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                       ? 'bg-[#FF5C1B] text-white'
                       : 'bg-slate-200/80 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                   }`}>
-                    {products.filter(p => p.isWholesale).length.toLocaleString()}
+                    {wholesaleCount.toLocaleString()}
                   </span>
                 </button>
 
@@ -250,7 +265,6 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                 (tab) => {
                   const isActive = activeCategoryTab === tab;
                   const isCritical = tab === 'Stock Crítico';
-                  const criticalCount = products.filter(p => (catalogFilterMode === 'all' || p.isWholesale) && p.stock <= p.minStock).length;
 
                   if (isCritical) {
                     return (
@@ -399,7 +413,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
             </div>
 
             {/* TABLA PRINCIPAL DE INVENTARIO */}
-            <div className="border border-gray-200 dark:border-[#1E293B] rounded-2xl bg-white dark:bg-[#0E1422] shadow-sm overflow-hidden transition-colors">
+            <div className="border border-gray-200 dark:border-[#1E293B] rounded-xl bg-white dark:bg-[#0E1422] shadow-xs overflow-hidden transition-colors">
               <div ref={tableContainerRef} className="overflow-auto max-h-[calc(100vh-330px)] min-h-[420px]">
                 <table className="w-full text-left border-collapse">
                   <thead className="sticky top-0 z-10 bg-gray-50 dark:bg-[#12192B]">
@@ -563,17 +577,28 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                             <td className="py-3 px-3">
                               <div className="flex items-center gap-3">
                                 {product.imageUrl ? (
-                                  <img
-                                    src={product.imageUrl}
-                                    alt={product.name}
-                                    className="w-10 h-10 rounded-xl object-cover border border-gray-200 dark:border-[#28354D] shrink-0 bg-white dark:bg-[#161F33]"
-                                    onError={(e) => {
-                                      (e.target as HTMLElement).style.display = 'none';
-                                    }}
-                                  />
+                                  <>
+                                    <img
+                                      src={product.imageUrl}
+                                      alt={product.name}
+                                      className="w-10 h-10 rounded-xl object-cover border border-gray-200 dark:border-[#28354D] shrink-0 bg-white dark:bg-[#161F33]"
+                                      onError={(e) => {
+                                        const img = e.currentTarget as HTMLElement;
+                                        img.style.display = 'none';
+                                        const fallback = img.nextElementSibling as HTMLElement | null;
+                                        if (fallback) fallback.style.display = 'flex';
+                                      }}
+                                    />
+                                    <div
+                                      style={{ display: 'none' }}
+                                      className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] items-center justify-center shrink-0 text-gray-700 dark:text-orange-400 font-bold text-xs font-mono tabular-nums"
+                                    >
+                                      {product.sku.slice(0, 3)}
+                                    </div>
+                                  </>
                                 ) : (
                                   <div
-                                    className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] flex items-center justify-center shrink-0 text-gray-700 dark:text-orange-400 font-bold text-xs font-mono"
+                                    className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#161F33] border border-gray-200 dark:border-[#28354D] flex items-center justify-center shrink-0 text-gray-700 dark:text-orange-400 font-bold text-xs font-mono tabular-nums"
                                   >
                                     {product.sku.slice(0, 3)}
                                   </div>
@@ -591,7 +616,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 
                             {/* Columna 3: SKU */}
                             <td className="py-3 px-3 whitespace-nowrap">
-                              <div className="font-mono font-bold text-xs text-gray-800 dark:text-orange-400">
+                              <div className="font-mono tabular-nums font-bold text-xs text-gray-800 dark:text-orange-400">
                                 {product.sku}
                               </div>
                             </td>

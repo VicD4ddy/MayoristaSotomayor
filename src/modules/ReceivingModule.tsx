@@ -1,7 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import UseAnimations from 'react-useanimations';
-import downloadAnimation from 'react-useanimations/lib/download';
-import { Boxes, Calendar, ChevronDown, ChevronUp, History, Plus, Search, Tag, Trash2, X, Zap } from 'lucide-react';
+import { Boxes, Calendar, CheckCircle2, ChevronDown, ChevronUp, History, Plus, Search, Tag, Trash2, X, Zap } from 'lucide-react';
 import type { Product, Receipt, ReceiptItem } from '../types';
 import { formatUsd, normalizeSearchText } from '../lib/formatters';
 
@@ -135,12 +133,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                 disabled={receiptItems.length === 0}
                 className="btn-primary group disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <UseAnimations
-                  animation={downloadAnimation}
-                  size={18}
-                  strokeColor="#FFFFFF"
-                  interaction="hover-replay"
-                />
+                <CheckCircle2 className="w-4 h-4" />
                 <span>Aprobar e Ingresar Lote al Inventario</span>
               </button>
             </div>

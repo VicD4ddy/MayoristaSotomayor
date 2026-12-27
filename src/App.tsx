@@ -1,6 +1,5 @@
 import React, { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import UseAnimations from 'react-useanimations';
-import checkmarkAnimation from 'react-useanimations/lib/checkmark';
+import { CheckCircle2 } from 'lucide-react';
 import {
   supabase,
   mapSupabaseToWholesaleProduct,
@@ -671,8 +670,10 @@ export default function App() {
   const [isTourActive, setIsTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
 
-  // Toast de notificación
+  // Toast de notificación y sidebar móvil
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Estado del Constructor de Facturas Mayoristas
   const [selectedClientId, setSelectedClientId] = useState(INITIAL_CLIENTS[0]?.id || '');
@@ -901,7 +902,13 @@ export default function App() {
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3500);
   };
 
 
@@ -2773,15 +2780,15 @@ export default function App() {
     return invoices.filter(inv => !isQuoteInvoice(inv) && getInvoicePendingUsd(inv) > 0.009).length;
   }, [invoices]);
 
-  // Paleta de Colores de Alto Contraste para Categorías
+  // Paleta de Colores de Alto Contraste para Categorías (sin púrpuras/rosas)
   const CATEGORY_COLORS = [
     '#FF5C1B', // Naranja Sotomayor
-    '#3B82F6', // Azul Cobalto
+    '#2947A9', // Azul Cobalto
     '#10B981', // Esmeralda
-    '#8B5CF6', // Púrpura
+    '#0EA5E9', // Sky
     '#F59E0B', // Ámbar
+    '#14B8A6', // Teal
     '#06B6D4', // Cyan
-    '#EC4899', // Rosa
     '#64748B'  // Pizarra
   ];
 
@@ -3039,13 +3046,12 @@ export default function App() {
     <div className="min-h-screen bg-[#F8F9FA] text-gray-900 flex font-sans antialiased">
       {/* NOTIFICACIÓN TOAST */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium animate-bounce">
-          <UseAnimations
-            animation={checkmarkAnimation}
-            size={20}
-            strokeColor="#FF5C1B"
-            interaction="loop"
-          />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 bg-slate-900 dark:bg-[#161F33] text-white px-4 py-3 rounded-xl border border-slate-700/80 shadow-xl flex items-center gap-2.5 text-xs font-semibold max-w-sm"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#FF5C1B] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -3053,6 +3059,8 @@ export default function App() {
       <Sidebar
         activeModule={activeModule}
         setActiveModule={setActiveModule}
+        mobileSidebarOpen={mobileSidebarOpen}
+        setMobileSidebarOpen={setMobileSidebarOpen}
         isDarkMode={isDarkMode}
         activeTheme={activeTheme}
         setThemeModalOpen={setThemeModalOpen}
@@ -3069,6 +3077,7 @@ export default function App() {
         <TopHeader
           activeModule={activeModule}
           setActiveModule={setActiveModule}
+          onOpenMobileMenu={() => setMobileSidebarOpen(true)}
           moduleTitles={moduleTitles}
           isDarkMode={isDarkMode}
           supabaseSyncStatus={supabaseSyncStatus}
@@ -3116,6 +3125,7 @@ export default function App() {
               categoriesList={categoriesList}
               isLoadingSupabase={isLoadingSupabase}
               bcvRate={bcvRate}
+              activeRateLabel={activeRateLabel}
               setActiveModule={setActiveModule}
               setEditingWholesaleProduct={setEditingWholesaleProduct}
               handleToggleWholesale={handleToggleWholesale}
@@ -3131,6 +3141,7 @@ export default function App() {
               activeDraftId={activeDraftId}
               setActiveDraftId={setActiveDraftId}
               bcvRate={bcvRate}
+              activeRateLabel={activeRateLabel}
               clients={clients}
               sellers={sellers}
               products={products}
@@ -3356,6 +3367,7 @@ export default function App() {
             handleToggleCommissionPaid={handleToggleCommissionPaid}
             invoices={invoices}
             bcvRate={bcvRate}
+            activeRateLabel={activeRateLabel}
             setActiveModule={setActiveModule}
             setSelectedClientId={setSelectedClientId}
             setPreviewInvoice={setPreviewInvoice}
@@ -3443,6 +3455,7 @@ export default function App() {
           <WholesaleConfigModal
             product={editingWholesaleProduct}
             bcvRate={bcvRate}
+            activeRateLabel={activeRateLabel}
             onClose={() => setEditingWholesaleProduct(null)}
             onSave={handleSaveWholesaleModal}
           />
