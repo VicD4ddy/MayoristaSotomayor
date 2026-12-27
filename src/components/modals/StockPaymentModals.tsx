@@ -3,6 +3,8 @@ import { ChevronRight, Clock, FileText, Minus, Plus, Trash2, X, Zap } from 'luci
 import type { Invoice, NewPartForm, NewProductInvoiceForm, Product, StockHistoryItem } from '../../types';
 import {
   buildPaymentReceiptWhatsAppText,
+  formatUsd,
+  getValidClientPhone,
   sendWhatsApp,
 } from '../../lib/formatters';
 import { WhatsAppIcon } from '../BrandIcons';
@@ -33,7 +35,10 @@ export interface StockPaymentModalsProps {
   setPaymentReference: React.Dispatch<React.SetStateAction<string>>;
   paymentNotes: string;
   setPaymentNotes: React.Dispatch<React.SetStateAction<string>>;
+  paymentDate: string;
+  setPaymentDate: React.Dispatch<React.SetStateAction<string>>;
   handleRegisterPayment: (e: React.FormEvent) => void;
+  handleDeletePayment: (invoice: Invoice, paymentId: string) => void;
   bcvRate: number;
   activeRateLabel: string;
   showToast: (msg: string) => void;
@@ -81,7 +86,10 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
   setPaymentReference,
   paymentNotes,
   setPaymentNotes,
+  paymentDate,
+  setPaymentDate,
   handleRegisterPayment,
+  handleDeletePayment,
   bcvRate,
   activeRateLabel,
   showToast,
@@ -430,23 +438,37 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                     type="number"
                     step="0.01"
                     min="0.01"
+                    max={(paymentModalInvoice.balancePendingUsd !== undefined ? paymentModalInvoice.balancePendingUsd : paymentModalInvoice.totalUsd).toFixed(2)}
                     required
                     value={paymentAmountUsd}
                     onChange={(e) => setPaymentAmountUsd(e.target.value)}
                     placeholder="0.00"
-                    className="w-full text-base font-bold text-gray-900 dark:text-white border border-gray-300 dark:border-[#28354D] bg-white dark:bg-[#161F33] rounded-lg px-3 py-2 focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full text-base font-mono tabular-nums font-bold text-gray-900 dark:text-white border border-gray-300 dark:border-[#28354D] bg-white dark:bg-[#161F33] rounded-lg px-3 py-2 focus:outline-none focus:border-[#FF5C1B]"
                   />
                   {Number(paymentAmountUsd) > 0 && (
                     <div className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 flex items-center justify-between">
-                      <span>Equivalente ({activeRateLabel}): Bs. {(Number(paymentAmountUsd) * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                      <span className="text-gray-400 dark:text-slate-400 font-normal">Tasa: Bs. {bcvRate.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums">Equivalente ({activeRateLabel}): Bs. {(Number(paymentAmountUsd) * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="text-gray-400 dark:text-slate-400 font-mono tabular-nums font-normal">Tasa: Bs. {bcvRate.toFixed(2)}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Método de Pago */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Fecha, Método y Referencia de Pago */}
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Fecha del Abono
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={paymentDate}
+                    onChange={(e) => setPaymentDate(e.target.value)}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-2.5 py-2 font-mono tabular-nums text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
+
                 <div>
                   <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
                     Método de Pago
@@ -454,25 +476,25 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as any)}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-medium text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-2.5 py-2 font-medium text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
                   >
                     <option value="Divisas Efectivo">💵 Divisas Efectivo</option>
                     <option value="Zelle">💳 Zelle</option>
                     <option value="Pago Móvil BCV">📱 Pago Móvil ({activeRateLabel})</option>
-                    <option value="Transferencia Bancaria">🏦 Transferencia Bancaria</option>
+                    <option value="Transferencia Bancaria">🏦 Transferencia</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
-                    N° de Referencia / Comprobante
+                    Referencia
                   </label>
                   <input
                     type="text"
                     placeholder="Ej. REF-849201"
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
-                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-2.5 py-2 font-mono tabular-nums text-gray-800 dark:text-slate-200 bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B]"
                   />
                 </div>
               </div>
@@ -577,10 +599,10 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
-                        <div className="text-right">
-                          <div className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
-                            +${p.amountUsd.toFixed(2)}
+                      <div className="flex items-center gap-2">
+                        <div className="text-right mr-1">
+                          <div className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm">
+                            +${formatUsd(p.amountUsd)}
                           </div>
                           <div className="text-[10px] text-gray-400 dark:text-slate-400 font-mono tabular-nums">
                             Bs. {p.amountVed.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -588,16 +610,43 @@ const StockPaymentModals: React.FC<StockPaymentModalsProps> = ({
                         </div>
 
                         {/* Botón WhatsApp Comprobante */}
+                        {(() => {
+                          const validPhone = getValidClientPhone(paymentHistoryInvoice.clientPhone);
+                          return (
+                            <button
+                              type="button"
+                              disabled={!validPhone}
+                              onClick={() => {
+                                if (!validPhone) return;
+                                const text = buildPaymentReceiptWhatsAppText(paymentHistoryInvoice, p, bcvRate, activeRateLabel);
+                                sendWhatsApp(text, validPhone);
+                                showToast('Comprobante de abono enviado por WhatsApp');
+                              }}
+                              className={
+                                validPhone
+                                  ? 'p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition shadow-2xs'
+                                  : 'p-1.5 rounded-lg bg-slate-200 dark:bg-[#1E293B] text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60'
+                              }
+                              title={validPhone ? 'Enviar comprobante de abono por WhatsApp' : 'Cliente sin teléfono registrado'}
+                            >
+                              <WhatsAppIcon className="w-3.5 h-3.5" />
+                            </button>
+                          );
+                        })()}
+
+                        {/* Botón Revertir Abono */}
                         <button
+                          type="button"
                           onClick={() => {
-                            const text = buildPaymentReceiptWhatsAppText(paymentHistoryInvoice, p, bcvRate, activeRateLabel);
-                            sendWhatsApp(text, paymentHistoryInvoice.clientPhone);
-                            showToast('Comprobante de abono enviado por WhatsApp');
+                            const ok = window.confirm(
+                              `¿Revertir el abono ${p.id} por $${formatUsd(p.amountUsd)} USD? El saldo pendiente de la factura se recalculará.`
+                            );
+                            if (ok) handleDeletePayment(paymentHistoryInvoice, p.id);
                           }}
-                          className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition shadow-2xs"
-                          title="Enviar comprobante de abono por WhatsApp"
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-[#28354D] text-slate-400 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition"
+                          title="Revertir / eliminar este abono"
                         >
-                          <WhatsAppIcon className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>

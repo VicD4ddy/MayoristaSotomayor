@@ -1,11 +1,11 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
-import UseAnimations from 'react-useanimations';
-import activityAnimation from 'react-useanimations/lib/activity';
-import { Calendar, Plus, Search, Trash2, TrendingUp, Users, X } from 'lucide-react';
+import { Calendar, CheckCircle2, Download, Pencil, Plus, Search, Trash2, TrendingUp, Users, X } from 'lucide-react';
 import type { Invoice, Seller } from '../types';
 import {
+  downloadCsvFile,
   formatUsd,
   getInvoicePendingUsd,
+  getTodayLocalDateStr,
   isInvoiceOverdue,
   isQuoteInvoice,
   normalizeSearchText,
@@ -15,13 +15,16 @@ export interface CommissionsModuleProps {
   sellers: Seller[];
   invoices: Invoice[];
   bcvRate: number;
+  activeRateLabel: string;
   commissionFilterSeller: string;
   setCommissionFilterSeller: React.Dispatch<React.SetStateAction<string>>;
   commissionFilterStatus: string;
   setCommissionFilterStatus: React.Dispatch<React.SetStateAction<string>>;
   handleRequestDeleteSeller: (seller: Seller) => void;
   handleToggleSellerActive: (sellerId: string) => void;
-  setNewSellerModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  handleToggleCommissionPaid: (inv: Invoice) => void;
+  onOpenNewSeller: () => void;
+  onEditSeller: (seller: Seller) => void;
   setSellerSalesHistoryModal: React.Dispatch<React.SetStateAction<Seller | null>>;
   setSellerSalesSearch: React.Dispatch<React.SetStateAction<string>>;
   setSellerSalesStatusFilter: React.Dispatch<React.SetStateAction<'Todas' | 'PorPagar' | 'Pagada' | 'Credito'>>;
@@ -32,13 +35,16 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
   sellers,
   invoices,
   bcvRate,
+  activeRateLabel,
   commissionFilterSeller,
   setCommissionFilterSeller,
   commissionFilterStatus,
   setCommissionFilterStatus,
   handleRequestDeleteSeller,
   handleToggleSellerActive,
-  setNewSellerModalOpen,
+  handleToggleCommissionPaid,
+  onOpenNewSeller,
+  onEditSeller,
   setSellerSalesHistoryModal,
   setSellerSalesSearch,
   setSellerSalesStatusFilter,
@@ -121,21 +127,75 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
     setDateTo('');
   };
 
+  const handleExportCommissionsCsv = () => {
+    if (filteredCommissionInvoices.length === 0) {
+      showToast('No hay comisiones para exportar con los filtros actuales');
+      return;
+    }
+
+    const headers = [
+      'Factura',
+      'Fecha',
+      'Cliente Mayorista',
+      'RIF',
+      'Vendedor',
+      'Monto Venta (USD)',
+      '% Comisión',
+      'Comisión (USD)',
+      `Comisión Bs (${activeRateLabel})`,
+      'Estado Cobranza',
+      'Comisión Pagada',
+      'Fecha Pago Comisión',
+    ];
+
+    const rows = filteredCommissionInvoices.map((inv) => {
+      const pending = getInvoicePendingUsd(inv);
+      const overdue = isInvoiceOverdue(inv);
+      const isPaidInv = pending <= 0.009 || inv.status === 'Cobrada';
+      const isPartial = !isPaidInv && (inv.amountPaidUsd || 0) > 0.009;
+      const collectionLabel = isPaidInv
+        ? 'Cobrada'
+        : overdue
+        ? 'Vencida'
+        : isPartial
+        ? 'Abono Parcial'
+        : 'Crédito Pendiente';
+
+      return [
+        inv.id,
+        inv.date,
+        inv.clientName,
+        inv.clientRif,
+        inv.sellerName,
+        (inv.totalUsd || 0).toFixed(2),
+        inv.commissionRate ?? 0,
+        (inv.commissionUsd || 0).toFixed(2),
+        ((inv.commissionUsd || 0) * bcvRate).toFixed(2),
+        collectionLabel,
+        inv.commissionPaid ? 'Pagada' : 'Por Pagar',
+        inv.commissionPaidAt || '',
+      ];
+    });
+
+    downloadCsvFile(`corte_comisiones_sotomayor_${getTodayLocalDateStr()}.csv`, headers, rows);
+    showToast(`Corte de ${filteredCommissionInvoices.length} comisiones exportado a CSV`);
+  };
+
   return (
           <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="font-display text-xl font-bold text-gray-900 dark:text-white tracking-tight">
                   Liquidación y Cálculo de Comisiones de Vendedores
                 </h1>
                 <p className="text-xs text-gray-500 dark:text-slate-400">
-                  Control automático de comisiones por ventas mayoristas cobradas y pendientes en USD ($) y Bolívares (BCV).
+                  Control automático de comisiones por ventas mayoristas cobradas y pendientes en USD ($) y Bolívares ({activeRateLabel}).
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setNewSellerModalOpen(true)}
+                  onClick={onOpenNewSeller}
                   className="btn-primary"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -143,16 +203,11 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => showToast('Reporte de corte de comisiones exportado correctamente')}
-                  className="btn-secondary group"
+                  onClick={handleExportCommissionsCsv}
+                  className="btn-secondary"
                 >
-                  <UseAnimations
-                    animation={activityAnimation}
-                    size={18}
-                    strokeColor="#FF5C1B"
-                    interaction="hover-replay"
-                  />
-                  <span>Liquidar / Exportar Corte</span>
+                  <Download className="w-3.5 h-3.5 text-[#FF5C1B]" />
+                  <span>Exportar Corte CSV</span>
                 </button>
               </div>
             </div>
@@ -171,8 +226,8 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setNewSellerModalOpen(true)}
-                  className="px-4 py-2 rounded-lg bg-[#FF5C1B] hover:bg-[#ff4600] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  onClick={onOpenNewSeller}
+                  className="btn-primary"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Nuevo Asesor Comercial</span>
@@ -246,6 +301,15 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
 
                           <button
                             type="button"
+                            onClick={() => onEditSeller(seller)}
+                            title="Editar asesor comercial"
+                            className="p-1 rounded-full text-gray-400 hover:text-[#FF5C1B] hover:bg-orange-50 dark:hover:bg-orange-950/40 transition cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
                             onClick={() => handleRequestDeleteSeller(seller)}
                             title="Eliminar asesor comercial"
                             className="p-1 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
@@ -282,7 +346,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
 
                     <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-[#1E293B] flex flex-col gap-2">
                       <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
-                        <span>Equiv. Por Pagar BCV:</span>
+                        <span>Equiv. Por Pagar ({activeRateLabel}):</span>
                         <span className="font-bold text-gray-800 dark:text-amber-400 font-mono tabular-nums">
                           Bs. {(commissionToPay * bcvRate).toFixed(2)}
                         </span>
@@ -437,12 +501,13 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                       <th className="py-3 px-3 text-center">% Com.</th>
                       <th className="py-3 px-3 text-right">Comisión ($)</th>
                       <th className="py-3 px-3 text-center">Estado Cobranza</th>
+                      <th className="py-3 px-4 text-center">Pago Comisión</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-[#1E293B]">
                     {filteredCommissionInvoices.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                        <td colSpan={9} className="py-12 text-center text-slate-400 dark:text-slate-500">
                           <Search className="w-7 h-7 mx-auto mb-2 opacity-50" />
                           <p className="font-semibold text-sm text-slate-600 dark:text-slate-300">
                             No se encontraron facturas con los filtros aplicados
@@ -509,6 +574,25 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                                 </span>
                               );
                             })()}
+                          </td>
+                          <td className="py-3 px-4 text-center whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCommissionPaid(inv)}
+                              title={
+                                inv.commissionPaid
+                                  ? `Pagada el ${inv.commissionPaidAt || '—'}. Clic para revertir.`
+                                  : 'Clic para marcar comisión como pagada al vendedor'
+                              }
+                              className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition ${
+                                inv.commissionPaid
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                                  : 'bg-[#FF5C1B] hover:bg-[#ff4600] text-white shadow-2xs'
+                              }`}
+                            >
+                              {inv.commissionPaid && <CheckCircle2 className="w-3 h-3" />}
+                              <span>{inv.commissionPaid ? 'Pagada' : 'Pagar'}</span>
+                            </button>
                           </td>
                         </tr>
                       ))

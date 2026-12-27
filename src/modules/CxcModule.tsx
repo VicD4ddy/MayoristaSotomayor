@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import UseAnimations from 'react-useanimations';
-import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import rotateCcwAnimation from 'react-useanimations/lib/rotateCcw';
 import {
   AlertCircle,
@@ -10,6 +9,7 @@ import {
   CheckCircle2,
   CreditCard,
   DollarSign,
+  Download,
   ExternalLink,
   History,
   Printer,
@@ -19,6 +19,7 @@ import {
 import type { Invoice, Seller } from '../types';
 import {
   buildDebtReminderWhatsAppText,
+  downloadCsvFile,
   formatInvoiceDisplayNumber,
   formatUsd,
   getInvoicePendingUsd,
@@ -51,6 +52,7 @@ export interface CxcModuleProps {
   setPaymentMethod: React.Dispatch<React.SetStateAction<'Divisas Efectivo' | 'Zelle' | 'Pago Móvil BCV' | 'Transferencia Bancaria'>>;
   setPaymentReference: React.Dispatch<React.SetStateAction<string>>;
   setPaymentNotes: React.Dispatch<React.SetStateAction<string>>;
+  setPaymentDate: React.Dispatch<React.SetStateAction<string>>;
   setPreviewInvoice: React.Dispatch<React.SetStateAction<Invoice | null>>;
   showToast: (msg: string) => void;
 }
@@ -76,6 +78,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
   setPaymentMethod,
   setPaymentReference,
   setPaymentNotes,
+  setPaymentDate,
   setPreviewInvoice,
   showToast,
 }) => {
@@ -207,20 +210,56 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => {
-                    const pendingList = invoices.filter(i => (i.balancePendingUsd || 0) > 0);
-                    const totalPending = pendingList.reduce((acc, i) => acc + (i.balancePendingUsd || 0), 0);
-                    showToast(`Reporte CxC: ${pendingList.length} facturas por cobrar ($${totalPending.toFixed(2)} USD)`);
+                    if (displayedInvoices.length === 0) {
+                      showToast('No hay cuentas por cobrar para exportar con los filtros actuales');
+                      return;
+                    }
+                    const todayStr = getTodayLocalDateStr();
+                    const headers = [
+                      'N° Documento',
+                      'Emisión',
+                      'Vencimiento',
+                      'Cliente',
+                      'RIF',
+                      'Teléfono',
+                      'Vendedor',
+                      'Condición',
+                      'Total USD',
+                      'Abonado USD',
+                      'Saldo Pendiente USD',
+                      `Saldo Bs (${activeRateLabel})`,
+                      'Estado',
+                    ];
+                    const rows = displayedInvoices.map((inv) => {
+                      const pend = getInvoicePendingUsd(inv);
+                      const paid = inv.amountPaidUsd || 0;
+                      const overdue = isInvoiceOverdue(inv, todayStr);
+                      const statusLabel = pend <= 0.009 ? 'Saldada' : overdue ? 'Vencida' : paid > 0 ? 'Abono Parcial' : 'Pendiente';
+                      return [
+                        formatInvoiceDisplayNumber(inv.id),
+                        inv.date,
+                        inv.dueDate || '',
+                        inv.clientName,
+                        inv.clientRif,
+                        getValidClientPhone(inv.clientPhone) || 'Sin teléfono',
+                        inv.sellerName,
+                        inv.paymentCondition,
+                        (inv.totalUsd || 0).toFixed(2),
+                        paid.toFixed(2),
+                        pend.toFixed(2),
+                        (pend * bcvRate).toFixed(2),
+                        statusLabel,
+                      ];
+                    });
+                    downloadCsvFile(`resumen_cobranzas_cxc_${todayStr}.csv`, headers, rows);
+                    showToast(`Resumen CxC exportado (${displayedInvoices.length} documentos)`);
                   }}
-                  className="bg-gray-900 dark:bg-[#161F33] hover:bg-black dark:hover:bg-[#1e2a44] text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs border border-transparent dark:border-[#28354D] group transition"
+                  className="bg-gray-900 dark:bg-[#161F33] hover:bg-black dark:hover:bg-[#1e2a44] text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs border border-transparent dark:border-[#28354D] transition"
                 >
-                  <UseAnimations
-                    animation={clipboardAnimation}
-                    size={16}
-                    strokeColor="#FFFFFF"
-                    interaction="hover-replay"
-                  />
-                  <span>Resumen de Cobranzas</span>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Exportar Resumen CSV</span>
                 </button>
               </div>
             </div>
@@ -694,6 +733,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                                       setPaymentMethod('Divisas Efectivo');
                                       setPaymentReference('');
                                       setPaymentNotes('');
+                                      setPaymentDate(getTodayLocalDateStr());
                                     }}
                                     className="px-2.5 py-1.5 bg-[#FF5C1B] hover:bg-[#ff4600] text-white rounded-lg font-bold text-xs flex items-center gap-1 cursor-pointer transition shadow-2xs"
                                     title="Registrar Abono o Pago"

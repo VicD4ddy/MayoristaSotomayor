@@ -1,9 +1,11 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import {
+  Download,
   FileText,
   History,
   LayoutGrid,
   List,
+  Pencil,
   Plus,
   Search,
   Trash2,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { Client, Invoice, ModuleId, Seller } from '../types';
 import {
+  downloadCsvFile,
   formatUsd,
   getInvoicePendingUsd,
   getTodayLocalDateStr,
@@ -27,8 +30,10 @@ export interface ClientsModuleProps {
   handleRequestDeleteClient: (client: Client) => void;
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
   setClientHistoryModal: React.Dispatch<React.SetStateAction<Client | null>>;
-  setNewClientModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onOpenNewClient: () => void;
+  onEditClient: (client: Client) => void;
   setSelectedClientId: React.Dispatch<React.SetStateAction<string>>;
+  showToast: (msg: string) => void;
 }
 
 const ClientsModule: React.FC<ClientsModuleProps> = ({
@@ -38,8 +43,10 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
   handleRequestDeleteClient,
   setActiveModule,
   setClientHistoryModal,
-  setNewClientModalOpen,
+  onOpenNewClient,
+  onEditClient,
   setSelectedClientId,
+  showToast,
 }) => {
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
@@ -167,6 +174,45 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
     setSortBy('name_asc');
   };
 
+  const handleExportClientsCsv = () => {
+    if (filteredClients.length === 0) {
+      showToast('No hay clientes para exportar con los filtros actuales');
+      return;
+    }
+    const headers = [
+      'Razón Social',
+      'RIF',
+      'Ciudad',
+      'Teléfono',
+      'Dirección',
+      'Asesor Comercial',
+      'Descuento (%)',
+      'Límite Crédito (USD)',
+      'Días Crédito',
+      'Facturas Emitidas',
+      'Total Facturado (USD)',
+      'Saldo Pendiente (USD)',
+      'Estado',
+    ];
+    const rows = filteredClients.map(({ client: c, invoiceCount, totalBilled, totalPending, hasOverdue, sellerName, validPhone }) => [
+      c.name,
+      c.rif,
+      c.city || '',
+      validPhone || 'Sin teléfono',
+      c.address || '',
+      sellerName || 'Sin asignar',
+      c.discount ?? 0,
+      (c.creditLimit ?? 0).toFixed(2),
+      c.creditDays ?? 0,
+      invoiceCount,
+      totalBilled.toFixed(2),
+      totalPending.toFixed(2),
+      totalPending > 0.009 ? (hasOverdue ? 'Con vencidas' : 'Con deuda') : 'Solvente',
+    ]);
+    downloadCsvFile(`cartera_clientes_sotomayor_${getTodayLocalDateStr()}.csv`, headers, rows);
+    showToast(`Se exportaron ${filteredClients.length} clientes a CSV exitosamente`);
+  };
+
   return (
     <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
@@ -178,14 +224,26 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
             Talleres, distribuidores y casas de repuestos afiliadas a Repuestos Sotomayor, C.A.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setNewClientModalOpen(true)}
-          className="btn-primary"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Nuevo Cliente Mayorista</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {activeClients.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportClientsCsv}
+              className="btn-secondary"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Exportar CSV</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenNewClient}
+            className="btn-primary"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Nuevo Cliente Mayorista</span>
+          </button>
+        </div>
       </div>
 
       {activeClients.length === 0 ? (
@@ -201,7 +259,7 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
           </p>
           <button
             type="button"
-            onClick={() => setNewClientModalOpen(true)}
+            onClick={onOpenNewClient}
             className="btn-primary px-5 py-2.5"
           >
             <Plus className="w-4 h-4" />
@@ -401,14 +459,24 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleRequestDeleteClient(c)}
-                      title="Eliminar cliente"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onEditClient(c)}
+                        title="Editar cliente"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#FF5C1B] hover:bg-orange-50 dark:hover:bg-orange-950/40 transition cursor-pointer shrink-0"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRequestDeleteClient(c)}
+                        title="Eliminar cliente"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Resumen de facturación del cliente y botones de acción */}
@@ -507,6 +575,14 @@ const ClientsModule: React.FC<ClientsModuleProps> = ({
                         </td>
                         <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => onEditClient(c)}
+                              className="btn-icon hover:text-[#FF5C1B]"
+                              title="Editar cliente"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => setClientHistoryModal(c)}

@@ -24,6 +24,7 @@ import {
 import { getCachedProducts, setCachedProducts } from './lib/indexedDbCache';
 import {
   ORIGINAL_DOCUMENT_TITLE,
+  downloadCsvFile,
   formatInvoiceDisplayNumber,
   formatLocalDateTimeNow,
   getDocumentPdfTitle,
@@ -373,6 +374,7 @@ export default function App() {
   const [paymentMethod, setPaymentMethod] = useState<'Divisas Efectivo' | 'Zelle' | 'Pago Móvil BCV' | 'Transferencia Bancaria'>('Divisas Efectivo');
   const [paymentReference, setPaymentReference] = useState('');
   const [paymentNotes, setPaymentNotes] = useState('');
+  const [paymentDate, setPaymentDate] = useState<string>(() => getTodayLocalDateStr());
 
   // Filtros de la tabla de Inventario
   const [activeCategoryTab, setActiveCategoryTab] = useState('Todos');
@@ -624,22 +626,30 @@ export default function App() {
   const [modalQtyInput, setModalQtyInput] = useState<number | string>(25);
   const [modalCostInput, setModalCostInput] = useState<number | string>(0);
 
-  // Modal para crear nuevo cliente
+  // Modal para crear / editar cliente
   const [newClientModalOpen, setNewClientModalOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [newClientForm, setNewClientForm] = useState({
     name: '',
     rif: '',
     city: 'Valencia',
     phone: '',
+    address: '',
+    sellerId: '',
+    discount: '0',
+    creditLimit: '0',
+    creditDays: '0',
   });
 
-  // Modal para crear y registrar nuevo vendedor
+  // Modal para crear / editar vendedor
   const [newSellerModalOpen, setNewSellerModalOpen] = useState(false);
+  const [editingSeller, setEditingSeller] = useState<Seller | null>(null);
   const [newSellerForm, setNewSellerForm] = useState({
     name: '',
     zone: '',
     phone: '',
     cedula: '',
+    commissionRate: '5',
   });
 
   // Modal para confirmar eliminación de vendedor
@@ -995,14 +1005,19 @@ export default function App() {
     });
   }, [products, catalogFilterMode, activeCategoryTab, deferredSearchQuery, selectedCategory, selectedSupplier, selectedStockLevel]);
 
-  // Exportar Inventario Filtrado a CSV
+  // Exportar Inventario Filtrado a CSV (Blob + UTF-8 BOM seguro)
   const handleExportCsv = () => {
+    if (filteredProducts.length === 0) {
+      showToast('No hay repuestos para exportar con los filtros actuales');
+      return;
+    }
+
     const isGeneralCatalog = catalogFilterMode === 'all';
     const headers = isGeneralCatalog
       ? [
           'SKU',
           'Repuesto',
-          'Categoria',
+          'Categoría',
           'Marca',
           'Canal Mayorista',
           'Stock Mayorista',
@@ -1010,26 +1025,26 @@ export default function App() {
           'Costo Cotizador USD',
           'Precio Detal USD',
           'Precio Mayorista USD',
-          'Precio Mayorista BCV'
+          `Precio Mayorista Bs (${activeRateLabel})`,
         ]
       : [
           'SKU',
           'Repuesto',
-          'Categoria',
+          'Categoría',
           'Marca',
           'Canal Mayorista',
           'Stock Mayorista',
           'Costo Mayorista USD',
           'Precio Mayorista USD',
-          'Precio Mayorista BCV'
+          `Precio Mayorista Bs (${activeRateLabel})`,
         ];
 
     const rows = filteredProducts.map(p => {
-      const baseRow = [
-        `"${p.sku}"`,
-        `"${p.name.replace(/"/g, '""')}"`,
-        `"${p.category}"`,
-        `"${p.supplier}"`,
+      const baseRow: Array<string | number> = [
+        p.sku,
+        p.name,
+        p.category,
+        p.supplier,
         p.isWholesale ? 'Mayorista' : 'Solo Detal',
         p.wholesaleStock ?? p.stock,
       ];
@@ -1041,7 +1056,7 @@ export default function App() {
           (p.retailCost ?? p.cost ?? 0).toFixed(2),
           (p.retailPrice ?? p.price ?? 0).toFixed(2),
           (p.wholesalePrice ?? p.price).toFixed(2),
-          ((p.wholesalePrice ?? p.price) * bcvRate).toFixed(2)
+          ((p.wholesalePrice ?? p.price) * bcvRate).toFixed(2),
         ];
       }
 
@@ -1049,17 +1064,15 @@ export default function App() {
         ...baseRow,
         (p.wholesaleCost ?? p.cost).toFixed(2),
         (p.wholesalePrice ?? p.price).toFixed(2),
-        ((p.wholesalePrice ?? p.price) * bcvRate).toFixed(2)
+        ((p.wholesalePrice ?? p.price) * bcvRate).toFixed(2),
       ];
     });
-    const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `inventario_mayorista_sotomayor_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+
+    downloadCsvFile(
+      `inventario_mayorista_sotomayor_${getTodayLocalDateStr()}.csv`,
+      headers,
+      rows
+    );
     showToast(`Se exportaron ${filteredProducts.length} repuestos a CSV exitosamente`);
   };
 
@@ -1328,36 +1341,111 @@ export default function App() {
     });
   };
 
-  // Crear un nuevo cliente
-  const handleCreateClient = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newClientForm.name || !newClientForm.rif) return;
-    const createdClient: Client = {
-      id: `cli-${Date.now()}`,
-      name: newClientForm.name.trim(),
-      rif: newClientForm.rif.toUpperCase().trim(),
-      city: newClientForm.city.trim() || 'Valencia',
-      phone: newClientForm.phone.trim(),
-      discount: 0,
-      isDeleted: false
-    };
-    setClients(prev => [createdClient, ...prev]);
-    setNewClientModalOpen(false);
+  // Abrir modal para crear o editar cliente
+  const handleOpenCreateClient = () => {
+    setEditingClient(null);
     setNewClientForm({
       name: '',
       rif: '',
       city: 'Valencia',
-      phone: ''
+      phone: '',
+      address: '',
+      sellerId: '',
+      discount: '0',
+      creditLimit: '0',
+      creditDays: '0',
+    });
+    setNewClientModalOpen(true);
+  };
+
+  const handleOpenEditClient = (client: Client) => {
+    setEditingClient(client);
+    setNewClientForm({
+      name: client.name || '',
+      rif: client.rif || '',
+      city: client.city || 'Valencia',
+      phone: getValidClientPhone(client.phone),
+      address: client.address || '',
+      sellerId: client.sellerId || '',
+      discount: String(client.discount ?? 0),
+      creditLimit: String(client.creditLimit ?? 0),
+      creditDays: String(client.creditDays ?? 0),
+    });
+    setNewClientModalOpen(true);
+  };
+
+  // Crear o actualizar un cliente mayorista
+  const handleCreateClient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = newClientForm.name.trim();
+    const cleanRif = newClientForm.rif.toUpperCase().trim();
+    if (!cleanName || !cleanRif) {
+      showToast('Ingresa la razón social y el RIF del cliente.');
+      return;
+    }
+
+    const rifDuplicate = clients.some(
+      c =>
+        !c.isDeleted &&
+        c.id !== editingClient?.id &&
+        (c.rif || '').toUpperCase().trim() === cleanRif
+    );
+    if (rifDuplicate) {
+      showToast(`Ya existe un cliente registrado con el RIF "${cleanRif}".`);
+      return;
+    }
+
+    const savedClient: Client = {
+      id: editingClient ? editingClient.id : `cli-${Date.now()}`,
+      name: cleanName,
+      rif: cleanRif,
+      city: newClientForm.city.trim() || 'Valencia',
+      phone: getValidClientPhone(newClientForm.phone),
+      address: newClientForm.address.trim() || undefined,
+      sellerId: newClientForm.sellerId || undefined,
+      discount: Math.max(0, Math.min(100, Number(newClientForm.discount) || 0)),
+      creditLimit: Math.max(0, Number(newClientForm.creditLimit) || 0),
+      creditDays: Math.max(0, Math.round(Number(newClientForm.creditDays) || 0)),
+      isDeleted: false,
+    };
+
+    if (editingClient) {
+      setClients(prev => prev.map(c => (c.id === editingClient.id ? savedClient : c)));
+    } else {
+      setClients(prev => [savedClient, ...prev]);
+    }
+
+    const wasEditing = Boolean(editingClient);
+    setNewClientModalOpen(false);
+    setEditingClient(null);
+    setNewClientForm({
+      name: '',
+      rif: '',
+      city: 'Valencia',
+      phone: '',
+      address: '',
+      sellerId: '',
+      discount: '0',
+      creditLimit: '0',
+      creditDays: '0',
     });
 
     setSupabaseSyncStatus('syncing');
-    const ok = await upsertWholesaleClient(createdClient);
+    const ok = await upsertWholesaleClient(savedClient);
     if (ok) {
       setSupabaseSyncStatus('online');
-      showToast(`Cliente ${createdClient.name} guardado en la nube de Supabase`);
+      showToast(
+        wasEditing
+          ? `Cliente ${savedClient.name} actualizado en Supabase`
+          : `Cliente ${savedClient.name} guardado en la nube de Supabase`
+      );
     } else {
       setSupabaseSyncStatus('offline');
-      showToast(`Cliente ${createdClient.name} guardado en almacenamiento local`);
+      showToast(
+        wasEditing
+          ? `Cliente ${savedClient.name} actualizado en almacenamiento local`
+          : `Cliente ${savedClient.name} guardado en almacenamiento local`
+      );
     }
   };
 
@@ -1369,7 +1457,32 @@ export default function App() {
     return (parts[0][0] + parts[1][0]).toUpperCase();
   };
 
-  // Crear un nuevo vendedor
+  // Abrir modal para crear o editar vendedor
+  const handleOpenCreateSeller = () => {
+    setEditingSeller(null);
+    setNewSellerForm({
+      name: '',
+      zone: '',
+      phone: '',
+      cedula: '',
+      commissionRate: '5',
+    });
+    setNewSellerModalOpen(true);
+  };
+
+  const handleOpenEditSeller = (seller: Seller) => {
+    setEditingSeller(seller);
+    setNewSellerForm({
+      name: seller.name || '',
+      zone: seller.zone || '',
+      phone: seller.phone === 'Sin teléfono' ? '' : (seller.phone || ''),
+      cedula: seller.cedula || '',
+      commissionRate: String(seller.commissionRate ?? 5),
+    });
+    setNewSellerModalOpen(true);
+  };
+
+  // Crear o actualizar un vendedor
   const handleCreateSeller = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = newSellerForm.name.trim();
@@ -1380,7 +1493,10 @@ export default function App() {
 
     // Validación 1: Nombre duplicado (insensible a mayúsculas/minúsculas)
     const nameExists = sellers.some(
-      s => !s.isDeleted && s.name.trim().toLowerCase() === trimmedName.toLowerCase()
+      s =>
+        !s.isDeleted &&
+        s.id !== editingSeller?.id &&
+        s.name.trim().toLowerCase() === trimmedName.toLowerCase()
     );
     if (nameExists) {
       showToast(`Ya existe un vendedor registrado con el nombre "${trimmedName}"`);
@@ -1390,44 +1506,65 @@ export default function App() {
     // Validación 2: Teléfono duplicado
     const cleanPhone = newSellerForm.phone.replace(/\D/g, '');
     if (cleanPhone.length >= 7) {
-      const phoneExists = sellers.some(s => !s.isDeleted && s.phone.replace(/\D/g, '') === cleanPhone);
+      const phoneExists = sellers.some(
+        s =>
+          !s.isDeleted &&
+          s.id !== editingSeller?.id &&
+          (s.phone || '').replace(/\D/g, '') === cleanPhone
+      );
       if (phoneExists) {
         showToast('Ya existe un asesor registrado con este número de teléfono');
         return;
       }
     }
 
-    const newId = `vend-${Date.now()}`;
-    const newSeller: Seller = {
-      id: newId,
+    const parsedRate = Math.max(0, Math.min(20, Number(newSellerForm.commissionRate) || 0));
+    const savedSeller: Seller = {
+      id: editingSeller ? editingSeller.id : `vend-${Date.now()}`,
       name: trimmedName,
       zone: newSellerForm.zone.trim() || 'Valencia / General',
       phone: newSellerForm.phone.trim() || 'Sin teléfono',
       cedula: newSellerForm.cedula.trim() || undefined,
-      bonusRate: 1.0,
+      commissionRate: parsedRate,
+      bonusRate: editingSeller?.bonusRate ?? 1.0,
       avatar: getAvatarInitials(trimmedName),
-      isActive: true,
+      isActive: editingSeller ? editingSeller.isActive !== false : true,
       isDeleted: false,
-      createdAt: new Date().toISOString()
+      createdAt: editingSeller?.createdAt || new Date().toISOString(),
     };
 
-    setSellers(prev => [...prev, newSeller]);
+    const wasEditing = Boolean(editingSeller);
+    if (editingSeller) {
+      setSellers(prev => prev.map(s => (s.id === editingSeller.id ? savedSeller : s)));
+    } else {
+      setSellers(prev => [...prev, savedSeller]);
+    }
     setNewSellerModalOpen(false);
+    setEditingSeller(null);
     setNewSellerForm({
       name: '',
       zone: '',
       phone: '',
       cedula: '',
+      commissionRate: '5',
     });
 
     setSupabaseSyncStatus('syncing');
-    const ok = await upsertWholesaleSeller(newSeller);
+    const ok = await upsertWholesaleSeller(savedSeller);
     if (ok) {
       setSupabaseSyncStatus('online');
-      showToast(`Asesor comercial ${newSeller.name} guardado en Supabase`);
+      showToast(
+        wasEditing
+          ? `Asesor comercial ${savedSeller.name} actualizado en Supabase`
+          : `Asesor comercial ${savedSeller.name} guardado en Supabase`
+      );
     } else {
       setSupabaseSyncStatus('offline');
-      showToast(`Asesor comercial ${newSeller.name} guardado en almacenamiento local`);
+      showToast(
+        wasEditing
+          ? `Asesor comercial ${savedSeller.name} actualizado en almacenamiento local`
+          : `Asesor comercial ${savedSeller.name} guardado en almacenamiento local`
+      );
     }
   };
 
@@ -2152,17 +2289,18 @@ export default function App() {
       showToast('Por favor ingresa un monto válido mayor a 0');
       return;
     }
-    if (amountNum > currentPending + 0.05) {
+    if (amountNum > currentPending + 0.005) {
       showToast(`El monto no puede ser mayor al saldo pendiente ($${currentPending.toFixed(2)})`);
       return;
     }
 
-    const todayStr = getTodayLocalDateStr();
+    const appliedAmount = Number(Math.min(amountNum, currentPending).toFixed(2));
+    const effectivePaymentDate = paymentDate || getTodayLocalDateStr();
     const newPayment: PaymentInstallment = {
       id: `ABN-${Date.now().toString().slice(-5)}`,
-      date: todayStr,
-      amountUsd: amountNum,
-      amountVed: Number((amountNum * bcvRate).toFixed(2)),
+      date: effectivePaymentDate,
+      amountUsd: appliedAmount,
+      amountVed: Number((appliedAmount * bcvRate).toFixed(2)),
       bcvRate: Number(bcvRate.toFixed(2)),
       method: paymentMethod,
       reference: paymentReference || 'PAGO-REGISTRADO',
@@ -2170,8 +2308,8 @@ export default function App() {
       registeredBy: 'Administración Sotomayor'
     };
 
-    const newAmountPaid = (paymentModalInvoice.amountPaidUsd || 0) + amountNum;
-    const newBalancePending = Math.max(0, currentPending - amountNum);
+    const newAmountPaid = Number(((paymentModalInvoice.amountPaidUsd || 0) + appliedAmount).toFixed(2));
+    const newBalancePending = Math.max(0, Number((currentPending - appliedAmount).toFixed(2)));
     const isNowFullyPaid = newBalancePending < 0.01;
 
     const updatedInvoice: Invoice = {
@@ -2198,12 +2336,91 @@ export default function App() {
       setSupabaseSyncStatus(ok ? 'online' : 'offline');
     });
 
-    showToast(`Abono de $${amountNum.toFixed(2)} registrado y sincronizado en ${paymentModalInvoice.id}`);
+    showToast(`Abono de $${appliedAmount.toFixed(2)} registrado y sincronizado en ${paymentModalInvoice.id}`);
     setPaymentModalInvoice(null);
     setPaymentAmountUsd('');
     setPaymentReference('');
     setPaymentNotes('');
+    setPaymentDate(getTodayLocalDateStr());
     setPaymentHistoryInvoice(updatedInvoice);
+  };
+
+  // Revertir / eliminar un abono registrado por error en CxC
+  const handleDeletePayment = (inv: Invoice, paymentId: string) => {
+    const remainingPayments = (inv.payments || []).filter(p => p.id !== paymentId);
+    const newAmountPaid = Number(
+      remainingPayments.reduce((acc, p) => acc + (p.amountUsd || 0), 0).toFixed(2)
+    );
+    const newBalancePending = Math.max(0, Number((inv.totalUsd - newAmountPaid).toFixed(2)));
+    const newStatus: Invoice['status'] =
+      newBalancePending < 0.01
+        ? 'Cobrada'
+        : newAmountPaid > 0.009
+        ? 'Parcial'
+        : 'Pendiente';
+
+    const updatedInvoice: Invoice = {
+      ...inv,
+      payments: remainingPayments,
+      amountPaidUsd: newAmountPaid,
+      balancePendingUsd: newBalancePending,
+      status: newStatus,
+    };
+
+    setInvoices(prev => prev.map(item => (item.id === inv.id ? updatedInvoice : item)));
+    if (paymentHistoryInvoice?.id === inv.id) {
+      setPaymentHistoryInvoice(updatedInvoice);
+    }
+
+    setSupabaseSyncStatus('syncing');
+    updateWholesaleInvoicePayment(
+      updatedInvoice.id,
+      remainingPayments,
+      newAmountPaid,
+      newBalancePending,
+      newStatus
+    ).then(ok => {
+      setSupabaseSyncStatus(ok ? 'online' : 'offline');
+    });
+
+    showToast(`Abono ${paymentId} revertido. Nuevo saldo pendiente: $${newBalancePending.toFixed(2)}`);
+  };
+
+  // Duplicar un documento o convertir una cotización hacia Facturación
+  const handleDuplicateInvoice = (inv: Invoice) => {
+    const activeClientsList = clients.filter(c => !c.isDeleted);
+    const matchedClient = activeClientsList.find(
+      c =>
+        (inv.clientId && c.id === inv.clientId) ||
+        (inv.clientRif && (c.rif || '').toLowerCase().trim() === inv.clientRif.toLowerCase().trim()) ||
+        (inv.clientName && (c.name || '').toLowerCase().trim() === inv.clientName.toLowerCase().trim())
+    );
+    if (matchedClient) {
+      setSelectedClientId(matchedClient.id);
+    }
+
+    const activeSellerMatch = sellers.find(s => !s.isDeleted && s.id === inv.sellerId);
+    if (activeSellerMatch) {
+      setSelectedSellerId(activeSellerMatch.id);
+    }
+
+    setInvoiceDispatchAddress(inv.clientAddress || matchedClient?.address || matchedClient?.city || 'Valencia, Edo. Carabobo');
+    setPaymentCondition(inv.paymentCondition || 'Contado (Divisas / Zelle)');
+    setDocumentType(
+      isQuoteInvoice(inv)
+        ? 'Nota de Entrega Mayorista (Exenta)'
+        : inv.documentType || 'Nota de Entrega Mayorista (Exenta)'
+    );
+    setInvoiceCommissionRate(isQuoteInvoice(inv) ? '' : String(inv.commissionRate ?? ''));
+    setInvoiceCart((inv.lines || []).map(l => ({ ...l })));
+    setActiveDraftId(null);
+    setCustomInvoiceNumber(null);
+    setActiveModule('invoicing');
+    showToast(
+      isQuoteInvoice(inv)
+        ? `Cotización ${formatInvoiceDisplayNumber(inv.id)} convertida y cargada en Facturación`
+        : `Documento ${formatInvoiceDisplayNumber(inv.id)} duplicado en Facturación`
+    );
   };
 
   const deferredBatchSearchQuery = useDeferredValue(batchSearchQuery);
@@ -2967,6 +3184,7 @@ export default function App() {
               setActiveModule={setActiveModule}
               setPreviewInvoice={setPreviewInvoice}
               onDeleteInvoice={handleDeleteIssuedInvoice}
+              onDuplicateInvoice={handleDuplicateInvoice}
               showToast={showToast}
             />
           )}
@@ -3035,6 +3253,7 @@ export default function App() {
               setPaymentMethod={setPaymentMethod}
               setPaymentReference={setPaymentReference}
               setPaymentNotes={setPaymentNotes}
+              setPaymentDate={setPaymentDate}
               setPreviewInvoice={setPreviewInvoice}
               showToast={showToast}
             />
@@ -3045,13 +3264,16 @@ export default function App() {
               sellers={sellers}
               invoices={invoices}
               bcvRate={bcvRate}
+              activeRateLabel={activeRateLabel}
               commissionFilterSeller={commissionFilterSeller}
               setCommissionFilterSeller={setCommissionFilterSeller}
               commissionFilterStatus={commissionFilterStatus}
               setCommissionFilterStatus={setCommissionFilterStatus}
               handleRequestDeleteSeller={handleRequestDeleteSeller}
               handleToggleSellerActive={handleToggleSellerActive}
-              setNewSellerModalOpen={setNewSellerModalOpen}
+              handleToggleCommissionPaid={handleToggleCommissionPaid}
+              onOpenNewSeller={handleOpenCreateSeller}
+              onEditSeller={handleOpenEditSeller}
               setSellerSalesHistoryModal={setSellerSalesHistoryModal}
               setSellerSalesSearch={setSellerSalesSearch}
               setSellerSalesStatusFilter={setSellerSalesStatusFilter}
@@ -3081,8 +3303,10 @@ export default function App() {
               handleRequestDeleteClient={handleRequestDeleteClient}
               setActiveModule={setActiveModule}
               setClientHistoryModal={setClientHistoryModal}
-              setNewClientModalOpen={setNewClientModalOpen}
+              onOpenNewClient={handleOpenCreateClient}
+              onEditClient={handleOpenEditClient}
               setSelectedClientId={setSelectedClientId}
+              showToast={showToast}
             />
           )}
         </Suspense>
@@ -3099,11 +3323,16 @@ export default function App() {
           <ClientSellerModals
             newClientModalOpen={newClientModalOpen}
             setNewClientModalOpen={setNewClientModalOpen}
+            editingClient={editingClient}
+            setEditingClient={setEditingClient}
             newClientForm={newClientForm}
             setNewClientForm={setNewClientForm}
             handleCreateClient={handleCreateClient}
+            sellers={sellers}
             newSellerModalOpen={newSellerModalOpen}
             setNewSellerModalOpen={setNewSellerModalOpen}
+            editingSeller={editingSeller}
+            setEditingSeller={setEditingSeller}
             newSellerForm={newSellerForm}
             setNewSellerForm={setNewSellerForm}
             handleCreateSeller={handleCreateSeller}
@@ -3168,7 +3397,10 @@ export default function App() {
             setPaymentReference={setPaymentReference}
             paymentNotes={paymentNotes}
             setPaymentNotes={setPaymentNotes}
+            paymentDate={paymentDate}
+            setPaymentDate={setPaymentDate}
             handleRegisterPayment={handleRegisterPayment}
+            handleDeletePayment={handleDeletePayment}
             bcvRate={bcvRate}
             activeRateLabel={activeRateLabel}
             showToast={showToast}

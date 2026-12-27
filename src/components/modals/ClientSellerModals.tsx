@@ -1,18 +1,43 @@
 import React from 'react';
-import { AlertTriangle, ExternalLink, FileText, History, Plus, Printer, RotateCcw, Search, Trash2, Users, X } from 'lucide-react';
+import { AlertTriangle, ExternalLink, FileText, History, Plus, Printer, RotateCcw, Save, Search, Trash2, Users, X } from 'lucide-react';
 import type { Client, Invoice, ModuleId, Seller } from '../../types';
 import { formatInvoiceDisplayNumber, getValidClientPhone, isInvoiceOverdue, isQuoteInvoice } from '../../lib/formatters';
+
+export interface ClientFormState {
+  name: string;
+  rif: string;
+  city: string;
+  phone: string;
+  address: string;
+  sellerId: string;
+  discount: string;
+  creditLimit: string;
+  creditDays: string;
+}
+
+export interface SellerFormState {
+  name: string;
+  zone: string;
+  phone: string;
+  cedula: string;
+  commissionRate: string;
+}
 
 export interface ClientSellerModalsProps {
   newClientModalOpen: boolean;
   setNewClientModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  newClientForm: { name: string; rif: string; city: string; phone: string };
-  setNewClientForm: React.Dispatch<React.SetStateAction<{ name: string; rif: string; city: string; phone: string }>>;
+  editingClient: Client | null;
+  setEditingClient: React.Dispatch<React.SetStateAction<Client | null>>;
+  newClientForm: ClientFormState;
+  setNewClientForm: React.Dispatch<React.SetStateAction<ClientFormState>>;
   handleCreateClient: (e: React.FormEvent) => void;
+  sellers: Seller[];
   newSellerModalOpen: boolean;
   setNewSellerModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  newSellerForm: { name: string; zone: string; phone: string; cedula: string };
-  setNewSellerForm: React.Dispatch<React.SetStateAction<{ name: string; zone: string; phone: string; cedula: string }>>;
+  editingSeller: Seller | null;
+  setEditingSeller: React.Dispatch<React.SetStateAction<Seller | null>>;
+  newSellerForm: SellerFormState;
+  setNewSellerForm: React.Dispatch<React.SetStateAction<SellerFormState>>;
   handleCreateSeller: (e: React.FormEvent) => void;
   getAvatarInitials: (fullName: string) => string;
   sellerToDelete: Seller | null;
@@ -42,11 +67,16 @@ export interface ClientSellerModalsProps {
 const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
   newClientModalOpen,
   setNewClientModalOpen,
+  editingClient,
+  setEditingClient,
   newClientForm,
   setNewClientForm,
   handleCreateClient,
+  sellers,
   newSellerModalOpen,
   setNewSellerModalOpen,
+  editingSeller,
+  setEditingSeller,
   newSellerForm,
   setNewSellerForm,
   handleCreateSeller,
@@ -77,17 +107,21 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
   return (
     <>
       {/* ============================================================
-          MODAL DE CREAR NUEVO CLIENTE
+          MODAL DE CREAR / EDITAR CLIENTE
       ============================================================ */}
       {newClientModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0E1422] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-[#1E293B]">
+          <div className="bg-white dark:bg-[#0E1422] rounded-xl max-w-lg w-full p-6 shadow-2xl border border-gray-200 dark:border-[#1E293B] max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-[#1E293B] mb-4">
-              <h3 className="font-bold text-sm text-gray-900 dark:text-white">
-                Registrar Nuevo Cliente Mayorista
+              <h3 className="font-display font-bold text-sm text-gray-900 dark:text-white">
+                {editingClient ? 'Editar Cliente Mayorista' : 'Registrar Nuevo Cliente Mayorista'}
               </h3>
               <button
-                onClick={() => setNewClientModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  setNewClientModalOpen(false);
+                  setEditingClient(null);
+                }}
                 className="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -97,7 +131,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
             <form onSubmit={handleCreateClient} className="space-y-3.5 text-xs">
               <div>
                 <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
-                  Razón Social / Nombre Comercial
+                  Razón Social / Nombre Comercial *
                 </label>
                 <input
                   type="text"
@@ -112,7 +146,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
-                    RIF de la Empresa
+                    RIF de la Empresa *
                   </label>
                   <input
                     type="text"
@@ -125,7 +159,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
-                    Ciudad / Estado
+                    Ciudad / Estado *
                   </label>
                   <input
                     type="text"
@@ -138,19 +172,111 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Teléfono / WhatsApp
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ej. 0414-1234567"
+                    value={newClientForm.phone}
+                    onChange={(e) => setNewClientForm({ ...newClientForm, phone: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Asesor Asignado
+                  </label>
+                  <select
+                    value={newClientForm.sellerId}
+                    onChange={(e) => setNewClientForm({ ...newClientForm, sellerId: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
+                  >
+                    <option value="">Sin asesor asignado</option>
+                    {sellers.filter(s => !s.isDeleted).map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                  Dirección de Despacho
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ej. Av. Bolívar Norte, Galpón 4, Valencia"
+                  value={newClientForm.address}
+                  onChange={(e) => setNewClientForm({ ...newClientForm, address: e.target.value })}
+                  className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Descuento (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    value={newClientForm.discount}
+                    onChange={(e) => setNewClientForm({ ...newClientForm, discount: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Límite Créd. ($)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="10"
+                    value={newClientForm.creditLimit}
+                    onChange={(e) => setNewClientForm({ ...newClientForm, creditLimit: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Días Crédito
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={newClientForm.creditDays}
+                    onChange={(e) => setNewClientForm({ ...newClientForm, creditDays: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
+              </div>
+
               <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-[#1E293B]">
                 <button
                   type="button"
-                  onClick={() => setNewClientModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-[#161F33] font-semibold cursor-pointer transition"
+                  onClick={() => {
+                    setNewClientModalOpen(false);
+                    setEditingClient(null);
+                  }}
+                  className="btn-secondary"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-bold cursor-pointer transition shadow-xs"
+                  className="btn-primary"
                 >
-                  Guardar Cliente
+                  {editingClient ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  <span>{editingClient ? 'Guardar Cambios' : 'Guardar Cliente'}</span>
                 </button>
               </div>
             </form>
@@ -159,19 +285,19 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
       )}
 
       {/* ============================================================
-          MODAL DE CREAR NUEVO VENDEDOR / ASESOR COMERCIAL
+          MODAL DE CREAR / EDITAR VENDEDOR / ASESOR COMERCIAL
       ============================================================ */}
       {newSellerModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#0E1422] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-[#1E293B]">
+          <div className="bg-white dark:bg-[#0E1422] rounded-xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-[#1E293B]">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-[#1E293B] mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#FF5C1B]/10 text-[#FF5C1B] flex items-center justify-center font-bold">
                   <Users className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900 dark:text-white">
-                    Registrar Nuevo Asesor Comercial
+                  <h3 className="font-display font-bold text-sm text-gray-900 dark:text-white">
+                    {editingSeller ? 'Editar Asesor Comercial' : 'Registrar Nuevo Asesor Comercial'}
                   </h3>
                   <p className="text-[11px] text-gray-400 dark:text-slate-400">
                     Equipo de ventas y distribución mayorista
@@ -179,7 +305,11 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 </div>
               </div>
               <button
-                onClick={() => setNewSellerModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  setNewSellerModalOpen(false);
+                  setEditingSeller(null);
+                }}
                 className="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -251,35 +381,56 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                 </div>
               </div>
 
-              {/* Zona Comercial a Ancho Completo */}
-              <div>
-                <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
-                  Zona / Ruta Comercial *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ej. Valencia / Naguanagua"
-                  value={newSellerForm.zone}
-                  onChange={(e) => setNewSellerForm({ ...newSellerForm, zone: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
-                />
+              <div className="grid grid-cols-3 gap-3">
+                {/* Zona Comercial */}
+                <div className="col-span-2">
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    Zona / Ruta Comercial *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej. Valencia / Naguanagua"
+                    value={newSellerForm.zone}
+                    onChange={(e) => setNewSellerForm({ ...newSellerForm, zone: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
+
+                {/* Comisión Base (%) */}
+                <div>
+                  <label className="block font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                    % Com. Base
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    step="0.5"
+                    value={newSellerForm.commissionRate}
+                    onChange={(e) => setNewSellerForm({ ...newSellerForm, commissionRate: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-[#28354D] rounded-lg px-3 py-2 font-mono tabular-nums bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
+                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-[#1E293B]">
                 <button
                   type="button"
-                  onClick={() => setNewSellerModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-gray-200 dark:border-[#28354D] text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-[#161F33] font-semibold cursor-pointer transition"
+                  onClick={() => {
+                    setNewSellerModalOpen(false);
+                    setEditingSeller(null);
+                  }}
+                  className="btn-secondary"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#FF5C1B] hover:bg-[#ff4600] text-white font-bold cursor-pointer transition shadow-xs flex items-center gap-1.5"
+                  className="btn-primary"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Guardar Vendedor</span>
+                  {editingSeller ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  <span>{editingSeller ? 'Guardar Cambios' : 'Guardar Vendedor'}</span>
                 </button>
               </div>
             </form>

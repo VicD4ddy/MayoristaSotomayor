@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   Calendar,
+  Copy,
   Download,
   FileText,
   History,
@@ -35,6 +36,7 @@ export interface InvoicesHistoryModuleProps {
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
   setPreviewInvoice: React.Dispatch<React.SetStateAction<Invoice | null>>;
   onDeleteInvoice: (invoice: Invoice, restoreStock: boolean) => Promise<void>;
+  onDuplicateInvoice: (invoice: Invoice) => void;
   showToast: (msg: string) => void;
 }
 
@@ -46,6 +48,7 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
   setActiveModule,
   setPreviewInvoice,
   onDeleteInvoice,
+  onDuplicateInvoice,
   showToast,
 }) => {
   const [search, setSearch] = useState('');
@@ -676,6 +679,19 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
 
                       <td className="py-3 pl-2 pr-4 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onDuplicateInvoice(inv)}
+                            className="btn-icon hover:text-[#FF5C1B]"
+                            title={
+                              isQuote
+                                ? 'Convertir cotización a Factura / Nota de Entrega'
+                                : 'Duplicar documento en Facturación'
+                            }
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+
                           <button
                             type="button"
                             onClick={() => setPreviewInvoice(inv)}

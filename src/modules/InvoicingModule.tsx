@@ -4,7 +4,7 @@ import activityAnimation from 'react-useanimations/lib/activity';
 import checkmarkAnimation from 'react-useanimations/lib/checkmark';
 import fileTextAnimation from 'react-useanimations/lib/fileText';
 import trash2Animation from 'react-useanimations/lib/trash2';
-import { FileText, Plus, Save, Search, X, Zap } from 'lucide-react';
+import { AlertTriangle, FileText, Plus, Save, Search, Trash2, X, Zap } from 'lucide-react';
 import type { Client, Invoice, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
 import { normalizeSearchText } from '../lib/formatters';
 import ClientSearchSelect from '../components/ClientSearchSelect';
@@ -153,6 +153,12 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
     const items = [...exactSku, ...wholesaleMatches, ...otherMatches].slice(0, 15);
     return { items, totalMatches };
   }, [products, deferredPartSearch]);
+
+  const productsById = useMemo(() => {
+    const map = new Map<string, Product>();
+    for (const p of products) map.set(p.id, p);
+    return map;
+  }, [products]);
 
   return (
           <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
@@ -437,6 +443,23 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                     <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       Agregar Repuestos al Documento
                     </h3>
+                    {invoiceCart.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (invoiceCart.length > 1 && !window.confirm('¿Vaciar todos los repuestos del carrito actual?')) {
+                            return;
+                          }
+                          setInvoiceCart([]);
+                          setActiveDraftId(null);
+                          showToast('Carrito de facturación vaciado');
+                        }}
+                        className="btn-secondary h-7 px-2.5 text-[11px] text-rose-600 dark:text-rose-400 hover:border-rose-300"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Vaciar carrito</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="relative mb-4 flex items-center">
@@ -505,7 +528,13 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                             const displayPrice = isWholesale ? (prod.wholesalePrice ?? prod.price) : formulaBPrice;
                             const isHighlighted = idx === activeMatchIndex;
 
-                            return (
+                            const productsById = useMemo(() => {
+    const map = new Map<string, Product>();
+    for (const p of products) map.set(p.id, p);
+    return map;
+  }, [products]);
+
+  return (
                               <div
                                 key={prod.id}
                                 onMouseEnter={() => setActiveMatchIndex(idx)}
@@ -636,7 +665,15 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                             </td>
                           </tr>
                         ) : (
-                          invoiceCart.map((item, idx) => (
+                          invoiceCart.map((item, idx) => {
+                            const catalogProd = productsById.get(item.productId);
+                            const availableStock = catalogProd ? (catalogProd.wholesaleStock ?? catalogProd.stock ?? 0) : null;
+                            const exceedsStock =
+                              !item.isPendingWholesaleActivation &&
+                              availableStock !== null &&
+                              item.qty > availableStock;
+
+                            return (
                             <tr key={item.productId} className="hover:bg-gray-50/50 dark:hover:bg-[#161F33]/40">
                               <td className="py-3 font-mono tabular-nums font-semibold text-[#FF5C1B]">
                                 {item.sku}
@@ -647,6 +684,15 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                                   <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800/40">
                                     <Zap size={10} className="fill-amber-500 text-amber-500" />
                                     Se activará al emitir
+                                  </span>
+                                )}
+                                {exceedsStock && (
+                                  <span
+                                    className="ml-2 inline-flex items-center gap-1 text-[10px] font-mono tabular-nums font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800/40"
+                                    title="La cantidad solicitada supera la existencia actual en almacén mayorista"
+                                  >
+                                    <AlertTriangle className="w-3 h-3" />
+                                    Stock: {availableStock} und
                                   </span>
                                 )}
                               </td>
@@ -703,7 +749,8 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                                 </button>
                               </td>
                             </tr>
-                          ))
+                            );
+                          })
                         )}
                       </tbody>
                     </table>

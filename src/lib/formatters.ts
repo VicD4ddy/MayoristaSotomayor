@@ -209,6 +209,32 @@ export const normalizeSearchText = (value?: string): string =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
+export const downloadCsvFile = (
+  filename: string,
+  headers: string[],
+  rows: Array<Array<string | number | undefined | null>>
+): void => {
+  const escapeCell = (val: string | number | undefined | null) =>
+    `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  const csvContent = [
+    headers.map(escapeCell).join(','),
+    ...rows.map((row) => row.map(escapeCell).join(',')),
+  ].join('\n');
+
+  const blob = new Blob(['\uFEFF' + csvContent], {
+    type: 'text/csv;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+
 export const getDocumentTitle = (docType?: string): string => {
   if (!docType) return 'Nota De Entrega';
   const lower = docType.toLowerCase();
