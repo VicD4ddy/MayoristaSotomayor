@@ -110,6 +110,24 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
     features: ['Fondo lino salvia ultra descansado', 'Mandarina oficial Sotomayor', 'Bordes sutiles orgánicos']
   },
   {
+    id: 'accountant-green',
+    name: 'Accountant Ledger Green',
+    tagline: 'Estilo Contable Profesional & Verde QuickBooks de Alto Contraste',
+    badge: 'Accountant Pro',
+    isDark: false,
+    emoji: '📗',
+    colors: {
+      canvas: '#F4F5F8',
+      surface: '#FFFFFF',
+      header: '#4A9D28',
+      primary: '#2CA01C',
+      accent: '#1E5AA8',
+      border: '#D4D7DC',
+      text: '#393A3D',
+    },
+    features: ['Barra superior verde contable insignia', 'Indicador lateral verde activo en navegación', 'Tarjetas blancas nítidas con acentos azul libro']
+  },
+  {
     id: 'classic-obsidian',
     name: 'Sotomayor Obsidian Clásico',
     tagline: 'Negro Obsidiana & Naranja Oficial Sotomayor',

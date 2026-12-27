@@ -18,6 +18,9 @@ function ThemeSelectorModal({
 
   if (!isOpen) return null;
 
+  const darkCount = SYSTEM_THEMES.filter(t => t.isDark).length;
+  const lightCount = SYSTEM_THEMES.length - darkCount;
+
   const filteredThemes = SYSTEM_THEMES.filter(t => {
     if (filter === 'dark') return t.isDark;
     if (filter === 'light') return !t.isDark;
@@ -37,11 +40,11 @@ function ThemeSelectorModal({
               <h2 className="text-base font-display font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 Temas y Apariencia del Sistema
                 <span className="text-[10px] font-mono tabular-nums font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-[#161F33] text-[#FF5C1B] border border-orange-200 dark:border-[#28354D]">
-                  6 Estilos
+                  {SYSTEM_THEMES.length} Estilos
                 </span>
               </h2>
               <p className="text-gray-500 dark:text-slate-400 text-xs mt-0.5">
-                Selecciona entre los 6 esquemas visuales diseñados para Repuestos Sotomayor (3 oscuros y 3 claros).
+                Selecciona entre los {SYSTEM_THEMES.length} esquemas visuales diseñados para Repuestos Sotomayor ({darkCount} oscuros y {lightCount} claros).
               </p>
             </div>
           </div>
@@ -75,7 +78,7 @@ function ThemeSelectorModal({
               }`}
             >
               <Moon className="w-3.5 h-3.5 text-amber-400" />
-              <span>Modo Oscuro (4)</span>
+              <span>Modo Oscuro ({darkCount})</span>
             </button>
             <button
               onClick={() => setFilter('light')}
@@ -86,7 +89,7 @@ function ThemeSelectorModal({
               }`}
             >
               <Sun className="w-3.5 h-3.5 text-amber-400" />
-              <span>Modo Claro (3)</span>
+              <span>Modo Claro ({lightCount})</span>
             </button>
           </div>
           <span className="text-[11px] text-gray-400 dark:text-slate-500 hidden sm:inline">

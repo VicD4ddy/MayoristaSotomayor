@@ -292,14 +292,14 @@ const Sidebar: React.FC<SidebarProps> = ({
             aria-checked={isDarkMode}
             onClick={() => {
               if (activeTheme.isDark) {
-                setCurrentThemeId('nordic-ice');
-                showToast('Cambiado a Modo Claro (Nordic Ice)');
+                setCurrentThemeId('accountant-green');
+                showToast('Cambiado a Modo Claro (Accountant Ledger Green)');
               } else {
                 setCurrentThemeId('deep-cobalt');
                 showToast('Cambiado a Modo Oscuro (Deep Cobalt)');
               }
             }}
-            title={isDarkMode ? 'Cambiar a Modo Claro (Nordic Ice)' : 'Cambiar a Modo Oscuro (Deep Cobalt)'}
+            title={isDarkMode ? 'Cambiar a Modo Claro (Accountant Ledger Green)' : 'Cambiar a Modo Oscuro (Deep Cobalt)'}
             className="group h-9 rounded-lg flex items-center justify-between transition-all duration-150 cursor-pointer w-full px-3 gap-2.5 bg-slate-50/90 dark:bg-[#161F33] hover:bg-slate-100 dark:hover:bg-[#1E293B] border border-slate-200 dark:border-[#28354D]"
           >
             <div className="flex items-center gap-2 min-w-0">

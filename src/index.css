@@ -808,6 +808,170 @@ html.dark body {
   background-image: none !important;
 }
 
+/* ========================================================
+   8. TEMA: ACCOUNTANT LEDGER GREEN (LIGHT — QUICKBOOKS INSPIRED)
+======================================================== */
+[data-theme="accountant-green"] body {
+  background-color: #F4F5F8 !important;
+  color: #393A3D !important;
+  background-image: none !important;
+}
+[data-theme="accountant-green"] ::-webkit-scrollbar-track { background: #ECEEF1 !important; }
+[data-theme="accountant-green"] ::-webkit-scrollbar-thumb { background: #C4C9D4 !important; }
+[data-theme="accountant-green"] ::-webkit-scrollbar-thumb:hover { background: #9CA3AF !important; }
+
+/* Canvas */
+[data-theme="accountant-green"] .bg-\[\#F8F9FA\],
+[data-theme="accountant-green"] main {
+  background-color: #F4F5F8 !important;
+}
+
+/* Sidebar (Slate-Gray estilo QuickBooks Accountant con indicador verde activo) */
+[data-theme="accountant-green"] aside#sidebar {
+  background-color: #EAEDF2 !important;
+  border-color: #CFD5DF !important;
+}
+[data-theme="accountant-green"] aside#sidebar [class*="bg-slate-100/90"] {
+  background-color: #FFFFFF !important;
+  border-color: #CFD5DF !important;
+  border-left: 4px solid #2CA01C !important;
+  color: #1F2937 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+}
+[data-theme="accountant-green"] aside#sidebar [class*="bg-slate-100/90"] svg {
+  color: #2CA01C !important;
+}
+[data-theme="accountant-green"] aside#sidebar [class*="hover:bg-slate-50"]:hover {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+}
+[data-theme="accountant-green"] aside#sidebar [class*="bg-slate-50/90"] {
+  background-color: #FFFFFF !important;
+  border-color: #CFD5DF !important;
+}
+[data-theme="accountant-green"] aside#sidebar .bg-slate-100 {
+  background-color: #FFFFFF !important;
+  border: 1px solid #CFD5DF !important;
+}
+[data-theme="accountant-green"] aside#sidebar .border-slate-100 {
+  border-color: #CFD5DF !important;
+}
+[data-theme="accountant-green"] aside#sidebar .text-slate-600 {
+  color: #393A3D !important;
+}
+[data-theme="accountant-green"] aside#sidebar .text-slate-400 {
+  color: #6B6C72 !important;
+}
+
+/* TopHeader Verde Contable (scoping estricto al breadcrumb para proteger el dropdown de tasas) */
+[data-theme="accountant-green"] header {
+  background-color: #4A9D28 !important;
+  border-color: #3D8520 !important;
+}
+[data-theme="accountant-green"] header > div:first-child > button:not(.btn-icon) {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+[data-theme="accountant-green"] header > div:first-child > button:not(.btn-icon):hover {
+  color: #FFFFFF !important;
+}
+[data-theme="accountant-green"] header > div:first-child > span.text-gray-300 {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+[data-theme="accountant-green"] header > div:first-child > span.font-bold {
+  color: #FFFFFF !important;
+}
+[data-theme="accountant-green"] header > div:first-child > .btn-icon {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #FFFFFF !important;
+}
+[data-theme="accountant-green"] header > div:first-child > .btn-icon:hover {
+  background-color: rgba(255, 255, 255, 0.26) !important;
+}
+[data-theme="accountant-green"] header [class*="bg-slate-50/90"] {
+  background-color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+[data-theme="accountant-green"] header > div:last-child > .btn-icon {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #393A3D !important;
+}
+[data-theme="accountant-green"] header > div:last-child > .btn-icon:hover {
+  background-color: #FFFFFF !important;
+}
+
+/* Cards, Surfaces & Tables */
+[data-theme="accountant-green"] .bg-white {
+  background-color: #FFFFFF !important;
+}
+[data-theme="accountant-green"] .bg-gray-50 {
+  background-color: #F4F5F8 !important;
+}
+[data-theme="accountant-green"] thead tr {
+  background-color: #EDF2F8 !important;
+}
+[data-theme="accountant-green"] thead th {
+  color: #1E5AA8 !important;
+}
+[data-theme="accountant-green"] .bg-gray-100 {
+  background-color: #EAEDF2 !important;
+}
+
+/* Borders */
+[data-theme="accountant-green"] .border-gray-100,
+[data-theme="accountant-green"] .border-gray-200 {
+  border-color: #D4D7DC !important;
+}
+[data-theme="accountant-green"] .border-gray-300 {
+  border-color: #C3C8D1 !important;
+}
+
+/* Text */
+[data-theme="accountant-green"] .text-gray-900,
+[data-theme="accountant-green"] .text-gray-800 {
+  color: #393A3D !important;
+}
+[data-theme="accountant-green"] .text-gray-600,
+[data-theme="accountant-green"] .text-gray-500 {
+  color: #6B6C72 !important;
+}
+
+/* Brand Primary Accents (QuickBooks Green) & Secondary (Deep Accounting Blue) */
+[data-theme="accountant-green"] .btn-primary,
+[data-theme="accountant-green"] .bg-\[\#FF5C1B\] {
+  background-color: #2CA01C !important;
+}
+[data-theme="accountant-green"] .btn-primary:hover:not(:disabled),
+[data-theme="accountant-green"] .hover\:bg-\[\#ff4600\]:hover,
+[data-theme="accountant-green"] .hover\:bg-\[\#e04d12\]:hover {
+  background-color: #238416 !important;
+}
+[data-theme="accountant-green"] .btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(44, 160, 28, 0.28) !important;
+}
+[data-theme="accountant-green"] .text-\[\#FF5C1B\] {
+  color: #2CA01C !important;
+}
+[data-theme="accountant-green"] .border-\[\#FF5C1B\] {
+  border-color: #2CA01C !important;
+}
+[data-theme="accountant-green"] .focus\:border-\[\#FF5C1B\]:focus {
+  border-color: #2CA01C !important;
+}
+[data-theme="accountant-green"] .soft-badge-blue {
+  background-color: rgba(30, 90, 168, 0.1) !important;
+  color: #1E5AA8 !important;
+  border-color: rgba(30, 90, 168, 0.24) !important;
+}
+[data-theme="accountant-green"] .btn-secondary {
+  border-color: #C3C8D1 !important;
+  color: #393A3D !important;
+}
+[data-theme="accountant-green"] .btn-secondary:hover:not(:disabled) {
+  background-color: #F4F5F8 !important;
+  border-color: #9CA3AF !important;
+}
+
 /* Print optimizations for Factura / Nota de Entrega */
 @media print {
   @page {

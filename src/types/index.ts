@@ -163,6 +163,7 @@ export type ThemeId =
   | 'warm-stone'
   | 'nordic-ice'
   | 'pure-alabaster'
+  | 'accountant-green'
   | 'classic-obsidian';
 
 export interface ThemeConfig {

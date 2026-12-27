@@ -109,7 +109,7 @@ export default function App() {
   const [analyticsCurrency, setAnalyticsCurrency] = useState<'USD' | 'VED'>('USD');
   const [hoveredTrendIdx, setHoveredTrendIdx] = useState<number | null>(null);
 
-  // Sistema Multitema Sotomayor (6 temas + 1 clásico)
+  // Sistema Multitema Sotomayor
   const [currentThemeId, setCurrentThemeId] = useState<ThemeId>(() => {
     try {
       const saved = localStorage.getItem('sotomayor_theme_id') as ThemeId;
@@ -117,7 +117,7 @@ export default function App() {
         return saved;
       }
       const isDarkPref = localStorage.getItem('sotomayor_theme') !== 'light';
-      return isDarkPref ? 'deep-cobalt' : 'nordic-ice';
+      return isDarkPref ? 'deep-cobalt' : 'accountant-green';
     } catch {
       return 'deep-cobalt';
     }
