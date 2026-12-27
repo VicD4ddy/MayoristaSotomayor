@@ -65,7 +65,7 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
     colors: {
       canvas: '#FAF4EE',
       surface: '#FFFFFF',
-      header: '#FAF9F7',
+      header: '#E6D9CA',
       primary: '#D97706',
       accent: '#15803D',
       border: '#E5E0D8',
@@ -83,7 +83,7 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
     colors: {
       canvas: '#F6F8FB',
       surface: '#FFFFFF',
-      header: '#FFFFFF',
+      header: '#DDE5F0',
       primary: '#2947A9',
       accent: '#1F388A',
       border: '#E2E8F0',
@@ -101,7 +101,7 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
     colors: {
       canvas: '#EBF2EC',
       surface: '#F9FCF9',
-      header: '#EEF4EE',
+      header: '#CEDFD1',
       primary: '#F97316',
       accent: '#10B981',
       border: '#D5E4D8',

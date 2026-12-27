@@ -514,14 +514,33 @@ html.dark body {
   background-color: #FAF4EE !important;
 }
 
-/* Sidebar & Header */
+/* Sidebar & Header (2 tonos más oscuros para separación visual nítida) */
 [data-theme="warm-stone"] aside#sidebar {
-  background-color: #FAF4EE !important;
-  border-color: #EEDCD0 !important;
+  background-color: #E6D9CA !important;
+  border-color: #CEBDA8 !important;
 }
 [data-theme="warm-stone"] header {
-  background-color: rgba(250, 244, 238, 0.95) !important;
-  border-color: #EEDCD0 !important;
+  background-color: rgba(230, 217, 202, 0.96) !important;
+  border-color: #CEBDA8 !important;
+}
+[data-theme="warm-stone"] aside#sidebar [class*="bg-slate-100/90"],
+[data-theme="warm-stone"] aside#sidebar [class*="bg-slate-50/90"],
+[data-theme="warm-stone"] header [class*="bg-slate-50/90"] {
+  background-color: #FFFFFF !important;
+  border-color: #D2C2AE !important;
+}
+[data-theme="warm-stone"] aside#sidebar [class*="hover:bg-slate-50"]:hover {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+}
+[data-theme="warm-stone"] aside#sidebar .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid #D6C7B5 !important;
+}
+[data-theme="warm-stone"] aside#sidebar .border-slate-100 {
+  border-color: #D2C2AE !important;
+}
+[data-theme="warm-stone"] aside#sidebar .text-slate-600 {
+  color: #44403C !important;
 }
 
 /* Cards & Surfaces */
@@ -596,14 +615,33 @@ html.dark body {
   background-color: #F6F8FB !important;
 }
 
-/* Sidebar & Header */
+/* Sidebar & Header (2 tonos más oscuros para separación visual nítida) */
 [data-theme="nordic-ice"] aside#sidebar {
-  background-color: #FFFFFF !important;
-  border-color: #E2E8F0 !important;
+  background-color: #DDE5F0 !important;
+  border-color: #BDCBDF !important;
 }
 [data-theme="nordic-ice"] header {
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  border-color: #E2E8F0 !important;
+  background-color: rgba(221, 229, 240, 0.96) !important;
+  border-color: #BDCBDF !important;
+}
+[data-theme="nordic-ice"] aside#sidebar [class*="bg-slate-100/90"],
+[data-theme="nordic-ice"] aside#sidebar [class*="bg-slate-50/90"],
+[data-theme="nordic-ice"] header [class*="bg-slate-50/90"] {
+  background-color: #FFFFFF !important;
+  border-color: #C2D0E3 !important;
+}
+[data-theme="nordic-ice"] aside#sidebar [class*="hover:bg-slate-50"]:hover {
+  background-color: rgba(255, 255, 255, 0.62) !important;
+}
+[data-theme="nordic-ice"] aside#sidebar .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid #C6D3E5 !important;
+}
+[data-theme="nordic-ice"] aside#sidebar .border-slate-100 {
+  border-color: #C2D0E3 !important;
+}
+[data-theme="nordic-ice"] aside#sidebar .text-slate-600 {
+  color: #334155 !important;
 }
 
 /* Cards & Surfaces */
@@ -678,14 +716,33 @@ html.dark body {
   background-color: #EBF2EC !important;
 }
 
-/* Sidebar & Header */
+/* Sidebar & Header (2 tonos más oscuros para separación visual nítida) */
 [data-theme="pure-alabaster"] aside#sidebar {
-  background-color: #EEF4EE !important;
-  border-color: #D5E4D8 !important;
+  background-color: #CEDFD1 !important;
+  border-color: #AEC6B3 !important;
 }
 [data-theme="pure-alabaster"] header {
-  background-color: rgba(238, 244, 238, 0.95) !important;
-  border-color: #D5E4D8 !important;
+  background-color: rgba(206, 223, 209, 0.96) !important;
+  border-color: #AEC6B3 !important;
+}
+[data-theme="pure-alabaster"] aside#sidebar [class*="bg-slate-100/90"],
+[data-theme="pure-alabaster"] aside#sidebar [class*="bg-slate-50/90"],
+[data-theme="pure-alabaster"] header [class*="bg-slate-50/90"] {
+  background-color: #F9FCF9 !important;
+  border-color: #B4CCB9 !important;
+}
+[data-theme="pure-alabaster"] aside#sidebar [class*="hover:bg-slate-50"]:hover {
+  background-color: rgba(249, 252, 249, 0.6) !important;
+}
+[data-theme="pure-alabaster"] aside#sidebar .bg-slate-100 {
+  background-color: rgba(249, 252, 249, 0.85) !important;
+  border: 1px solid #B9D0BE !important;
+}
+[data-theme="pure-alabaster"] aside#sidebar .border-slate-100 {
+  border-color: #B4CCB9 !important;
+}
+[data-theme="pure-alabaster"] aside#sidebar .text-slate-600 {
+  color: #2F4035 !important;
 }
 
 /* Cards & Surfaces */
