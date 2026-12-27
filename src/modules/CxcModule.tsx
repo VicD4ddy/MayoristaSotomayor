@@ -2,10 +2,18 @@ import React from 'react';
 import UseAnimations from 'react-useanimations';
 import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import rotateCcwAnimation from 'react-useanimations/lib/rotateCcw';
-import searchToXAnimation from 'react-useanimations/lib/searchToX';
 import { AlertCircle, CheckCircle2, CreditCard, DollarSign, ExternalLink, History, Printer, Search, X } from 'lucide-react';
 import type { Invoice } from '../types';
-import { buildDebtReminderWhatsAppText, formatInvoiceDisplayNumber, sendWhatsApp } from '../lib/formatters';
+import {
+  buildDebtReminderWhatsAppText,
+  formatInvoiceDisplayNumber,
+  formatUsd,
+  getInvoicePendingUsd,
+  getTodayLocalDateStr,
+  getValidClientPhone,
+  isInvoiceOverdue,
+  sendWhatsApp,
+} from '../lib/formatters';
 import { WhatsAppIcon } from '../components/BrandIcons';
 
 export interface CxcModuleProps {
@@ -15,6 +23,7 @@ export interface CxcModuleProps {
   setCxcFilterStatus: React.Dispatch<React.SetStateAction<'todos' | 'vencidos' | 'por_vencer' | 'saldados'>>;
   cxcSearch: string;
   setCxcSearch: React.Dispatch<React.SetStateAction<string>>;
+  cxcSearchInputRef: React.RefObject<HTMLInputElement | null>;
   rateMode: 'binance' | 'bcv' | 'manual';
   bcvRate: number;
   activeRateLabel: string;
@@ -38,6 +47,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
   setCxcFilterStatus,
   cxcSearch,
   setCxcSearch,
+  cxcSearchInputRef,
   rateMode,
   bcvRate,
   activeRateLabel,
@@ -59,7 +69,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <h1 className="font-display text-xl font-bold text-gray-900 dark:text-white tracking-tight">
                     Cuentas por Cobrar (CxC) & Abonos
                   </h1>
                   <span className={`font-mono tabular-nums ${rateMode === 'binance' ? 'soft-badge-amber' : rateMode === 'bcv' ? 'soft-badge-emerald' : 'soft-badge-neutral'}`}>
@@ -109,23 +119,17 @@ const CxcModule: React.FC<CxcModuleProps> = ({
 
             {/* Tarjetas KPI de Cobranza */}
             {(() => {
-              const invoicesWithPending = invoices.filter(i => {
-                const pend = i.balancePendingUsd !== undefined ? i.balancePendingUsd : (i.status === 'Cobrada' ? 0 : i.totalUsd);
-                return pend > 0.009;
-              });
+              const todayStr = getTodayLocalDateStr();
+              const invoicesWithPending = invoices.filter(i => getInvoicePendingUsd(i) > 0.009);
 
               const totalPendingUsd = invoicesWithPending.reduce((acc, i) => {
-                return acc + (i.balancePendingUsd !== undefined ? i.balancePendingUsd : i.totalUsd);
+                return acc + getInvoicePendingUsd(i);
               }, 0);
 
-              const overdueInvoices = invoicesWithPending.filter(i => {
-                if (i.status === 'Vencida') return true;
-                if (!i.dueDate) return false;
-                return new Date(i.dueDate) < new Date('2026-10-24');
-              });
+              const overdueInvoices = invoicesWithPending.filter(i => isInvoiceOverdue(i, todayStr));
 
               const overdueUsd = overdueInvoices.reduce((acc, i) => {
-                return acc + (i.balancePendingUsd !== undefined ? i.balancePendingUsd : i.totalUsd);
+                return acc + getInvoicePendingUsd(i);
               }, 0);
 
               const totalPaidUsd = invoices.reduce((acc, i) => {
@@ -144,8 +148,8 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                         <DollarSign className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                      ${totalPendingUsd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <div className="text-2xl font-bold font-mono tabular-nums text-gray-900 dark:text-white">
+                      ${formatUsd(totalPendingUsd)}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
                       Bs. {(totalPendingUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -156,21 +160,21 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                   </div>
 
                   {/* Facturas Vencidas (Alerta Roja) */}
-                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-xl border border-red-200 dark:border-red-900/40 shadow-2xs bg-gradient-to-br from-white to-red-50/30 dark:from-[#0E1422] dark:to-red-950/20">
+                  <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-red-200 dark:border-red-900/40 shadow-2xs bg-gradient-to-br from-white to-red-50/30 dark:from-[#0E1422] dark:to-red-950/20">
                     <div className="flex items-center justify-between text-red-600 dark:text-red-400 mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Cartera Vencida</span>
                       <span className="p-1.5 rounded-lg bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
                         <AlertCircle className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-                      ${overdueUsd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <div className="text-2xl font-bold font-mono tabular-nums text-red-600 dark:text-red-400">
+                      ${formatUsd(overdueUsd)}
                     </div>
                     <div className="text-xs text-red-500 dark:text-red-400/80 mt-1 font-mono tabular-nums">
                       Bs. {(overdueUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="text-[11px] text-red-700 dark:text-red-400 font-semibold mt-2 pt-2 border-t border-red-100 dark:border-red-900/30 flex items-center gap-1">
-                      <span>⚠️ {overdueInvoices.length} facturas requieren cobro urgente</span>
+                      <span>⚠️ {overdueInvoices.length} {overdueInvoices.length === 1 ? 'factura requiere' : 'facturas requieren'} cobro urgente</span>
                     </div>
                   </div>
 
@@ -182,8 +186,8 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                         <CheckCircle2 className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                      ${totalPaidUsd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <div className="text-2xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                      ${formatUsd(totalPaidUsd)}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
                       Bs. {(totalPaidUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -201,7 +205,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                         <CreditCard className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <div className="text-2xl font-bold font-mono tabular-nums text-gray-900 dark:text-white">
                       {uniqueClientsWithDebt}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">
@@ -255,38 +259,38 @@ const CxcModule: React.FC<CxcModuleProps> = ({
               </div>
 
               {/* Buscador en CxC */}
-              <div className="relative min-w-[280px] sm:min-w-[340px]">
-                <div className="absolute left-3 top-2.5 pointer-events-none flex items-center text-gray-400 dark:text-slate-400">
-                  <UseAnimations
-                    animation={searchToXAnimation}
-                    size={14}
-                    strokeColor={isDarkMode ? '#8B9BB4' : '#9CA3AF'}
-                  />
-                </div>
+              <div className="relative flex items-center min-w-[300px] sm:min-w-[380px] flex-1 max-w-md">
+                <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
                 <input
+                  ref={cxcSearchInputRef}
                   type="text"
                   value={cxcSearch}
                   onChange={(e) => setCxcSearch(e.target.value)}
                   placeholder="Buscar por cliente, RIF, N° factura, vendedor o repuesto..."
-                  className="w-full pl-8 pr-28 py-1.5 text-xs border border-gray-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] bg-gray-50 dark:bg-[#161F33] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#161F33] transition"
+                  aria-label="Buscar en cuentas por cobrar"
+                  className={`w-full h-8 pl-8 ${cxcSearch.trim() !== '' ? 'pr-36' : 'pr-9'} text-xs border border-slate-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] hover:border-slate-300 dark:hover:border-slate-600 bg-gray-50 dark:bg-[#161F33] text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#161F33] transition shadow-2xs`}
                 />
-                <div className="absolute right-2.5 top-1.5 flex items-center gap-1.5">
+                <div className="absolute right-2 flex items-center gap-1.5">
                   {cxcSearch ? (
                     <button
                       type="button"
-                      onClick={() => setCxcSearch('')}
-                      className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-full transition cursor-pointer"
+                      onClick={() => {
+                        setCxcSearch('');
+                        cxcSearchInputRef.current?.focus();
+                      }}
+                      className="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded transition cursor-pointer"
                       title="Limpiar búsqueda"
+                      aria-label="Limpiar búsqueda"
                     >
-                      <X size={12} />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   ) : (
-                    <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums select-none px-1 py-0.2 rounded border border-gray-200 dark:border-[#28354D] bg-white/50 dark:bg-[#1E293B]/50">
+                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
                       /
-                    </span>
+                    </kbd>
                   )}
                   {cxcSearch.trim() !== '' && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/50 whitespace-nowrap">
+                    <span className="text-[10px] font-mono tabular-nums font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/50 whitespace-nowrap">
                       {cxcFilteredInvoices.length} {cxcFilteredInvoices.length === 1 ? 'coincidencia' : 'coincidencias'}
                     </span>
                   )}
@@ -346,12 +350,16 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                           )}
                         </td>
                       </tr>
-                    ) : (
-                      cxcFilteredInvoices.map(inv => {
-                        const pendingUsd = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
+                    ) : (() => {
+                      const todayStr = getTodayLocalDateStr();
+                      return cxcFilteredInvoices.map(inv => {
+                        const pendingUsd = getInvoicePendingUsd(inv);
                         const paidUsd = inv.amountPaidUsd || 0;
                         const percentagePaid = inv.totalUsd > 0 ? Math.min(100, Math.round((paidUsd / inv.totalUsd) * 100)) : 100;
-                        const isOverdue = pendingUsd > 0 && (inv.status === 'Vencida' || (inv.dueDate && new Date(inv.dueDate) < new Date('2026-10-24')));
+                        const isOverdue = isInvoiceOverdue(inv, todayStr);
+                        const validPhone = getValidClientPhone(inv.clientPhone);
+                        const shortId = formatInvoiceDisplayNumber(inv.id);
+                        const hasDistinctRawId = inv.id.trim() !== shortId;
                         const matchedLine = cxcSearch.trim() !== ''
                           ? (inv.lines || []).find(l =>
                               l.sku.toLowerCase().includes(cxcSearch.toLowerCase().trim()) ||
@@ -368,14 +376,16 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                                   onClick={() => setPreviewInvoice(inv)}
                                   className="font-bold text-[#FF5C1B] hover:underline font-mono tabular-nums text-left cursor-pointer flex items-center gap-1"
                                 >
-                                  <span>{inv.id}</span>
+                                  <span>N° {shortId}</span>
                                   <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                                 </button>
-                                <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded bg-gray-100 dark:bg-[#161F33] text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-[#28354D]" title="Correlativo corto">
-                                  N° {formatInvoiceDisplayNumber(inv.id)}
-                                </span>
+                                {hasDistinctRawId && (
+                                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded bg-gray-100 dark:bg-[#161F33] text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-[#28354D]" title="ID interno">
+                                    {inv.id}
+                                  </span>
+                                )}
                               </div>
-                              <div className="text-[11px] text-gray-400 dark:text-slate-500 mt-0.5">
+                              <div className="text-[11px] font-mono tabular-nums text-gray-400 dark:text-slate-500 mt-0.5">
                                 Emisión: {inv.date}
                               </div>
                             </td>
@@ -384,7 +394,12 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                             <td className="py-3 px-3">
                               <div className="font-bold text-gray-900 dark:text-white">{inv.clientName}</div>
                               <div className="text-[11px] text-gray-500 dark:text-slate-400 font-mono tabular-nums">
-                                RIF: {inv.clientRif} • {inv.clientPhone || '0414-0000000'}
+                                RIF: {inv.clientRif} •{' '}
+                                {validPhone ? (
+                                  validPhone
+                                ) : (
+                                  <span className="italic font-sans text-slate-400 dark:text-slate-500">Sin teléfono</span>
+                                )}
                               </div>
                               {matchedLine && (
                                 <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-900/50">
@@ -399,7 +414,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                             {/* Vendedor */}
                             <td className="py-3 px-3 whitespace-nowrap">
                               <div className="text-gray-800 dark:text-slate-200 font-medium">{inv.sellerName}</div>
-                              <div className="text-[11px] text-gray-400 dark:text-slate-500">
+                              <div className="text-[11px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                                 Com: {inv.commissionRate}%
                               </div>
                             </td>
@@ -411,7 +426,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                               </span>
                               {inv.dueDate && (
                                 <span
-                                  className={`inline-flex items-center gap-1 text-[11px] font-semibold mt-0.5 ${
+                                  className={`inline-flex items-center gap-1 text-[11px] font-mono tabular-nums font-semibold mt-0.5 ${
                                     isOverdue ? 'text-red-600 dark:text-red-400' : 'text-gray-400 dark:text-slate-500'
                                   }`}
                                 >
@@ -422,14 +437,14 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                             </td>
 
                             {/* Total Factura */}
-                            <td className="py-3 px-3 text-right whitespace-nowrap font-bold text-gray-900 dark:text-white">
-                              ${inv.totalUsd.toFixed(2)}
+                            <td className="py-3 px-3 text-right whitespace-nowrap font-bold font-mono tabular-nums text-gray-900 dark:text-white">
+                              ${formatUsd(inv.totalUsd)}
                             </td>
 
                             {/* Total Abonado */}
                             <td className="py-3 px-3 text-right whitespace-nowrap">
-                              <div className="font-semibold text-emerald-700 dark:text-emerald-400">
-                                ${paidUsd.toFixed(2)}
+                              <div className="font-semibold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                                ${formatUsd(paidUsd)}
                               </div>
                               <div className="w-20 ml-auto bg-gray-200 dark:bg-[#1E293B] h-1.5 rounded-full mt-1 overflow-hidden">
                                 <div
@@ -437,15 +452,15 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                                   style={{ width: `${percentagePaid}%` }}
                                 />
                               </div>
-                              <div className="text-[10px] text-gray-400 dark:text-slate-500 mt-0.5">
+                              <div className="text-[10px] font-mono tabular-nums text-gray-400 dark:text-slate-500 mt-0.5">
                                 {percentagePaid}% cubierto
                               </div>
                             </td>
 
                             {/* Saldo Pendiente */}
                             <td className="py-3 px-3 text-right whitespace-nowrap">
-                              <div className={`font-extrabold text-sm ${pendingUsd > 0 ? (isOverdue ? 'text-red-600 dark:text-red-400' : 'text-[#FF5C1B]') : 'text-gray-400 dark:text-slate-500'}`}>
-                                ${pendingUsd.toFixed(2)}
+                              <div className={`font-extrabold font-mono tabular-nums text-sm ${pendingUsd > 0 ? (isOverdue ? 'text-red-600 dark:text-red-400' : 'text-[#FF5C1B]') : 'text-gray-400 dark:text-slate-500'}`}>
+                                ${formatUsd(pendingUsd)}
                               </div>
                               <div className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                                 Bs. {(pendingUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -507,13 +522,24 @@ const CxcModule: React.FC<CxcModuleProps> = ({
 
                                 {/* Botón Enviar Cobranza por WhatsApp */}
                                 <button
+                                  type="button"
+                                  disabled={!validPhone}
                                   onClick={() => {
+                                    if (!validPhone) return;
                                     const text = buildDebtReminderWhatsAppText(inv, bcvRate, activeRateLabel);
-                                    sendWhatsApp(text, inv.clientPhone);
+                                    sendWhatsApp(text, validPhone);
                                     showToast(`Recordatorio de cobro enviado a ${inv.clientName}`);
                                   }}
-                                  className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition shadow-2xs"
-                                  title="Enviar recordatorio formal por WhatsApp"
+                                  className={
+                                    validPhone
+                                      ? 'p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition shadow-2xs'
+                                      : 'p-1.5 rounded-lg bg-slate-200 dark:bg-[#1E293B] text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60'
+                                  }
+                                  title={
+                                    validPhone
+                                      ? 'Enviar recordatorio formal por WhatsApp'
+                                      : 'Cliente sin teléfono registrado'
+                                  }
                                 >
                                   <WhatsAppIcon className="w-3.5 h-3.5" />
                                 </button>
@@ -530,8 +556,8 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                             </td>
                           </tr>
                         );
-                      })
-                    )}
+                      });
+                    })()}
                   </tbody>
                 </table>
               </div>

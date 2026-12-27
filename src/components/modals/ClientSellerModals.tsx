@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertTriangle, ExternalLink, FileText, History, Plus, Printer, RotateCcw, Search, Trash2, Users, X } from 'lucide-react';
 import type { Client, Invoice, ModuleId, Seller } from '../../types';
-import { formatInvoiceDisplayNumber } from '../../lib/formatters';
+import { formatInvoiceDisplayNumber, getValidClientPhone, isInvoiceOverdue } from '../../lib/formatters';
 
 export interface ClientSellerModalsProps {
   newClientModalOpen: boolean;
@@ -536,10 +536,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
           const p = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
           return sum + p;
         }, 0);
-        const overdueCount = clientInvoices.filter(inv => {
-          const pend = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
-          return pend > 0 && (inv.status === 'Vencida' || (inv.dueDate && new Date(inv.dueDate) < new Date('2026-10-24')));
-        }).length;
+        const overdueCount = clientInvoices.filter(inv => isInvoiceOverdue(inv)).length;
 
         return (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
@@ -560,7 +557,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                       </span>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
-                      {c.city} • {c.phone || '0414-0000000'} • <span className="text-gray-600 dark:text-slate-300">{c.address || 'Dirección de despacho registrada'}</span>
+                      {c.city} • {getValidClientPhone(c.phone) || 'Sin teléfono'} • <span className="text-gray-600 dark:text-slate-300">{c.address || 'Dirección de despacho registrada'}</span>
                     </p>
                   </div>
                 </div>
@@ -692,7 +689,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                       {clientInvoices.map(inv => {
                         const pendingUsd = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
                         const paidUsd = inv.amountPaidUsd || 0;
-                        const isOverdue = pendingUsd > 0 && (inv.status === 'Vencida' || (inv.dueDate && new Date(inv.dueDate) < new Date('2026-10-24')));
+                        const isOverdue = isInvoiceOverdue(inv);
 
                         return (
                           <tr key={inv.id} className="hover:bg-gray-50/70 dark:hover:bg-[#161F33]/40 transition group">

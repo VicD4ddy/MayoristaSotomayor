@@ -129,6 +129,46 @@ export const formatInvoiceDisplayNumber = (id: string): string => {
   return id.trim();
 };
 
+export const getTodayLocalDateStr = (): string => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+export const getInvoicePendingUsd = (inv: Invoice): number => {
+  return inv.balancePendingUsd !== undefined
+    ? inv.balancePendingUsd
+    : inv.status === 'Cobrada'
+      ? 0
+      : inv.totalUsd;
+};
+
+export const isInvoiceOverdue = (inv: Invoice, todayStr: string = getTodayLocalDateStr()): boolean => {
+  const pending = getInvoicePendingUsd(inv);
+  if (pending <= 0.009) return false;
+  return inv.status === 'Vencida' || Boolean(inv.dueDate && inv.dueDate < todayStr);
+};
+
+export const getValidClientPhone = (phone?: string): string => {
+  const trimmed = (phone || '').trim();
+  if (!trimmed) return '';
+  const digits = trimmed.replace(/[^0-9]/g, '');
+  if (!digits || /^0+$/.test(digits) || digits === '04140000000' || digits === '584140000000') {
+    return '';
+  }
+  return trimmed;
+};
+
+export const formatUsd = (amount: number): string => {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return safe.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
 export const getDocumentTitle = (docType?: string): string => {
   if (!docType) return 'Nota De Entrega';
   const lower = docType.toLowerCase();

@@ -28,6 +28,9 @@ import {
   getDocumentPdfTitle,
   getStoredItem,
   getStoredWholesaleItem,
+  getTodayLocalDateStr,
+  getValidClientPhone,
+  isInvoiceOverdue,
 } from './lib/formatters';
 import { SYSTEM_THEMES } from './lib/themes';
 import type {
@@ -836,11 +839,12 @@ export default function App() {
   const [commissionFilterStatus, setCommissionFilterStatus] = useState('Todas');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const cxcSearchInputRef = useRef<HTMLInputElement>(null);
 
-  // Atajo de teclado '/' para enfocar el buscador de inventario
+  // Atajo de teclado '/' para enfocar el buscador de inventario o CxC
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeModule !== 'inventory') return;
+      if (activeModule !== 'inventory' && activeModule !== 'cxc') return;
       const activeEl = document.activeElement as HTMLElement | null;
       const tag = activeEl?.tagName;
       if (
@@ -851,7 +855,11 @@ export default function App() {
         !activeEl?.isContentEditable
       ) {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        if (activeModule === 'inventory') {
+          searchInputRef.current?.focus();
+        } else {
+          cxcSearchInputRef.current?.focus();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1238,7 +1246,7 @@ export default function App() {
       name: newClientForm.name.trim(),
       rif: newClientForm.rif.toUpperCase().trim(),
       city: newClientForm.city.trim() || 'Valencia',
-      phone: newClientForm.phone.trim() || '0414-0000000',
+      phone: newClientForm.phone.trim(),
       discount: 0,
       isDeleted: false
     };
@@ -1517,20 +1525,19 @@ export default function App() {
 
   // Facturas filtradas del módulo de Cuentas por Cobrar (CxC) con búsqueda profunda multivariable
   const cxcFilteredInvoices = useMemo(() => {
-    return invoices.filter(inv => {
+    const todayStr = getTodayLocalDateStr();
+    const filtered = invoices.filter(inv => {
       const pend = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
 
       // Filtro de estado
       if (cxcFilterStatus === 'todos' && pend <= 0.009) return false;
       if (cxcFilterStatus === 'vencidos') {
         if (pend <= 0.009) return false;
-        const isOverdue = inv.status === 'Vencida' || (inv.dueDate && new Date(inv.dueDate) < new Date('2026-10-24'));
-        if (!isOverdue) return false;
+        if (!isInvoiceOverdue(inv, todayStr)) return false;
       }
       if (cxcFilterStatus === 'por_vencer') {
         if (pend <= 0.009) return false;
-        const isOverdue = inv.status === 'Vencida' || (inv.dueDate && new Date(inv.dueDate) < new Date('2026-10-24'));
-        if (isOverdue) return false;
+        if (isInvoiceOverdue(inv, todayStr)) return false;
       }
       if (cxcFilterStatus === 'saldados' && pend > 0.009) return false;
 
@@ -1552,6 +1559,19 @@ export default function App() {
         return idMatch || shortIdMatch || clientMatch || rifMatch || sellerMatch || conditionMatch || addressMatch || linesMatch;
       }
       return true;
+    });
+
+    return filtered.sort((a, b) => {
+      if (cxcFilterStatus === 'saldados') {
+        return (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id);
+      }
+      const dueA = a.dueDate || '9999-12-31';
+      const dueB = b.dueDate || '9999-12-31';
+      return (
+        dueA.localeCompare(dueB) ||
+        (a.date || '').localeCompare(b.date || '') ||
+        a.id.localeCompare(b.id)
+      );
     });
   }, [invoices, cxcFilterStatus, cxcSearch]);
 
@@ -1642,7 +1662,7 @@ export default function App() {
       clientName: activeClient.name,
       clientRif: activeClient.rif,
       clientAddress: invoiceDispatchAddress.trim() || activeClient.address || activeClient.city || 'Valencia, Edo. Carabobo',
-      clientPhone: activeClient.phone || '0414-0000000',
+      clientPhone: getValidClientPhone(activeClient.phone),
       sellerId: activeSeller.id,
       sellerName: activeSeller.name,
       paymentCondition,
@@ -2036,7 +2056,7 @@ export default function App() {
       return;
     }
 
-    const todayStr = '2026-10-24';
+    const todayStr = getTodayLocalDateStr();
     const newPayment: PaymentInstallment = {
       id: `ABN-${Date.now().toString().slice(-5)}`,
       date: todayStr,
@@ -2836,6 +2856,7 @@ export default function App() {
               setCxcFilterStatus={setCxcFilterStatus}
               cxcSearch={cxcSearch}
               setCxcSearch={setCxcSearch}
+              cxcSearchInputRef={cxcSearchInputRef}
               rateMode={rateMode}
               bcvRate={bcvRate}
               activeRateLabel={activeRateLabel}
