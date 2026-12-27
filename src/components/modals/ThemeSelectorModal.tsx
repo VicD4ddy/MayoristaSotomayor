@@ -163,7 +163,9 @@ function ThemeSelectorModal({
                       <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.surface }} title="Superficie Tarjetas" />
                       <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.header }} title="Encabezado" />
                       <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.primary }} title="Color Primario" />
-                      <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.accent }} title="Acento" />
+                      {t.colors.accent && (
+                        <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: t.colors.accent }} title="Acento" />
+                      )}
                     </div>
                     <span className="text-[10px] font-mono tabular-nums font-bold" style={{ color: t.colors.primary }}>
                       {t.colors.primary}

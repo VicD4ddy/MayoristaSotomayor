@@ -255,6 +255,10 @@ html.dark body {
   color: #F1F5F9;
 }
 
+main {
+  background-color: transparent !important;
+}
+
 /* Glow Utilities */
 .glow-orange {
   box-shadow: 0 0 20px -2px rgba(255, 92, 27, 0.35);
@@ -278,11 +282,19 @@ html.dark body {
 /* ========================================================
    1. TEMA: DEEP COBALT & TECH CYAN (DARK)
 ======================================================== */
+[data-theme="deep-cobalt"] {
+  --wave-glow-a: rgba(6, 182, 212, 0.14);
+  --wave-glow-b: rgba(37, 99, 235, 0.16);
+  --wave-1: rgba(14, 48, 92, 0.48);
+  --wave-2: rgba(6, 116, 152, 0.24);
+  --wave-3: rgba(18, 56, 110, 0.36);
+  --wave-4: rgba(56, 189, 248, 0.12);
+  --wave-stroke: rgba(56, 189, 248, 0.18);
+}
 [data-theme="deep-cobalt"] body {
   background-color: #070B14 !important;
   color: #E2E8F0 !important;
-  background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px) !important;
-  background-size: 24px 24px !important;
+  background-image: none !important;
 }
 [data-theme="deep-cobalt"] ::-webkit-scrollbar-track { background: #070B14 !important; }
 [data-theme="deep-cobalt"] ::-webkit-scrollbar-thumb { background: #182C4E !important; }
@@ -294,11 +306,20 @@ html.dark body {
   background-color: #070B14 !important;
 }
 
-/* Surfaces, Sidebar & Cards */
+/* Surfaces & Cards (opacos en modales/drawers) */
 [data-theme="deep-cobalt"] .dark\:bg-\[\#0E1422\],
-[data-theme="deep-cobalt"] [class*="dark:bg-[#0E1422]"],
-[data-theme="deep-cobalt"] aside#sidebar {
+[data-theme="deep-cobalt"] [class*="dark:bg-[#0E1422]"] {
   background-color: #0B1120 !important;
+}
+/* Frosted Glass únicamente en Sidebar y tarjetas dentro de main */
+[data-theme="deep-cobalt"] aside#sidebar {
+  background-color: rgba(11, 17, 32, 0.84) !important;
+  backdrop-filter: blur(12px) !important;
+}
+[data-theme="deep-cobalt"] main .dark\:bg-\[\#0E1422\],
+[data-theme="deep-cobalt"] main [class*="dark:bg-[#0E1422]"] {
+  background-color: rgba(11, 17, 32, 0.86) !important;
+  backdrop-filter: blur(8px) !important;
 }
 
 /* Table Headers & Section Bars */
@@ -352,6 +373,15 @@ html.dark body {
 /* ========================================================
    2. TEMA: STEALTH OBSIDIAN & EMERALD LUXE (DARK)
 ======================================================== */
+[data-theme="emerald-stealth"] {
+  --wave-glow-a: rgba(16, 185, 129, 0.14);
+  --wave-glow-b: rgba(6, 95, 70, 0.20);
+  --wave-1: rgba(10, 52, 40, 0.46);
+  --wave-2: rgba(16, 125, 92, 0.22);
+  --wave-3: rgba(14, 68, 52, 0.34);
+  --wave-4: rgba(52, 211, 153, 0.10);
+  --wave-stroke: rgba(52, 211, 153, 0.16);
+}
 [data-theme="emerald-stealth"] body {
   background-color: #090A0D !important;
   color: #F9FAFB !important;
@@ -367,11 +397,20 @@ html.dark body {
   background-color: #090A0D !important;
 }
 
-/* Surfaces, Sidebar & Cards */
+/* Surfaces & Cards (opacos en modales/drawers) */
 [data-theme="emerald-stealth"] .dark\:bg-\[\#0E1422\],
-[data-theme="emerald-stealth"] [class*="dark:bg-[#0E1422]"],
-[data-theme="emerald-stealth"] aside#sidebar {
+[data-theme="emerald-stealth"] [class*="dark:bg-[#0E1422]"] {
   background-color: #0D0F14 !important;
+}
+/* Frosted Glass únicamente en Sidebar y tarjetas dentro de main */
+[data-theme="emerald-stealth"] aside#sidebar {
+  background-color: rgba(13, 15, 20, 0.84) !important;
+  backdrop-filter: blur(12px) !important;
+}
+[data-theme="emerald-stealth"] main .dark\:bg-\[\#0E1422\],
+[data-theme="emerald-stealth"] main [class*="dark:bg-[#0E1422]"] {
+  background-color: rgba(13, 15, 20, 0.86) !important;
+  backdrop-filter: blur(8px) !important;
 }
 
 /* Table Headers & Section Bars */
@@ -425,11 +464,19 @@ html.dark body {
 /* ========================================================
    3. TEMA: INDUSTRIAL CHARCOAL & MIDNIGHT AMBER (DARK)
 ======================================================== */
+[data-theme="midnight-amber"] {
+  --wave-glow-a: rgba(245, 158, 11, 0.13);
+  --wave-glow-b: rgba(180, 83, 9, 0.16);
+  --wave-1: rgba(48, 42, 34, 0.50);
+  --wave-2: rgba(120, 74, 18, 0.24);
+  --wave-3: rgba(62, 54, 42, 0.38);
+  --wave-4: rgba(245, 158, 11, 0.11);
+  --wave-stroke: rgba(251, 191, 36, 0.16);
+}
 [data-theme="midnight-amber"] body {
   background-color: #111317 !important;
   color: #F3F4F6 !important;
-  background-image: radial-gradient(#2A2F3A 0.75px, transparent 0.75px) !important;
-  background-size: 16px 16px !important;
+  background-image: none !important;
 }
 [data-theme="midnight-amber"] ::-webkit-scrollbar-track { background: #111317 !important; }
 [data-theme="midnight-amber"] ::-webkit-scrollbar-thumb { background: #2A2F3A !important; }
@@ -441,11 +488,20 @@ html.dark body {
   background-color: #111317 !important;
 }
 
-/* Surfaces, Sidebar & Cards */
+/* Surfaces & Cards (opacos en modales/drawers) */
 [data-theme="midnight-amber"] .dark\:bg-\[\#0E1422\],
-[data-theme="midnight-amber"] [class*="dark:bg-[#0E1422]"],
-[data-theme="midnight-amber"] aside#sidebar {
+[data-theme="midnight-amber"] [class*="dark:bg-[#0E1422]"] {
   background-color: #15181E !important;
+}
+/* Frosted Glass únicamente en Sidebar y tarjetas dentro de main */
+[data-theme="midnight-amber"] aside#sidebar {
+  background-color: rgba(21, 24, 30, 0.84) !important;
+  backdrop-filter: blur(12px) !important;
+}
+[data-theme="midnight-amber"] main .dark\:bg-\[\#0E1422\],
+[data-theme="midnight-amber"] main [class*="dark:bg-[#0E1422]"] {
+  background-color: rgba(21, 24, 30, 0.86) !important;
+  backdrop-filter: blur(8px) !important;
 }
 
 /* Table Headers & Section Bars */
@@ -499,6 +555,15 @@ html.dark body {
 /* ========================================================
    4. TEMA: INDUSTRIAL WARM STONE & AMBER GOLD (LIGHT)
 ======================================================== */
+[data-theme="warm-stone"] {
+  --wave-glow-a: rgba(232, 198, 158, 0.36);
+  --wave-glow-b: rgba(217, 169, 114, 0.22);
+  --wave-1: rgba(235, 214, 190, 0.55);
+  --wave-2: rgba(226, 195, 158, 0.36);
+  --wave-3: rgba(242, 227, 210, 0.62);
+  --wave-4: rgba(217, 159, 98, 0.18);
+  --wave-stroke: rgba(255, 255, 255, 0.68);
+}
 [data-theme="warm-stone"] body {
   background-color: #FAF4EE !important;
   color: #1C1917 !important;
@@ -508,15 +573,15 @@ html.dark body {
 [data-theme="warm-stone"] ::-webkit-scrollbar-thumb { background: #D8D2C7 !important; }
 [data-theme="warm-stone"] ::-webkit-scrollbar-thumb:hover { background: #B8B0A2 !important; }
 
-/* Canvas */
-[data-theme="warm-stone"] .bg-\[\#F8F9FA\],
-[data-theme="warm-stone"] main {
+/* Canvas (sin tapar main para dejar visible ThemeBackdrop) */
+[data-theme="warm-stone"] .bg-\[\#F8F9FA\] {
   background-color: #FAF4EE !important;
 }
 
-/* Sidebar & Header (2 tonos más oscuros para separación visual nítida) */
+/* Sidebar & Header (2 tonos más oscuros con frosted glass sutil en sidebar) */
 [data-theme="warm-stone"] aside#sidebar {
-  background-color: #E6D9CA !important;
+  background-color: rgba(230, 217, 202, 0.86) !important;
+  backdrop-filter: blur(12px) !important;
   border-color: #CEBDA8 !important;
 }
 [data-theme="warm-stone"] header {
@@ -543,9 +608,13 @@ html.dark body {
   color: #44403C !important;
 }
 
-/* Cards & Surfaces */
+/* Cards & Surfaces (modales opacos, tarjetas en main translúcidas) */
 [data-theme="warm-stone"] .bg-white {
   background-color: #FFFFFF !important;
+}
+[data-theme="warm-stone"] main .bg-white {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(8px) !important;
 }
 [data-theme="warm-stone"] .bg-gray-50,
 [data-theme="warm-stone"] thead tr {
@@ -600,8 +669,17 @@ html.dark body {
 /* ========================================================
    5. TEMA: CORPORATE NORDIC ICE & DEEP COBALT (LIGHT)
 ======================================================== */
+[data-theme="nordic-ice"] {
+  --wave-glow-a: rgba(173, 202, 238, 0.38);
+  --wave-glow-b: rgba(147, 186, 235, 0.25);
+  --wave-1: rgba(203, 221, 245, 0.52);
+  --wave-2: rgba(173, 201, 238, 0.34);
+  --wave-3: rgba(219, 232, 249, 0.60);
+  --wave-4: rgba(110, 151, 214, 0.18);
+  --wave-stroke: rgba(255, 255, 255, 0.72);
+}
 [data-theme="nordic-ice"] body {
-  background-color: #F6F8FB !important;
+  background-color: #F2F6FC !important;
   color: #0F172A !important;
   background-image: none !important;
 }
@@ -609,15 +687,15 @@ html.dark body {
 [data-theme="nordic-ice"] ::-webkit-scrollbar-thumb { background: #CBD5E1 !important; }
 [data-theme="nordic-ice"] ::-webkit-scrollbar-thumb:hover { background: #94A3B8 !important; }
 
-/* Canvas */
-[data-theme="nordic-ice"] .bg-\[\#F8F9FA\],
-[data-theme="nordic-ice"] main {
-  background-color: #F6F8FB !important;
+/* Canvas (sin tapar main para dejar visible ThemeBackdrop) */
+[data-theme="nordic-ice"] .bg-\[\#F8F9FA\] {
+  background-color: #F2F6FC !important;
 }
 
-/* Sidebar & Header (2 tonos más oscuros para separación visual nítida) */
+/* Sidebar & Header (2 tonos más oscuros con frosted glass sutil en sidebar) */
 [data-theme="nordic-ice"] aside#sidebar {
-  background-color: #DDE5F0 !important;
+  background-color: rgba(221, 229, 240, 0.86) !important;
+  backdrop-filter: blur(12px) !important;
   border-color: #BDCBDF !important;
 }
 [data-theme="nordic-ice"] header {
@@ -644,9 +722,13 @@ html.dark body {
   color: #334155 !important;
 }
 
-/* Cards & Surfaces */
+/* Cards & Surfaces (modales opacos, tarjetas en main translúcidas) */
 [data-theme="nordic-ice"] .bg-white {
   background-color: #FFFFFF !important;
+}
+[data-theme="nordic-ice"] main .bg-white {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(8px) !important;
 }
 [data-theme="nordic-ice"] .bg-gray-50,
 [data-theme="nordic-ice"] thead tr {
@@ -701,6 +783,15 @@ html.dark body {
 /* ========================================================
    6. TEMA: PURE CLEAN ALABASTER & TANGERINE (LIGHT)
 ======================================================== */
+[data-theme="pure-alabaster"] {
+  --wave-glow-a: rgba(176, 210, 184, 0.40);
+  --wave-glow-b: rgba(249, 179, 128, 0.16);
+  --wave-1: rgba(196, 222, 202, 0.52);
+  --wave-2: rgba(172, 205, 180, 0.34);
+  --wave-3: rgba(216, 235, 220, 0.58);
+  --wave-4: rgba(245, 176, 125, 0.14);
+  --wave-stroke: rgba(255, 255, 255, 0.68);
+}
 [data-theme="pure-alabaster"] body {
   background-color: #EBF2EC !important;
   color: #19251E !important;
@@ -710,15 +801,15 @@ html.dark body {
 [data-theme="pure-alabaster"] ::-webkit-scrollbar-thumb { background: #CBD5E1 !important; }
 [data-theme="pure-alabaster"] ::-webkit-scrollbar-thumb:hover { background: #94A3B8 !important; }
 
-/* Canvas */
-[data-theme="pure-alabaster"] .bg-\[\#F8F9FA\],
-[data-theme="pure-alabaster"] main {
+/* Canvas (sin tapar main para dejar visible ThemeBackdrop) */
+[data-theme="pure-alabaster"] .bg-\[\#F8F9FA\] {
   background-color: #EBF2EC !important;
 }
 
-/* Sidebar & Header (2 tonos más oscuros para separación visual nítida) */
+/* Sidebar & Header (2 tonos más oscuros con frosted glass sutil en sidebar) */
 [data-theme="pure-alabaster"] aside#sidebar {
-  background-color: #CEDFD1 !important;
+  background-color: rgba(206, 223, 209, 0.86) !important;
+  backdrop-filter: blur(12px) !important;
   border-color: #AEC6B3 !important;
 }
 [data-theme="pure-alabaster"] header {
@@ -745,9 +836,13 @@ html.dark body {
   color: #2F4035 !important;
 }
 
-/* Cards & Surfaces */
+/* Cards & Surfaces (modales opacos, tarjetas en main translúcidas) */
 [data-theme="pure-alabaster"] .bg-white {
   background-color: #F9FCF9 !important;
+}
+[data-theme="pure-alabaster"] main .bg-white {
+  background-color: rgba(249, 252, 249, 0.90) !important;
+  backdrop-filter: blur(8px) !important;
 }
 [data-theme="pure-alabaster"] .bg-gray-50,
 [data-theme="pure-alabaster"] thead tr {
@@ -802,38 +897,66 @@ html.dark body {
 /* ========================================================
    7. TEMA: SOTOMAYOR OBSIDIAN CLÁSICO (DARK)
 ======================================================== */
+[data-theme="classic-obsidian"] {
+  --wave-glow-a: rgba(255, 92, 27, 0.13);
+  --wave-glow-b: rgba(30, 41, 59, 0.28);
+  --wave-1: rgba(30, 39, 58, 0.50);
+  --wave-2: rgba(124, 45, 18, 0.24);
+  --wave-3: rgba(42, 52, 74, 0.36);
+  --wave-4: rgba(255, 92, 27, 0.11);
+  --wave-stroke: rgba(255, 130, 77, 0.16);
+}
 [data-theme="classic-obsidian"] body {
   background-color: #0B0F17 !important;
   color: #F1F5F9 !important;
   background-image: none !important;
 }
+/* Frosted Glass únicamente en Sidebar y tarjetas dentro de main */
+[data-theme="classic-obsidian"] aside#sidebar {
+  background-color: rgba(14, 20, 34, 0.84) !important;
+  backdrop-filter: blur(12px) !important;
+}
+[data-theme="classic-obsidian"] main .dark\:bg-\[\#0E1422\],
+[data-theme="classic-obsidian"] main [class*="dark:bg-[#0E1422]"] {
+  background-color: rgba(14, 20, 34, 0.86) !important;
+  backdrop-filter: blur(8px) !important;
+}
 
 /* ========================================================
    8. TEMA: ACCOUNTANT LEDGER GREEN (LIGHT — QUICKBOOKS INSPIRED)
 ======================================================== */
+[data-theme="accountant-green"] {
+  --wave-glow-a: rgba(134, 219, 152, 0.44);
+  --wave-glow-b: rgba(167, 232, 180, 0.40);
+  --wave-1: rgba(176, 232, 188, 0.50);
+  --wave-2: rgba(138, 216, 154, 0.36);
+  --wave-3: rgba(196, 241, 206, 0.58);
+  --wave-4: rgba(114, 201, 134, 0.26);
+  --wave-stroke: rgba(255, 255, 255, 0.78);
+}
 [data-theme="accountant-green"] body {
-  background-color: #F4F5F8 !important;
+  background-color: #EFF9F1 !important;
   color: #393A3D !important;
   background-image: none !important;
 }
-[data-theme="accountant-green"] ::-webkit-scrollbar-track { background: #ECEEF1 !important; }
-[data-theme="accountant-green"] ::-webkit-scrollbar-thumb { background: #C4C9D4 !important; }
-[data-theme="accountant-green"] ::-webkit-scrollbar-thumb:hover { background: #9CA3AF !important; }
+[data-theme="accountant-green"] ::-webkit-scrollbar-track { background: #E4F2E7 !important; }
+[data-theme="accountant-green"] ::-webkit-scrollbar-thumb { background: #B8D4BF !important; }
+[data-theme="accountant-green"] ::-webkit-scrollbar-thumb:hover { background: #8CB897 !important; }
 
-/* Canvas */
-[data-theme="accountant-green"] .bg-\[\#F8F9FA\],
-[data-theme="accountant-green"] main {
-  background-color: #F4F5F8 !important;
+/* Canvas (sin tapar main para dejar visible ThemeBackdrop) */
+[data-theme="accountant-green"] .bg-\[\#F8F9FA\] {
+  background-color: #EFF9F1 !important;
 }
 
-/* Sidebar (Slate-Gray estilo QuickBooks Accountant con indicador verde activo) */
+/* Sidebar blanco translúcido dejando asomar las ondas verdes en la parte baja */
 [data-theme="accountant-green"] aside#sidebar {
-  background-color: #EAEDF2 !important;
-  border-color: #CFD5DF !important;
+  background-color: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(186, 218, 194, 0.75) !important;
 }
 [data-theme="accountant-green"] aside#sidebar [class*="bg-slate-100/90"] {
   background-color: #FFFFFF !important;
-  border-color: #CFD5DF !important;
+  border-color: #CDE3D2 !important;
   border-left: 4px solid #2CA01C !important;
   color: #1F2937 !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
@@ -842,18 +965,18 @@ html.dark body {
   color: #2CA01C !important;
 }
 [data-theme="accountant-green"] aside#sidebar [class*="hover:bg-slate-50"]:hover {
-  background-color: rgba(255, 255, 255, 0.65) !important;
+  background-color: rgba(255, 255, 255, 0.72) !important;
 }
 [data-theme="accountant-green"] aside#sidebar [class*="bg-slate-50/90"] {
-  background-color: #FFFFFF !important;
-  border-color: #CFD5DF !important;
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  border-color: #D1E4D6 !important;
 }
 [data-theme="accountant-green"] aside#sidebar .bg-slate-100 {
-  background-color: #FFFFFF !important;
-  border: 1px solid #CFD5DF !important;
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid #D1E4D6 !important;
 }
 [data-theme="accountant-green"] aside#sidebar .border-slate-100 {
-  border-color: #CFD5DF !important;
+  border-color: #D1E4D6 !important;
 }
 [data-theme="accountant-green"] aside#sidebar .text-slate-600 {
   color: #393A3D !important;
@@ -900,30 +1023,40 @@ html.dark body {
   background-color: #FFFFFF !important;
 }
 
-/* Cards, Surfaces & Tables */
+/* Cards, Surfaces & Tables (modales/drawers/dropdowns 100% opacos) */
 [data-theme="accountant-green"] .bg-white {
   background-color: #FFFFFF !important;
 }
+[data-theme="accountant-green"] main .bg-white {
+  background-color: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(8px) !important;
+}
+[data-theme="accountant-green"] main input.bg-white,
+[data-theme="accountant-green"] main select.bg-white,
+[data-theme="accountant-green"] main textarea.bg-white {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
 [data-theme="accountant-green"] .bg-gray-50 {
-  background-color: #F4F5F8 !important;
+  background-color: #F4F9F5 !important;
 }
 [data-theme="accountant-green"] thead tr {
-  background-color: #EDF2F8 !important;
+  background-color: rgba(235, 246, 238, 0.94) !important;
+  backdrop-filter: blur(10px) !important;
 }
 [data-theme="accountant-green"] thead th {
-  color: #1E5AA8 !important;
+  color: #4B5563 !important;
 }
 [data-theme="accountant-green"] .bg-gray-100 {
-  background-color: #EAEDF2 !important;
+  background-color: #E5F0E8 !important;
 }
 
-/* Borders */
+/* Borders armonizados con menta */
 [data-theme="accountant-green"] .border-gray-100,
 [data-theme="accountant-green"] .border-gray-200 {
-  border-color: #D4D7DC !important;
+  border-color: rgba(202, 222, 208, 0.85) !important;
 }
 [data-theme="accountant-green"] .border-gray-300 {
-  border-color: #C3C8D1 !important;
+  border-color: #B9D3C0 !important;
 }
 
 /* Text */
@@ -936,7 +1069,7 @@ html.dark body {
   color: #6B6C72 !important;
 }
 
-/* Brand Primary Accents (QuickBooks Green) & Secondary (Deep Accounting Blue) */
+/* Brand Primary Accents (QuickBooks Green) */
 [data-theme="accountant-green"] .btn-primary,
 [data-theme="accountant-green"] .bg-\[\#FF5C1B\] {
   background-color: #2CA01C !important;
@@ -957,11 +1090,6 @@ html.dark body {
 }
 [data-theme="accountant-green"] .focus\:border-\[\#FF5C1B\]:focus {
   border-color: #2CA01C !important;
-}
-[data-theme="accountant-green"] .soft-badge-blue {
-  background-color: rgba(30, 90, 168, 0.1) !important;
-  color: #1E5AA8 !important;
-  border-color: rgba(30, 90, 168, 0.24) !important;
 }
 [data-theme="accountant-green"] .btn-secondary {
   border-color: #C3C8D1 !important;
@@ -1006,7 +1134,8 @@ html.dark body {
     box-shadow: none !important;
     border: none !important;
   }
-  .print\:hidden {
+  .print\:hidden,
+  .theme-backdrop {
     display: none !important;
   }
 }

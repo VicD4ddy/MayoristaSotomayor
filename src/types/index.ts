@@ -178,7 +178,7 @@ export interface ThemeConfig {
     surface: string;
     header: string;
     primary: string;
-    accent: string;
+    accent?: string;
     border: string;
     text: string;
   };

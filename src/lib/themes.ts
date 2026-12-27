@@ -17,7 +17,7 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
       border: '#1E3A8A',
       text: '#E2E8F0',
     },
-    features: ['Rejilla telemétrica sutil', 'Resplandores cian neón', 'Fondo azul espacio profundo']
+    features: ['Ondas orgánicas cian sutiles', 'Resplandores cian neón', 'Fondo azul espacio profundo']
   },
   {
     id: 'emerald-stealth',
@@ -53,7 +53,7 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
       border: '#2A2F3A',
       text: '#F3F4F6',
     },
-    features: ['Textura industrial micro-dot', 'Ámbar mecánico automotriz', 'Superficies grafito pulido']
+    features: ['Ondas orgánicas ámbar sobre grafito', 'Ámbar mecánico automotriz', 'Superficies grafito pulido']
   },
   {
     id: 'warm-stone',
@@ -117,15 +117,14 @@ export const SYSTEM_THEMES: ThemeConfig[] = [
     isDark: false,
     emoji: '📗',
     colors: {
-      canvas: '#F4F5F8',
+      canvas: '#EFF9F1',
       surface: '#FFFFFF',
       header: '#4A9D28',
       primary: '#2CA01C',
-      accent: '#1E5AA8',
       border: '#D4D7DC',
       text: '#393A3D',
     },
-    features: ['Barra superior verde contable insignia', 'Indicador lateral verde activo en navegación', 'Tarjetas blancas nítidas con acentos azul libro']
+    features: ['Barra superior verde contable insignia', 'Indicador lateral verde activo en navegación', 'Fondo de ondas verdes con tarjetas translúcidas']
   },
   {
     id: 'classic-obsidian',

@@ -59,6 +59,7 @@ import type {
 import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import InvoiceDrawer from './components/InvoiceDrawer';
+import ThemeBackdrop from './components/ThemeBackdrop';
 
 // Módulos y modales pesados cargados bajo demanda (Code-Splitting con React.lazy)
 const InventoryModule = lazy(() => import('./modules/InventoryModule'));
@@ -3043,7 +3044,9 @@ export default function App() {
 
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-gray-900 flex font-sans antialiased">
+    <div className="min-h-screen bg-transparent text-gray-900 flex font-sans antialiased relative">
+      <ThemeBackdrop />
+
       {/* NOTIFICACIÓN TOAST */}
       {toastMessage && (
         <div
@@ -3073,7 +3076,7 @@ export default function App() {
         clientsCount={clients.filter(c => !c.isDeleted).length}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#0B0F17] transition-colors">
+      <div className="flex-1 flex flex-col min-w-0 relative z-10 bg-transparent transition-colors">
         <TopHeader
           activeModule={activeModule}
           setActiveModule={setActiveModule}
