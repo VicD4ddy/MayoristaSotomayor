@@ -60,6 +60,8 @@ import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import InvoiceDrawer from './components/InvoiceDrawer';
 import ThemeBackdrop from './components/ThemeBackdrop';
+import LoginScreen from './components/LoginScreen';
+import { type AuthSession, clearAuthSession, getStoredAuthSession } from './lib/auth';
 
 // Módulos y modales pesados cargados bajo demanda (Code-Splitting con React.lazy)
 const InventoryModule = lazy(() => import('./modules/InventoryModule'));
@@ -102,6 +104,9 @@ const ModuleLoadingFallback: React.FC = () => (
 );
 
 export default function App() {
+  // Sesión local autenticada (bloquea carga de Supabase/tasas hasta iniciar sesión)
+  const [authSession, setAuthSession] = useState<AuthSession | null>(() => getStoredAuthSession());
+
   // Navegación principal (incluye CxC, Comisiones, Analítica y Clientes)
   const [activeModule, setActiveModule] = useState<ModuleId>('inventory');
 
@@ -360,10 +365,11 @@ export default function App() {
     }
   };
 
-  // Cargar tasas al iniciar
+  // Cargar tasas al iniciar (solo cuando la sesión está autenticada)
   useEffect(() => {
+    if (!authSession) return;
     fetchAllRates(false);
-  }, []);
+  }, [authSession]);
 
   // Estados del Módulo de Cuentas por Cobrar (CxC)
   const [cxcFilterStatus, setCxcFilterStatus] = useState<'todos' | 'vencidos' | 'por_vencer' | 'saldados'>('todos');
@@ -506,6 +512,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (!authSession) return;
     let cancelled = false;
     (async () => {
       const cached = await getCachedProducts();
@@ -540,7 +547,7 @@ export default function App() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
+  }, [authSession]);
 
   const handleRefreshAllSync = () => {
     void loadProductsFromSupabase(true, { silent: products.length > 0 });
@@ -3043,6 +3050,42 @@ export default function App() {
   }, [invoices, products, sellers, analyticsTimeRange, bcvRate]);
 
 
+  const handleLoginSuccess = (session: AuthSession) => {
+    setAuthSession(session);
+    showToast(`Bienvenido, ${session.displayName}`);
+  };
+
+  const handleLogout = () => {
+    clearAuthSession();
+    setAuthSession(null);
+    setMobileSidebarOpen(false);
+    setIsInvoiceDrawerOpen(false);
+    setThemeModalOpen(false);
+    setRateDropdownOpen(false);
+    showToast('Sesión cerrada correctamente');
+  };
+
+  if (!authSession) {
+    return (
+      <div className="min-h-screen bg-transparent text-gray-900 flex font-sans antialiased relative">
+        <ThemeBackdrop />
+
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 bg-slate-900 dark:bg-[#161F33] text-white px-4 py-3 rounded-xl border border-slate-700/80 shadow-xl flex items-center gap-2.5 text-xs font-semibold max-w-sm"
+          >
+            <CheckCircle2 className="w-4 h-4 text-[#FF5C1B] shrink-0" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
+
+        <LoginScreen isDarkMode={isDarkMode} onLoginSuccess={handleLoginSuccess} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-transparent text-gray-900 flex font-sans antialiased relative">
       <ThemeBackdrop />
@@ -3074,6 +3117,8 @@ export default function App() {
         invoicesCount={invoices.length}
         pendingInvoicesCount={pendingInvoicesCount}
         clientsCount={clients.filter(c => !c.isDeleted).length}
+        authUsername={authSession.displayName}
+        onLogout={handleLogout}
       />
 
       <div className="flex-1 flex flex-col min-w-0 relative z-10 bg-transparent transition-colors">
