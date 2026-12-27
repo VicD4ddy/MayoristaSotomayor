@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, BarChart2, Boxes, DollarSign, Percent, PieChart, Target, TrendingUp, Users, Wallet } from 'lucide-react';
 import type { AnalyticsData, Seller } from '../types';
+import { formatCurrency } from '../lib/formatters';
 
 export interface AnalyticsModuleProps {
   analyticsTimeRange: 'today' | '7days' | 'month' | 'all';
@@ -157,22 +158,26 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                   </div>
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <div className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                    {analyticsCurrency === 'USD'
-                      ? `$ ${analyticsData.totalGrossProfitUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                      : `Bs. ${(analyticsData.totalGrossProfitUsd * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                  <div className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${
+                    analyticsData.totalGrossProfitUsd < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-gray-900 dark:text-white'
+                  }`}>
+                    {formatCurrency(analyticsData.totalGrossProfitUsd, analyticsCurrency, bcvRate)}
                   </div>
-                  <span className="text-xs font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+                  <span className={`text-xs font-mono tabular-nums font-extrabold px-1.5 py-0.5 rounded ${
+                    analyticsData.totalGrossProfitUsd < 0
+                      ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400'
+                      : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'
+                  }`}>
                     {analyticsData.grossMarginPct.toFixed(1)}%
                   </span>
                 </div>
                 <div className="text-[11px] font-medium text-gray-400 dark:text-slate-400 mt-1">
-                  Ganancia sobre costo de adquisición
+                  Ganancia neta sin IVA sobre costo real
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
                   <span>Costo Mercancía (COGS):</span>
-                  <span className="font-semibold text-gray-700 dark:text-slate-200">
-                    ${analyticsData.totalCostUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  <span className="font-mono tabular-nums font-semibold text-gray-700 dark:text-slate-200">
+                    {formatCurrency(analyticsData.totalCostUsd, analyticsCurrency, bcvRate)}
                   </span>
                 </div>
               </div>
@@ -220,8 +225,8 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                     ? `$ ${analyticsData.inventoryValSale.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     : `Bs. ${(analyticsData.inventoryValSale * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                 </div>
-                <div className="text-[11px] font-medium text-gray-400 dark:text-slate-400 mt-1">
-                  A Costo: $ {analyticsData.inventoryValCost.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <div className="text-[11px] font-medium font-mono tabular-nums text-gray-400 dark:text-slate-400 mt-1">
+                  A Costo: {formatCurrency(analyticsData.inventoryValCost, analyticsCurrency, bcvRate)}
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#1E293B] flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
                   <span>Stock disponible:</span>
@@ -284,15 +289,19 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                             </div>
                             <div className="text-right shrink-0 flex items-center gap-3">
                               <div className="text-right">
-                                <div className="font-bold text-gray-900 dark:text-white text-xs">
-                                  ${p.revenue.toFixed(2)}
+                                <div className="font-mono tabular-nums font-bold text-gray-900 dark:text-white text-xs">
+                                  {formatCurrency(p.revenue, analyticsCurrency, bcvRate)}
                                 </div>
-                                <div className="text-[10px] text-gray-400 dark:text-slate-400">
+                                <div className="text-[10px] font-mono tabular-nums text-gray-400 dark:text-slate-400">
                                   {p.units} unds
                                 </div>
                               </div>
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-                                +${p.profit.toFixed(0)} ({marginPct.toFixed(0)}%)
+                              <span className={`text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded border ${
+                                p.profit < 0
+                                  ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/40'
+                                  : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40'
+                              }`}>
+                                {p.profit >= 0 ? '+' : ''}{formatCurrency(p.profit, analyticsCurrency, bcvRate)} ({marginPct.toFixed(0)}%)
                               </span>
                             </div>
                           </div>
@@ -383,8 +392,8 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                               </span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-bold text-gray-900 dark:text-white">
-                                ${cat.amount.toFixed(2)}
+                              <span className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">
+                                {formatCurrency(cat.amount, analyticsCurrency, bcvRate)}
                               </span>
                               <span className="text-[10px] font-mono tabular-nums text-gray-400 dark:text-slate-400 w-10 text-right">
                                 {cat.percentage.toFixed(1)}%
@@ -443,11 +452,11 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-sm text-gray-900 dark:text-white">
-                              ${s.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            <div className="font-mono tabular-nums font-bold text-sm text-gray-900 dark:text-white">
+                              {formatCurrency(s.totalUsd, analyticsCurrency, bcvRate)}
                             </div>
-                            <div className="text-[10px] text-[#FF5C1B] font-semibold">
-                              Comisión: ${s.commissionUsd.toFixed(2)}
+                            <div className="text-[10px] font-mono tabular-nums text-[#FF5C1B] font-semibold">
+                              Comisión: {formatCurrency(s.commissionUsd, analyticsCurrency, bcvRate)}
                             </div>
                           </div>
                         </div>
@@ -463,8 +472,8 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                         {/* Micro-métrica de Cobranza */}
                         <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-slate-400">
                           <span>Efectividad Cobranza:</span>
-                          <span className={`font-semibold ${collectionRate >= 80 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                            {collectionRate.toFixed(0)}% cobrado (${s.pendingUsd.toFixed(0)} pend.)
+                          <span className={`font-mono tabular-nums font-semibold ${collectionRate >= 80 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                            {collectionRate.toFixed(0)}% cobrado ({formatCurrency(s.pendingUsd, analyticsCurrency, bcvRate)} pend.)
                           </span>
                         </div>
                       </div>
@@ -497,21 +506,21 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                   {/* Barra segmentada */}
                   <div className="w-full h-3 bg-gray-100 dark:bg-[#1E293B] rounded-full overflow-hidden flex mb-3">
                     <div
-                      title={`Cobrado: $${analyticsData.totalCollectedUsd.toFixed(2)}`}
+                      title={`Cobrado: ${formatCurrency(analyticsData.totalCollectedUsd, analyticsCurrency, bcvRate)}`}
                       className="bg-emerald-500 h-full transition-all duration-500"
                       style={{
                         width: `${analyticsData.totalBilledUsd > 0 ? (analyticsData.totalCollectedUsd / analyticsData.totalBilledUsd) * 100 : 0}%`
                       }}
                     />
                     <div
-                      title={`Pendiente Corriente: $${Math.max(0, analyticsData.totalPendingUsd - analyticsData.totalOverdueUsd).toFixed(2)}`}
+                      title={`Pendiente Corriente: ${formatCurrency(Math.max(0, analyticsData.totalPendingUsd - analyticsData.totalOverdueUsd), analyticsCurrency, bcvRate)}`}
                       className="bg-amber-400 h-full transition-all duration-500"
                       style={{
                         width: `${analyticsData.totalBilledUsd > 0 ? (Math.max(0, analyticsData.totalPendingUsd - analyticsData.totalOverdueUsd) / analyticsData.totalBilledUsd) * 100 : 0}%`
                       }}
                     />
                     <div
-                      title={`Vencido: $${analyticsData.totalOverdueUsd.toFixed(2)}`}
+                      title={`Vencido: ${formatCurrency(analyticsData.totalOverdueUsd, analyticsCurrency, bcvRate)}`}
                       className="bg-red-500 h-full transition-all duration-500"
                       style={{
                         width: `${analyticsData.totalBilledUsd > 0 ? (analyticsData.totalOverdueUsd / analyticsData.totalBilledUsd) * 100 : 0}%`
@@ -523,20 +532,20 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                   <div className="grid grid-cols-3 gap-2 text-center pt-2">
                     <div className="p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
                       <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">Cobrado Real</div>
-                      <div className="text-xs font-bold text-emerald-900 dark:text-emerald-200 mt-0.5">
-                        ${analyticsData.totalCollectedUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      <div className="text-xs font-mono tabular-nums font-bold text-emerald-900 dark:text-emerald-200 mt-0.5">
+                        {formatCurrency(analyticsData.totalCollectedUsd, analyticsCurrency, bcvRate)}
                       </div>
                     </div>
                     <div className="p-2 rounded-lg bg-amber-50/60 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40">
                       <div className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">Crédito Vigente</div>
-                      <div className="text-xs font-bold text-amber-900 dark:text-amber-200 mt-0.5">
-                        ${Math.max(0, analyticsData.totalPendingUsd - analyticsData.totalOverdueUsd).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      <div className="text-xs font-mono tabular-nums font-bold text-amber-900 dark:text-amber-200 mt-0.5">
+                        {formatCurrency(Math.max(0, analyticsData.totalPendingUsd - analyticsData.totalOverdueUsd), analyticsCurrency, bcvRate)}
                       </div>
                     </div>
                     <div className="p-2 rounded-lg bg-red-50/60 dark:bg-red-950/30 border border-red-100 dark:border-red-900/40">
                       <div className="text-[10px] text-red-700 dark:text-red-400 font-semibold">Saldo Vencido</div>
-                      <div className="text-xs font-bold text-red-900 dark:text-red-200 mt-0.5">
-                        ${analyticsData.totalOverdueUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      <div className="text-xs font-mono tabular-nums font-bold text-red-900 dark:text-red-200 mt-0.5">
+                        {formatCurrency(analyticsData.totalOverdueUsd, analyticsCurrency, bcvRate)}
                       </div>
                     </div>
                   </div>
@@ -570,10 +579,10 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="font-bold text-gray-900 dark:text-white">
-                              ${cli.totalUsd.toFixed(2)}
+                            <div className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">
+                              {formatCurrency(cli.totalUsd, analyticsCurrency, bcvRate)}
                             </div>
-                            <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">
+                            <span className="text-[10px] font-mono tabular-nums text-purple-600 dark:text-purple-400 font-semibold">
                               {sharePct.toFixed(1)}% total
                             </span>
                           </div>
@@ -603,11 +612,11 @@ const AnalyticsModule: React.FC<AnalyticsModuleProps> = ({
                       {analyticsData.dailyTrend[hoveredTrendIdx].date}
                     </span>
                     <span>·</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      ${analyticsData.dailyTrend[hoveredTrendIdx].amount.toFixed(2)} USD
+                    <span className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatCurrency(analyticsData.dailyTrend[hoveredTrendIdx].amount, analyticsCurrency, bcvRate)}
                     </span>
-                    <span className="text-[10px] text-gray-400 dark:text-slate-400">
-                      (Bs. {(analyticsData.dailyTrend[hoveredTrendIdx].amount * bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2 })})
+                    <span className="text-[10px] font-mono tabular-nums text-gray-400 dark:text-slate-400">
+                      ({formatCurrency(analyticsData.dailyTrend[hoveredTrendIdx].amount, analyticsCurrency === 'USD' ? 'VED' : 'USD', bcvRate)})
                     </span>
                   </div>
                 )}

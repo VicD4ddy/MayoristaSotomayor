@@ -137,7 +137,13 @@ export const getTodayLocalDateStr = (): string => {
   return `${year}-${month}-${day}`;
 };
 
+export const isQuoteInvoice = (inv: Pick<Invoice, 'documentType'>): boolean => {
+  const dt = (inv.documentType || '').toLowerCase();
+  return dt.includes('cotización') || dt.includes('cotizacion');
+};
+
 export const getInvoicePendingUsd = (inv: Invoice): number => {
+  if (isQuoteInvoice(inv)) return 0;
   return inv.balancePendingUsd !== undefined
     ? inv.balancePendingUsd
     : inv.status === 'Cobrada'
@@ -166,6 +172,34 @@ export const formatUsd = (amount: number): string => {
   return safe.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
+  });
+};
+
+export const formatCurrency = (
+  amountUsd: number,
+  currency: 'USD' | 'VED',
+  rate: number
+): string => {
+  const safe = Number.isFinite(amountUsd) ? amountUsd : 0;
+  const sign = safe < 0 ? '-' : '';
+  const abs = Math.abs(safe);
+  if (currency === 'VED') {
+    return `${sign}Bs. ${(abs * rate).toLocaleString('es-VE', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+  return `${sign}$${formatUsd(abs)}`;
+};
+
+export const formatLocalDateTimeNow = (): string => {
+  const now = new Date();
+  return now.toLocaleString('es-VE', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 };
 

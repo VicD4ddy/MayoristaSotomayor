@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, ChevronRight, Minus, Plus, Save, ShoppingCart, Trash2, X } from 'lucide-react';
 import type { Client, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
+import { formatUsd, isQuoteInvoice } from '../lib/formatters';
 import ClientSearchSelect from './ClientSearchSelect';
 
 export interface InvoiceDrawerProps {
@@ -17,6 +18,12 @@ export interface InvoiceDrawerProps {
   setSelectedClientId: React.Dispatch<React.SetStateAction<string>>;
   selectedSellerId: string;
   setSelectedSellerId: React.Dispatch<React.SetStateAction<string>>;
+  paymentCondition: string;
+  setPaymentCondition: React.Dispatch<React.SetStateAction<string>>;
+  documentType: string;
+  setDocumentType: React.Dispatch<React.SetStateAction<string>>;
+  invoiceCommissionRate: number | string;
+  setInvoiceCommissionRate: React.Dispatch<React.SetStateAction<number | string>>;
   editingInvoicePrices: Record<string, string>;
   handleInvoiceLinePriceChange: (productId: string, rawValue: string) => void;
   handleInvoiceLinePriceBlur: (productId: string) => void;
@@ -44,6 +51,12 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
   setSelectedClientId,
   selectedSellerId,
   setSelectedSellerId,
+  paymentCondition,
+  setPaymentCondition,
+  documentType,
+  setDocumentType,
+  invoiceCommissionRate,
+  setInvoiceCommissionRate,
   editingInvoicePrices,
   handleInvoiceLinePriceChange,
   handleInvoiceLinePriceBlur,
@@ -56,6 +69,8 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
   defaultNextInvoiceNumber,
   isDuplicateInvoiceNumber,
 }) => {
+  const isQuote = isQuoteInvoice({ documentType });
+
   return (
     <>
       {/* ============================================================
@@ -125,12 +140,63 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                     onChange={e => setSelectedSellerId(e.target.value)}
                     className="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-gray-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
                   >
-                    {sellers.filter(s => !s.isDeleted && s.isActive !== false).map(s => (
+                    {sellers.filter(s => !s.isDeleted && (s.isActive !== false || s.id === selectedSellerId)).map(s => (
                       <option key={s.id} value={s.id} className="dark:bg-[#0E1422]">
                         {s.name}
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              {/* Tipo de Documento, Condición de Pago y % Comisión */}
+              <div className="grid grid-cols-12 gap-2 text-xs">
+                <div className="col-span-5">
+                  <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                    Tipo Doc.
+                  </label>
+                  <select
+                    value={documentType}
+                    onChange={(e) => setDocumentType(e.target.value)}
+                    className="w-full h-8 text-[11px] font-medium px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
+                  >
+                    <option className="dark:bg-[#0E1422]">Nota de Entrega Mayorista (Exenta)</option>
+                    <option className="dark:bg-[#0E1422]">Cotización Mayorista Formal</option>
+                    <option className="dark:bg-[#0E1422]">Factura Fiscal SENIAT (+16% IVA)</option>
+                  </select>
+                </div>
+                <div className="col-span-4">
+                  <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                    Condición
+                  </label>
+                  <select
+                    value={paymentCondition}
+                    onChange={(e) => setPaymentCondition(e.target.value)}
+                    className="w-full h-8 text-[11px] font-medium px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
+                  >
+                    <option className="dark:bg-[#0E1422]">Contado (Divisas / Zelle)</option>
+                    <option className="dark:bg-[#0E1422]">Pago Móvil / Transferencia (BCV)</option>
+                    <option className="dark:bg-[#0E1422]">Crédito 15 Días</option>
+                    <option className="dark:bg-[#0E1422]">Crédito 21 Días</option>
+                    <option className="dark:bg-[#0E1422]">Crédito 30 Días</option>
+                  </select>
+                </div>
+                <div className="col-span-3">
+                  <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                    % Com.
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    step="0.5"
+                    disabled={isQuote}
+                    value={isQuote ? '0' : invoiceCommissionRate}
+                    onChange={(e) => setInvoiceCommissionRate(e.target.value)}
+                    placeholder="0–20"
+                    title={isQuote ? 'No aplica comisión en cotizaciones' : '% de comisión para el asesor en esta factura'}
+                    className="w-full h-8 px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] disabled:opacity-50 text-xs font-mono tabular-nums font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5C1B]"
+                  />
                 </div>
               </div>
 
@@ -284,13 +350,13 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                   <span className="text-xs font-bold text-gray-600 dark:text-slate-400 uppercase">
                     Total Factura ($):
                   </span>
-                  <span className="text-xl font-extrabold text-gray-900 dark:text-white font-mono">
-                    ${invoiceTotals.totalUsd.toFixed(2)}
+                  <span className="text-xl font-extrabold text-gray-900 dark:text-white font-mono tabular-nums">
+                    ${formatUsd(invoiceTotals.totalUsd)}
                   </span>
                 </div>
                 <div className="flex justify-between items-baseline text-[11px] text-gray-500 dark:text-slate-400">
                   <span>Equivalente en Bolívares:</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
                     Bs. {invoiceTotals.totalBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -315,7 +381,7 @@ const InvoiceDrawer: React.FC<InvoiceDrawerProps> = ({
                   className="btn-primary w-full"
                 >
                   <Check size={14} />
-                  <span>Emitir Factura</span>
+                  <span>{isQuote ? 'Emitir Cotización' : 'Emitir Factura'}</span>
                 </button>
               </div>
 

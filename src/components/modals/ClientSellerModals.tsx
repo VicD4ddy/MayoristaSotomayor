@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertTriangle, ExternalLink, FileText, History, Plus, Printer, RotateCcw, Search, Trash2, Users, X } from 'lucide-react';
 import type { Client, Invoice, ModuleId, Seller } from '../../types';
-import { formatInvoiceDisplayNumber, getValidClientPhone, isInvoiceOverdue } from '../../lib/formatters';
+import { formatInvoiceDisplayNumber, getValidClientPhone, isInvoiceOverdue, isQuoteInvoice } from '../../lib/formatters';
 
 export interface ClientSellerModalsProps {
   newClientModalOpen: boolean;
@@ -808,7 +808,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
       ============================================================ */}
       {sellerSalesHistoryModal && (() => {
         const s = sellerSalesHistoryModal;
-        const sellerInvoices = invoices.filter(inv => inv.sellerId === s.id);
+        const sellerInvoices = invoices.filter(inv => !isQuoteInvoice(inv) && inv.sellerId === s.id);
         const totalSales = sellerInvoices.reduce((sum, inv) => sum + (inv.totalUsd || 0), 0);
 
         // Comisión Por Pagar: Facturas cobradas al cliente pero comisión aún no transferida al asesor
@@ -1032,7 +1032,7 @@ const ClientSellerModals: React.FC<ClientSellerModalsProps> = ({
                             ${inv.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
                           <td className="py-3 px-3 text-center font-mono tabular-nums text-gray-600 dark:text-slate-400">
-                            {inv.commissionRate || 5}%
+                            {inv.commissionRate ?? 0}%
                           </td>
                           <td className="py-3 px-3 text-right font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                             ${(inv.commissionUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

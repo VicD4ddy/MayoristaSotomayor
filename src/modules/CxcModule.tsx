@@ -25,6 +25,7 @@ import {
   getTodayLocalDateStr,
   getValidClientPhone,
   isInvoiceOverdue,
+  isQuoteInvoice,
   sendWhatsApp,
 } from '../lib/formatters';
 import { WhatsAppIcon } from '../components/BrandIcons';
@@ -105,6 +106,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
     let porVencer = 0;
     let saldados = 0;
     for (const inv of invoices) {
+      if (isQuoteInvoice(inv)) continue;
       const pend = getInvoicePendingUsd(inv);
       if (pend <= 0.009) {
         saldados++;
@@ -226,7 +228,8 @@ const CxcModule: React.FC<CxcModuleProps> = ({
             {/* Tarjetas KPI de Cobranza */}
             {(() => {
               const todayStr = getTodayLocalDateStr();
-              const invoicesWithPending = invoices.filter(i => getInvoicePendingUsd(i) > 0.009);
+              const billableInvoices = invoices.filter(i => !isQuoteInvoice(i));
+              const invoicesWithPending = billableInvoices.filter(i => getInvoicePendingUsd(i) > 0.009);
 
               const totalPendingUsd = invoicesWithPending.reduce((acc, i) => {
                 return acc + getInvoicePendingUsd(i);
@@ -238,7 +241,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                 return acc + getInvoicePendingUsd(i);
               }, 0);
 
-              const totalPaidUsd = invoices.reduce((acc, i) => {
+              const totalPaidUsd = billableInvoices.reduce((acc, i) => {
                 return acc + (i.amountPaidUsd || 0);
               }, 0);
 

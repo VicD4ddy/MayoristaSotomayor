@@ -418,7 +418,7 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                         Dirección de Despacho / Entrega
                       </label>
                       <span className="text-[10px] text-gray-400 dark:text-slate-500">
-                        Ciudad asignada: <strong className="text-gray-700 dark:text-slate-300">{activeClient.city || 'Valencia, Edo. Carabobo'}</strong>
+                        Ciudad asignada: <strong className="text-gray-700 dark:text-slate-300">{activeClient?.city || 'Valencia, Edo. Carabobo'}</strong>
                       </span>
                     </div>
                     <input

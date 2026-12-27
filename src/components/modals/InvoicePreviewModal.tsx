@@ -154,7 +154,7 @@ const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
                     RIF: {previewInvoice.clientRif}
                   </p>
                   <p className="text-gray-600 max-w-sm">
-                    {previewInvoice.clientAddress || (activeClient && activeClient.address) || 'Valencia, Edo. Carabobo'}
+                    {previewInvoice.clientAddress || 'Valencia, Edo. Carabobo'}
                   </p>
                   {previewInvoice.clientPhone && (
                     <p className="text-gray-600 font-mono">

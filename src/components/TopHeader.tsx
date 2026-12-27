@@ -297,14 +297,25 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                       <div className="flex items-center gap-1.5">
                         <input
                           type="number"
+                          min="0.01"
                           step="0.01"
                           value={manualInputVal}
                           onChange={(e) => setManualInputVal(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              const parsed = parseFloat(manualInputVal);
+                              if (Number.isFinite(parsed) && parsed > 0) {
+                                handleSelectRateMode('manual', parsed);
+                              }
+                            }
+                          }}
                           placeholder="Ej. 1020.00"
-                          className="flex-1 text-xs font-mono font-bold px-2.5 py-1 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white focus:outline-none focus:border-orange-500"
+                          className="flex-1 text-xs font-mono tabular-nums font-bold px-2.5 py-1 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white focus:outline-none focus:border-orange-500"
                         />
                         <button
-                          onClick={() => handleSelectRateMode('manual', parseFloat(manualInputVal) || manualRate)}
+                          type="button"
+                          onClick={() => handleSelectRateMode('manual', parseFloat(manualInputVal))}
                           className="px-3 py-1 text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white cursor-pointer shadow-xs transition"
                         >
                           Aplicar
@@ -315,7 +326,15 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                     {/* Footer con Brecha Cambiaria */}
                     <div className="mt-2.5 pt-2 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-[10px] text-gray-400 dark:text-slate-400 px-1">
                       <span>
-                        Brecha P2P vs BCV: <b className="text-amber-500">+{(((binanceRate - bcvOfficialRate) / bcvOfficialRate) * 100).toFixed(1)}%</b>
+                        Brecha P2P vs BCV:{' '}
+                        <b className="font-mono tabular-nums text-amber-500">
+                          {bcvOfficialRate > 0
+                            ? (() => {
+                                const diffPct = ((binanceRate - bcvOfficialRate) / bcvOfficialRate) * 100;
+                                return `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%`;
+                              })()
+                            : '—'}
+                        </b>
                       </span>
                       <span>{rateMode === 'binance' ? (binanceLastUpdated || 'P2P Binance') : (bcvLastUpdated || 'BCV Oficial')}</span>
                     </div>

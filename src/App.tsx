@@ -25,12 +25,15 @@ import { getCachedProducts, setCachedProducts } from './lib/indexedDbCache';
 import {
   ORIGINAL_DOCUMENT_TITLE,
   formatInvoiceDisplayNumber,
+  formatLocalDateTimeNow,
   getDocumentPdfTitle,
+  getInvoicePendingUsd,
   getStoredItem,
   getStoredWholesaleItem,
   getTodayLocalDateStr,
   getValidClientPhone,
   isInvoiceOverdue,
+  isQuoteInvoice,
   normalizeSearchText,
 } from './lib/formatters';
 import { SYSTEM_THEMES } from './lib/themes';
@@ -254,6 +257,20 @@ export default function App() {
 
     // Conmutador de modo de tasa
   const handleSelectRateMode = (mode: 'binance' | 'bcv' | 'manual', customVal?: number) => {
+    if (mode === 'manual') {
+      const val = customVal !== undefined ? customVal : parseFloat(manualInputVal);
+      if (!Number.isFinite(val) || val <= 0) {
+        showToast('Ingresa una tasa manual válida mayor a 0.');
+        return;
+      }
+      setRateMode('manual');
+      setRateDropdownOpen(false);
+      setManualRate(val);
+      setBcvRate(val);
+      showToast(`Tasa activa fijada a Manual: Bs. ${val.toFixed(2)}`);
+      return;
+    }
+
     setRateMode(mode);
     setRateDropdownOpen(false);
     if (mode === 'binance') {
@@ -262,11 +279,6 @@ export default function App() {
     } else if (mode === 'bcv') {
       setBcvRate(bcvOfficialRate);
       showToast(`Tasa activa cambiada a BCV Oficial: Bs. ${bcvOfficialRate.toFixed(2)}`);
-    } else if (mode === 'manual') {
-      const val = customVal !== undefined ? customVal : (parseFloat(manualInputVal) || manualRate);
-      setManualRate(val);
-      setBcvRate(val);
-      showToast(`Tasa activa fijada a Manual: Bs. ${val.toFixed(2)}`);
     }
   };
 
@@ -787,6 +799,7 @@ export default function App() {
   // Estado del Módulo de Ingreso de Mercancía
   const [receiptSupplier, setReceiptSupplier] = useState('');
   const [receiptRef, setReceiptRef] = useState('');
+  const [updateCatalogOnReceipt, setUpdateCatalogOnReceipt] = useState(false);
   const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
 
   // Estados para Ingreso Rápido de Mercancía (Buscador superior inteligente + Fila rápida inline)
@@ -1090,7 +1103,7 @@ export default function App() {
     setStockHistory(prev => [
       {
         id: Date.now(),
-        date: '24 Oct 2026, Ahora',
+        date: formatLocalDateTimeNow(),
         sku: product.sku,
         product: product.name,
         type: mode === 'reorder' ? 'Ingreso Mayorista' : 'Auditoría Stock Mayorista',
@@ -1205,24 +1218,77 @@ export default function App() {
     showToast(`${product.sku} agregado a la factura en curso`);
   };
 
-  // Crear un nuevo repuesto en el catálogo
-  const handleCreateNewPart = (e: React.FormEvent) => {
+  // Crear un nuevo repuesto en el catálogo (persistido en Supabase)
+  const handleCreateNewPart = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPartForm.name || !newPartForm.sku) return;
-    const created: Product = {
-      id: `prod-${Date.now()}`,
-      name: newPartForm.name,
-      sku: newPartForm.sku.toUpperCase(),
+    const cleanName = newPartForm.name.trim();
+    const cleanSku = newPartForm.sku.toUpperCase().trim();
+    if (!cleanName || !cleanSku) {
+      showToast('Ingresa el nombre y el SKU del repuesto.');
+      return;
+    }
+
+    const stock = Math.max(0, Number(newPartForm.stock) || 0);
+    const minStock = Math.max(0, Number(newPartForm.minStock) || 10);
+    const cost = Math.max(0, Number(newPartForm.cost) || 0);
+    const price = Math.max(0, Number(newPartForm.price) || 0);
+
+    setSupabaseSyncStatus('syncing');
+    const saved = await insertNewProduct({
+      sku: cleanSku,
+      name: cleanName,
       category: newPartForm.category,
       supplier: newPartForm.supplier,
-      supplierColor: 'bg-orange-600',
-      stock: Number(newPartForm.stock) || 0,
-      minStock: Number(newPartForm.minStock) || 10,
-      cost: Number(newPartForm.cost) || 0,
-      price: Number(newPartForm.price) || 0,
-      location: 'Pasillo Nuevo',
-      iconBg: 'bg-orange-50'
-    };
+      cost,
+      price,
+      wholesaleStock: stock,
+    });
+
+    const created: Product = saved
+      ? {
+          ...saved,
+          category: saved.category || newPartForm.category,
+          supplier: saved.supplier || newPartForm.supplier,
+          minStock: saved.minStock || minStock,
+          isWholesale: true,
+          wholesaleStock: stock,
+          stock,
+          wholesaleCost: cost,
+          cost,
+          wholesalePrice: price,
+          price,
+        }
+      : {
+          id: `prod-${Date.now()}`,
+          name: cleanName,
+          sku: cleanSku,
+          category: newPartForm.category,
+          supplier: newPartForm.supplier,
+          supplierColor: 'bg-orange-600',
+          stock,
+          minStock,
+          cost,
+          price,
+          isWholesale: true,
+          wholesaleStock: stock,
+          wholesaleCost: cost,
+          wholesalePrice: price,
+          location: 'Pasillo Nuevo',
+          iconBg: 'bg-orange-50',
+        };
+
+    if (!saved) {
+      saveLocalWholesaleOverride(created.id, {
+        isWholesale: true,
+        wholesaleStock: stock,
+        wholesaleCost: cost,
+        wholesalePrice: price,
+      });
+      setSupabaseSyncStatus('offline');
+    } else {
+      setSupabaseSyncStatus('online');
+    }
+
     setProducts(prev => [created, ...prev]);
     if (activeModule === 'receiving') {
       setReceiptItems(prev => [
@@ -1232,14 +1298,22 @@ export default function App() {
           sku: created.sku,
           name: created.name,
           brand: created.supplier,
-          qtyToEnter: created.stock > 0 ? created.stock : 10,
+          qtyToEnter: created.stock > 0 ? created.stock : 1,
           unitCost: created.cost,
           newPrice: created.price
         }
       ]);
-      showToast(`Repuesto ${created.sku} registrado y añadido al lote`);
+      showToast(
+        saved
+          ? `Repuesto ${created.sku} guardado en Supabase y añadido al lote`
+          : `Repuesto ${created.sku} guardado localmente y añadido al lote`
+      );
     } else {
-      showToast(`Repuesto ${created.sku} registrado en el catálogo`);
+      showToast(
+        saved
+          ? `Repuesto ${created.sku} guardado en Supabase`
+          : `Repuesto ${created.sku} guardado en almacenamiento local`
+      );
     }
     setNewProductModalOpen(false);
     setNewPartForm({
@@ -1544,7 +1618,8 @@ export default function App() {
   const cxcFilteredInvoices = useMemo(() => {
     const todayStr = getTodayLocalDateStr();
     const filtered = invoices.filter(inv => {
-      const pend = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
+      if (isQuoteInvoice(inv)) return false;
+      const pend = getInvoicePendingUsd(inv);
 
       // Filtro de estado
       if (cxcFilterStatus === 'todos' && pend <= 0.009) return false;
@@ -1592,23 +1667,9 @@ export default function App() {
     });
   }, [invoices, cxcFilterStatus, cxcSearch]);
 
-  // Emitir Factura Mayorista
+  // Emitir Factura Mayorista o Cotización
   const handleEmitInvoice = () => {
     if (invoiceCart.length === 0) return;
-
-    if (invoiceCommissionRate === '' || invoiceCommissionRate === undefined) {
-      showToast('Por favor, indica el % de comisión de la factura (o 0% si no aplica).');
-      return;
-    }
-
-    const finalCommissionRate = Math.max(0, Math.min(20, Number(invoiceCommissionRate) || 0));
-
-    if (finalCommissionRate === 0) {
-      const confirmZero = window.confirm(
-        `¿Deseas emitir esta factura con 0% de comisión para el asesor comercial ${activeSeller.name}?`
-      );
-      if (!confirmZero) return;
-    }
 
     if (!activeClient) {
       showToast('Debes registrar o seleccionar al menos un cliente mayorista antes de emitir.');
@@ -1619,19 +1680,38 @@ export default function App() {
       return;
     }
 
+    const isQuote = isQuoteInvoice({ documentType });
+    let finalCommissionRate = 0;
+
+    if (!isQuote) {
+      if (invoiceCommissionRate === '' || invoiceCommissionRate === undefined) {
+        showToast('Por favor, indica el % de comisión de la factura (o 0% si no aplica).');
+        return;
+      }
+
+      finalCommissionRate = Math.max(0, Math.min(20, Number(invoiceCommissionRate) || 0));
+
+      if (finalCommissionRate === 0) {
+        const confirmZero = window.confirm(
+          `¿Deseas emitir esta factura con 0% de comisión para el asesor comercial ${activeSeller.name}?`
+        );
+        if (!confirmZero) return;
+      }
+    }
+
     // Usar el N° de documento elegido (alfanumérico libre) o el correlativo sugerido por defecto
     const newInvoiceNumber = resolvedInvoiceNumber;
     if (isDuplicateInvoiceNumber) {
       showToast(`El N° de documento "${newInvoiceNumber}" ya existe. Elige otro número.`);
       return;
     }
-    const isPaidImmediately = !paymentCondition.toLowerCase().includes('crédito') && !paymentCondition.toLowerCase().includes('credito');
+    const isPaidImmediately = !isQuote && !paymentCondition.toLowerCase().includes('crédito') && !paymentCondition.toLowerCase().includes('credito');
 
     const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayStr = getTodayLocalDateStr();
 
     let daysToAdd = 0;
-    if (!isPaidImmediately) {
+    if (!isQuote && !isPaidImmediately) {
       const matchDays = paymentCondition.match(/(\d+)\s*(?:días|dias)/i);
       if (matchDays) {
         daysToAdd = parseInt(matchDays[1], 10);
@@ -1684,90 +1764,93 @@ export default function App() {
       sellerName: activeSeller.name,
       paymentCondition,
       documentType,
-      status: isPaidImmediately ? 'Cobrada' : 'Pendiente',
+      status: isQuote ? 'Borrador' : isPaidImmediately ? 'Cobrada' : 'Pendiente',
       subtotalUsd: invoiceTotals.subtotal,
       discountUsd: invoiceTotals.discount,
       taxUsd: invoiceTotals.tax,
       totalUsd: invoiceTotals.totalUsd,
       amountPaidUsd: isPaidImmediately ? invoiceTotals.totalUsd : 0,
-      balancePendingUsd: isPaidImmediately ? 0 : invoiceTotals.totalUsd,
+      balancePendingUsd: isQuote || isPaidImmediately ? 0 : invoiceTotals.totalUsd,
       payments: initialPayments,
-      commissionRate: finalCommissionRate,
-      commissionUsd: invoiceTotals.sellerCommissionUsd,
+      commissionRate: isQuote ? 0 : finalCommissionRate,
+      commissionUsd: isQuote ? 0 : invoiceTotals.sellerCommissionUsd,
       itemsCount: invoiceCart.reduce((a, b) => a + b.qty, 0),
       lines: [...invoiceCart]
     };
 
-    setProducts(prev =>
-      prev.map(prod => {
-        const cartLine = invoiceCart.find(l => l.productId === prod.id);
-        if (!cartLine) return prod;
+    if (!isQuote) {
+      setProducts(prev =>
+        prev.map(prod => {
+          const cartLine = invoiceCart.find(l => l.productId === prod.id);
+          if (!cartLine) return prod;
 
-        if (cartLine.isPendingWholesaleActivation) {
-          const initStock = cartLine.initialWholesaleStock ?? cartLine.qty;
-          const remainingStock = Math.max(0, initStock - cartLine.qty);
-          const newPrice = cartLine.price;
-          const newCost = cartLine.assignedWholesaleCost ?? prod.retailCost ?? prod.cost;
+          if (cartLine.isPendingWholesaleActivation) {
+            const initStock = cartLine.initialWholesaleStock ?? cartLine.qty;
+            const remainingStock = Math.max(0, initStock - cartLine.qty);
+            const newPrice = cartLine.price;
+            const newCost = cartLine.assignedWholesaleCost ?? prod.retailCost ?? prod.cost;
 
-          saveLocalWholesaleOverride(prod.id, {
-            isWholesale: true,
-            wholesaleStock: remainingStock,
-            wholesalePrice: newPrice,
-            wholesaleCost: newCost
-          });
+            saveLocalWholesaleOverride(prod.id, {
+              isWholesale: true,
+              wholesaleStock: remainingStock,
+              wholesalePrice: newPrice,
+              wholesaleCost: newCost
+            });
 
+            supabase
+              .from('products')
+              .update({
+                is_wholesale: true,
+                wholesale_stock: remainingStock,
+                wholesale_price: newPrice,
+                wholesale_cost: newCost
+              })
+              .eq('id', prod.id)
+              .then();
+
+            return {
+              ...prod,
+              isWholesale: true,
+              price: newPrice,
+              wholesalePrice: newPrice,
+              wholesaleCost: newCost,
+              wholesaleStock: remainingStock,
+              stock: remainingStock
+            };
+          }
+
+          const currentWStock = prod.wholesaleStock ?? prod.stock ?? 0;
+          const newWStock = Math.max(0, currentWStock - cartLine.qty);
+          saveLocalWholesaleOverride(prod.id, { wholesaleStock: newWStock });
           supabase
             .from('products')
-            .update({
-              is_wholesale: true,
-              wholesale_stock: remainingStock,
-              wholesale_price: newPrice,
-              wholesale_cost: newCost
-            })
+            .update({ wholesale_stock: newWStock })
             .eq('id', prod.id)
             .then();
-
           return {
             ...prod,
-            isWholesale: true,
-            price: newPrice,
-            wholesalePrice: newPrice,
-            wholesaleCost: newCost,
-            wholesaleStock: remainingStock,
-            stock: remainingStock
+            wholesaleStock: newWStock,
+            stock: newWStock,
           };
-        }
+        })
+      );
 
-        const currentWStock = prod.wholesaleStock ?? prod.stock ?? 0;
-        const newWStock = Math.max(0, currentWStock - cartLine.qty);
-        saveLocalWholesaleOverride(prod.id, { wholesaleStock: newWStock });
-        supabase
-          .from('products')
-          .update({ wholesale_stock: newWStock })
-          .eq('id', prod.id)
-          .then();
-        return {
-          ...prod,
-          wholesaleStock: newWStock,
-          stock: newWStock,
-        };
-      })
-    );
-
-    invoiceCart.forEach(line => {
-      setStockHistory(prev => [
-        {
-          id: Date.now() + Math.random(),
-          date: '24 Oct 2026, Ahora',
-          sku: line.sku,
-          product: line.name,
-          type: `Venta (${newInvoiceNumber})`,
-          qty: `-${line.qty}`,
+      const emittedAtLabel = formatLocalDateTimeNow();
+      invoiceCart.forEach(line => {
+        setStockHistory(prev => [
+          {
+            id: Date.now() + Math.random(),
+            date: emittedAtLabel,
+            sku: line.sku,
+            product: line.name,
+            type: `Venta (${newInvoiceNumber})`,
+            qty: `-${line.qty}`,
           user: activeSeller.name
         },
         ...prev
       ]);
-    });
+      });
+    }
 
     setInvoices(prev => [newInvoiceObj, ...prev]);
     setPreviewInvoice(newInvoiceObj);
@@ -1898,7 +1981,8 @@ export default function App() {
   const handleDeleteIssuedInvoice = async (inv: Invoice, restoreStock: boolean) => {
     setInvoices(prev => prev.filter(item => item.id !== inv.id));
 
-    if (restoreStock && inv.lines && inv.lines.length > 0) {
+    const effectiveRestoreStock = restoreStock && !isQuoteInvoice(inv);
+    if (effectiveRestoreStock && inv.lines && inv.lines.length > 0) {
       const qtyByProduct = new Map<string, number>();
       inv.lines.forEach(line => {
         qtyByProduct.set(line.productId, (qtyByProduct.get(line.productId) || 0) + line.qty);
@@ -2280,22 +2364,43 @@ export default function App() {
       return;
     }
 
+    const cleanSupplier = receiptSupplier.trim();
+    const cleanRef = receiptRef.trim();
+    if (!cleanSupplier) {
+      showToast('Indica el proveedor o fabricante antes de aprobar el lote.');
+      return;
+    }
+    if (!cleanRef) {
+      showToast('Indica el N° de factura de compra o packing list.');
+      return;
+    }
+
+    const invalidItem = receiptItems.find(
+      item => !Number.isFinite(item.qtyToEnter) || item.qtyToEnter <= 0 || item.unitCost < 0 || item.newPrice < 0
+    );
+    if (invalidItem) {
+      showToast(`Revisa cantidad (> 0) y costos/precios (>= 0) en ${invalidItem.sku}.`);
+      return;
+    }
+
     const totalUnits = receiptItems.reduce((acc, item) => acc + item.qtyToEnter, 0);
     const totalCost = receiptItems.reduce((acc, item) => acc + item.qtyToEnter * item.unitCost, 0);
+    const now = new Date();
+    const newRecId = `REC-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Date.now().toString().slice(-4)}`;
 
     const newRec: Receipt = {
-      id: `REC-2026-09${receipts.length + 3}`,
-      date: new Date().toISOString().split('T')[0],
-      supplier: receiptSupplier,
-      invoiceRef: receiptRef,
+      id: newRecId,
+      date: getTodayLocalDateStr(),
+      supplier: cleanSupplier,
+      invoiceRef: cleanRef,
       totalUnits,
       totalCostUsd: totalCost,
       receivedBy: 'Almacén Central Valencia',
       items: receiptItems.map(item => ({ ...item }))
     };
 
-    // A.3: Si cambian costos en el lote, NO se actualiza el costo ni precio en la ficha maestra del catálogo
-    // Se alimenta el stock mayorista y se conserva el historial
+    // Siempre activa isWholesale: true para que ningún repuesto ingresado quede oculto.
+    // Solo actualiza wholesaleCost/wholesalePrice si el usuario marcó updateCatalogOnReceipt.
     setProducts(prev =>
       prev.map(prod => {
         const item = receiptItems.find(r => r.productId === prod.id);
@@ -2303,32 +2408,54 @@ export default function App() {
         const currentWStock = prod.wholesaleStock ?? prod.stock ?? 0;
         const newWStock = currentWStock + item.qtyToEnter;
 
-        saveLocalWholesaleOverride(prod.id, {
+        const overridePayload: Partial<Product> = {
+          isWholesale: true,
           wholesaleStock: newWStock,
-        });
+        };
+        const dbPayload: Record<string, unknown> = {
+          is_wholesale: true,
+          wholesale_stock: newWStock,
+        };
+
+        if (updateCatalogOnReceipt) {
+          overridePayload.wholesaleCost = item.unitCost;
+          overridePayload.wholesalePrice = item.newPrice;
+          dbPayload.wholesale_cost = item.unitCost;
+          dbPayload.wholesale_price = item.newPrice;
+        }
+
+        saveLocalWholesaleOverride(prod.id, overridePayload);
 
         supabase
           .from('products')
-          .update({
-            wholesale_stock: newWStock,
-          })
+          .update(dbPayload)
           .eq('id', prod.id)
           .then();
 
         return {
           ...prod,
+          isWholesale: true,
           wholesaleStock: newWStock,
           stock: newWStock,
+          ...(updateCatalogOnReceipt
+            ? {
+                wholesaleCost: item.unitCost,
+                cost: item.unitCost,
+                wholesalePrice: item.newPrice,
+                price: item.newPrice,
+              }
+            : {}),
         };
       })
     );
 
+    const receiptTimestampLabel = formatLocalDateTimeNow();
     // Registro detallado en el historial de inventario con marca y costos de adquisición
     receiptItems.forEach(item => {
       setStockHistory(prev => [
         {
           id: Date.now() + Math.random(),
-          date: '26 Oct 2026, Ahora',
+          date: receiptTimestampLabel,
           sku: item.sku,
           product: `${item.name} (${item.brand})`,
           type: `Recepción Lote (${newRec.id}) - Costo Adq: $${item.unitCost.toFixed(2)} | P. Mayor Ref: $${item.newPrice.toFixed(2)}`,
@@ -2352,8 +2479,8 @@ export default function App() {
         brandLogo: item.brandLogo,
         receiptId: newRec.id,
         date: newRec.date,
-        supplier: receiptSupplier,
-        invoiceRef: receiptRef,
+        supplier: cleanSupplier,
+        invoiceRef: cleanRef,
         qty: item.qtyToEnter,
         unitCost: item.unitCost,
         newPrice: item.newPrice,
@@ -2362,6 +2489,9 @@ export default function App() {
     } catch (err) {
       console.warn('Error saving wholesale cost history', err);
     }
+
+    setReceiptSupplier('');
+    setReceiptRef('');
 
     setReceipts(prev => [newRec, ...prev]);
     setReceiptItems([]);
@@ -2423,10 +2553,7 @@ export default function App() {
   };
 
   const pendingInvoicesCount = useMemo(() => {
-    return invoices.filter(inv => {
-      const pending = inv.balancePendingUsd !== undefined ? inv.balancePendingUsd : (inv.status === 'Cobrada' ? 0 : inv.totalUsd);
-      return pending > 0;
-    }).length;
+    return invoices.filter(inv => !isQuoteInvoice(inv) && getInvoicePendingUsd(inv) > 0.009).length;
   }, [invoices]);
 
   // Paleta de Colores de Alto Contraste para Categorías
@@ -2444,12 +2571,22 @@ export default function App() {
   // Cálculo Ejecutivo para Estadísticas y Analítica de Negocio (BI)
   const analyticsData = useMemo(() => {
     const now = new Date();
-    const todayStr = now.toISOString().slice(0, 10);
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const todayStr = getTodayLocalDateStr();
+    const sevenDaysObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+    const sevenDaysAgo = `${sevenDaysObj.getFullYear()}-${String(sevenDaysObj.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysObj.getDate()).padStart(2, '0')}`;
     const currentMonthStr = todayStr.slice(0, 7);
 
-    // Filtrar facturas según el rango seleccionado
+    // Indexar productos para búsqueda O(1)
+    const productsById = new Map<string, Product>();
+    const productsBySku = new Map<string, Product>();
+    for (const p of products) {
+      productsById.set(p.id, p);
+      if (p.sku) productsBySku.set(p.sku, p);
+    }
+
+    // Filtrar facturas reales (excluye cotizaciones) según el rango local seleccionado
     const filteredInvoices = invoices.filter(inv => {
+      if (isQuoteInvoice(inv)) return false;
       if (analyticsTimeRange === 'today') return inv.date === todayStr;
       if (analyticsTimeRange === '7days') return inv.date >= sevenDaysAgo;
       if (analyticsTimeRange === 'month') return inv.date.startsWith(currentMonthStr);
@@ -2457,6 +2594,7 @@ export default function App() {
     });
 
     let totalBilledUsd = 0;
+    let totalNetSalesUsd = 0;
     let totalCostUsd = 0;
     let totalUnitsSold = 0;
     let totalCommissionsUsd = 0;
@@ -2512,14 +2650,16 @@ export default function App() {
 
     filteredInvoices.forEach(inv => {
       const invTotal = inv.totalUsd || 0;
+      const invNetSales = Math.max(0, (inv.subtotalUsd ?? invTotal) - (inv.discountUsd || 0));
       totalBilledUsd += invTotal;
+      totalNetSalesUsd += invNetSales;
       totalCommissionsUsd += inv.commissionUsd || 0;
 
       const paid = inv.amountPaidUsd ?? (inv.status === 'Cobrada' ? invTotal : 0);
-      const pending = inv.balancePendingUsd ?? (inv.status === 'Cobrada' ? 0 : invTotal);
+      const pending = getInvoicePendingUsd(inv);
       totalCollectedUsd += paid;
       totalPendingUsd += pending;
-      if (inv.status === 'Vencida') {
+      if (isInvoiceOverdue(inv, todayStr)) {
         totalOverdueUsd += pending;
       }
 
@@ -2556,7 +2696,7 @@ export default function App() {
       if (inv.lines && inv.lines.length > 0) {
         inv.lines.forEach(l => {
           totalUnitsSold += l.qty;
-          const prod = products.find(p => p.id === l.productId || p.sku === l.sku);
+          const prod = productsById.get(l.productId) || productsBySku.get(l.sku);
           const unitCost = l.assignedWholesaleCost ?? prod?.wholesaleCost ?? prod?.retailCost ?? prod?.cost ?? (l.price * 0.75);
           const lineRevenue = l.qty * l.price;
           const lineCost = l.qty * unitCost;
@@ -2591,8 +2731,8 @@ export default function App() {
       }
     });
 
-    const totalGrossProfitUsd = Math.max(0, totalBilledUsd - totalCostUsd);
-    const grossMarginPct = totalBilledUsd > 0 ? (totalGrossProfitUsd / totalBilledUsd) * 100 : 0;
+    const totalGrossProfitUsd = totalNetSalesUsd - totalCostUsd;
+    const grossMarginPct = totalNetSalesUsd > 0 ? (totalGrossProfitUsd / totalNetSalesUsd) * 100 : 0;
     const avgTicketUsd = filteredInvoices.length > 0 ? totalBilledUsd / filteredInvoices.length : 0;
 
     // Valoración del Almacén Mayorista a Costo vs Venta (Inventario Mayorista Activo)
@@ -2679,7 +2819,7 @@ export default function App() {
 
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-gray-900 flex font-sans antialiased select-none">
+    <div className="min-h-screen bg-[#F8F9FA] text-gray-900 flex font-sans antialiased">
       {/* NOTIFICACIÓN TOAST */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium animate-bounce">
@@ -2705,7 +2845,7 @@ export default function App() {
         invoiceCartCount={invoiceCart.length}
         invoicesCount={invoices.length}
         pendingInvoicesCount={pendingInvoicesCount}
-        clientsCount={clients.length}
+        clientsCount={clients.filter(c => !c.isDeleted).length}
       />
 
       <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#0B0F17] transition-colors">
@@ -2868,6 +3008,8 @@ export default function App() {
               handleCommitQuickRow={handleCommitQuickRow}
               handleOpenCreatePartFromSearch={handleOpenCreatePartFromSearch}
               handleProcessReceipt={handleProcessReceipt}
+              updateCatalogOnReceipt={updateCatalogOnReceipt}
+              setUpdateCatalogOnReceipt={setUpdateCatalogOnReceipt}
             />
           )}
 
@@ -2902,7 +3044,6 @@ export default function App() {
             <CommissionsModule
               sellers={sellers}
               invoices={invoices}
-              setInvoices={setInvoices}
               bcvRate={bcvRate}
               commissionFilterSeller={commissionFilterSeller}
               setCommissionFilterSeller={setCommissionFilterSeller}
@@ -3132,6 +3273,12 @@ export default function App() {
         setSelectedClientId={setSelectedClientId}
         selectedSellerId={selectedSellerId}
         setSelectedSellerId={setSelectedSellerId}
+        paymentCondition={paymentCondition}
+        setPaymentCondition={setPaymentCondition}
+        documentType={documentType}
+        setDocumentType={setDocumentType}
+        invoiceCommissionRate={invoiceCommissionRate}
+        setInvoiceCommissionRate={setInvoiceCommissionRate}
         editingInvoicePrices={editingInvoicePrices}
         handleInvoiceLinePriceChange={handleInvoiceLinePriceChange}
         handleInvoiceLinePriceBlur={handleInvoiceLinePriceBlur}

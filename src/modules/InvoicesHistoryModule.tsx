@@ -21,6 +21,7 @@ import {
   getDocumentTitle,
   getTodayLocalDateStr,
   isInvoiceOverdue,
+  isQuoteInvoice,
   normalizeSearchText,
   sendWhatsApp,
 } from '../lib/formatters';
@@ -165,16 +166,19 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
 
     for (const inv of filteredInvoices) {
       const total = inv.totalUsd || 0;
-      const pending =
-        inv.balancePendingUsd !== undefined
-          ? inv.balancePendingUsd
-          : inv.status === 'Cobrada'
-          ? 0
-          : total;
-      const paid =
-        inv.amountPaidUsd !== undefined
-          ? inv.amountPaidUsd
-          : Math.max(0, total - pending);
+      const isQuote = isQuoteInvoice(inv);
+      const pending = isQuote
+        ? 0
+        : inv.balancePendingUsd !== undefined
+        ? inv.balancePendingUsd
+        : inv.status === 'Cobrada'
+        ? 0
+        : total;
+      const paid = isQuote
+        ? 0
+        : inv.amountPaidUsd !== undefined
+        ? inv.amountPaidUsd
+        : Math.max(0, total - pending);
 
       totalUsd += total;
       totalCollectedUsd += paid;
@@ -569,19 +573,26 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
               ) : (
                 filteredInvoices.map((inv) => {
                   const docTitle = getDocumentTitle(inv.documentType);
-                  const pending =
-                    inv.balancePendingUsd !== undefined
-                      ? inv.balancePendingUsd
-                      : inv.status === 'Cobrada'
-                      ? 0
-                      : inv.totalUsd;
-                  const displayStatus = isInvoiceOverdue(inv) ? 'Vencida' : inv.status;
-                  const statusBadgeClass =
-                    displayStatus === 'Cobrada'
-                      ? 'soft-badge-emerald'
-                      : displayStatus === 'Vencida'
-                      ? 'soft-badge-rose'
-                      : 'soft-badge-amber';
+                  const isQuote = isQuoteInvoice(inv);
+                  const pending = isQuote
+                    ? 0
+                    : inv.balancePendingUsd !== undefined
+                    ? inv.balancePendingUsd
+                    : inv.status === 'Cobrada'
+                    ? 0
+                    : inv.totalUsd;
+                  const displayStatus = isQuote
+                    ? 'Cotización'
+                    : isInvoiceOverdue(inv)
+                    ? 'Vencida'
+                    : inv.status;
+                  const statusBadgeClass = isQuote
+                    ? 'soft-badge-neutral'
+                    : displayStatus === 'Cobrada'
+                    ? 'soft-badge-emerald'
+                    : displayStatus === 'Vencida'
+                    ? 'soft-badge-rose'
+                    : 'soft-badge-amber';
 
                   return (
                     <tr
@@ -758,7 +769,7 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
               </div>
             </div>
 
-            {invoiceToDelete.lines && invoiceToDelete.lines.length > 0 && (
+            {!isQuoteInvoice(invoiceToDelete) && invoiceToDelete.lines && invoiceToDelete.lines.length > 0 && (
               <label className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-[#28354D] cursor-pointer text-xs">
                 <input
                   type="checkbox"

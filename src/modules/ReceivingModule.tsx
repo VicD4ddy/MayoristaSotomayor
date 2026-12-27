@@ -41,6 +41,8 @@ export interface ReceivingModuleProps {
   handleCommitQuickRow: () => void;
   handleOpenCreatePartFromSearch: (searchTerm: string) => void;
   handleProcessReceipt: () => void;
+  updateCatalogOnReceipt: boolean;
+  setUpdateCatalogOnReceipt: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ReceivingModule: React.FC<ReceivingModuleProps> = ({
@@ -79,6 +81,8 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
   handleCommitQuickRow,
   handleOpenCreatePartFromSearch,
   handleProcessReceipt,
+  updateCatalogOnReceipt,
+  setUpdateCatalogOnReceipt,
 }) => {
   const [historySearch, setHistorySearch] = useState('');
   const [historyDateFrom, setHistoryDateFrom] = useState('');
@@ -128,7 +132,8 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
               <button
                 type="button"
                 onClick={handleProcessReceipt}
-                className="btn-primary group"
+                disabled={receiptItems.length === 0}
+                className="btn-primary group disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <UseAnimations
                   animation={downloadAnimation}
@@ -501,16 +506,17 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                         <td className="py-3.5 px-4 text-right">
                           <input
                             type="number"
+                            min="0"
                             step="0.1"
                             value={quickRowCost}
-                            onChange={(e) => setQuickRowCost(parseFloat(e.target.value) || 0)}
+                            onChange={(e) => setQuickRowCost(Math.max(0, parseFloat(e.target.value) || 0))}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') {
                                 e.preventDefault();
                                 handleCommitQuickRow();
                               }
                             }}
-                            className="w-28 text-right border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-sm font-medium bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
+                            className="w-28 text-right border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-sm font-mono tabular-nums font-medium bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
                           />
                         </td>
                         <td className="py-3.5 px-4 text-right">
@@ -521,9 +527,10 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                         <td className="py-3.5 px-4 text-right">
                           <input
                             type="number"
+                            min="0"
                             step="0.5"
                             value={quickRowPrice}
-                            onChange={(e) => setQuickRowPrice(parseFloat(e.target.value) || 0)}
+                            onChange={(e) => setQuickRowPrice(Math.max(0, parseFloat(e.target.value) || 0))}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') {
                                 e.preventDefault();
@@ -599,26 +606,27 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                                 min="1"
                                 value={item.qtyToEnter}
                                 onChange={(e) => {
-                                  const val = parseInt(e.target.value) || 0;
+                                  const val = Math.max(1, parseInt(e.target.value) || 1);
                                   setReceiptItems(prev =>
                                     prev.map((r, i) => (i === idx ? { ...r, qtyToEnter: val } : r))
                                   );
                                 }}
-                                className="w-24 text-center border border-gray-200 dark:border-[#28354D] rounded-lg py-2 text-sm font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/40 focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
+                                className="w-24 text-center border border-gray-200 dark:border-[#28354D] rounded-lg py-2 text-sm font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/40 focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
                               />
                             </td>
                             <td className="py-3.5 px-4 text-right">
                               <input
                                 type="number"
+                                min="0"
                                 step="0.1"
                                 value={item.unitCost}
                                 onChange={(e) => {
-                                  const val = parseFloat(e.target.value) || 0;
+                                  const val = Math.max(0, parseFloat(e.target.value) || 0);
                                   setReceiptItems(prev =>
                                     prev.map((r, i) => (i === idx ? { ...r, unitCost: val } : r))
                                   );
                                 }}
-                                className="w-28 text-right border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-sm font-medium bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
+                                className="w-28 text-right border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-sm font-mono tabular-nums font-medium bg-white dark:bg-[#161F33] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
                               />
                             </td>
                             <td className="py-3.5 px-4 text-right">
@@ -629,19 +637,21 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                             <td className="py-3.5 px-4 text-right">
                               <input
                                 type="number"
+                                min="0"
                                 step="0.5"
                                 value={item.newPrice}
                                 onChange={(e) => {
-                                  const val = parseFloat(e.target.value) || 0;
+                                  const val = Math.max(0, parseFloat(e.target.value) || 0);
                                   setReceiptItems(prev =>
                                     prev.map((r, i) => (i === idx ? { ...r, newPrice: val } : r))
                                   );
                                 }}
-                                className="w-28 text-right border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-sm font-bold text-gray-900 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
+                                className="w-28 text-right border border-gray-200 dark:border-[#28354D] rounded-lg px-3 py-2 text-sm font-mono tabular-nums font-bold text-gray-900 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:ring-2 focus:ring-[#FF5C1B] transition shadow-2xs"
                               />
                             </td>
                             <td className="py-3.5 px-4 text-right">
                               <button
+                                type="button"
                                 onClick={() =>
                                   setReceiptItems(prev => prev.filter((_, i) => i !== idx))
                                 }
@@ -661,7 +671,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
 
               {/* Barra de Totales y Resumen del Lote Actual */}
               <div className="pt-4 mt-4 border-t border-gray-100 dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-4 text-xs">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <span className="text-gray-500 dark:text-slate-400">
                     Renglones en Lote: <strong className="text-gray-900 dark:text-white font-mono tabular-nums text-sm">{receiptItems.length}</strong>
                   </span>
@@ -669,6 +679,15 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                   <span className="text-gray-500 dark:text-slate-400">
                     Total Unidades: <strong className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums text-sm">+{receiptItems.reduce((acc, i) => acc + i.qtyToEnter, 0)} und</strong>
                   </span>
+                  <label className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-[#28354D] cursor-pointer text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                    <input
+                      type="checkbox"
+                      checked={updateCatalogOnReceipt}
+                      onChange={(e) => setUpdateCatalogOnReceipt(e.target.checked)}
+                      className="rounded accent-[#FF5C1B] cursor-pointer"
+                    />
+                    <span>Actualizar costo y precio mayorista en catálogo</span>
+                  </label>
                 </div>
                 <div className="flex items-center gap-6">
                   <div>

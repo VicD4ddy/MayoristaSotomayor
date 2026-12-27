@@ -7,13 +7,13 @@ import {
   formatUsd,
   getInvoicePendingUsd,
   isInvoiceOverdue,
+  isQuoteInvoice,
   normalizeSearchText,
 } from '../lib/formatters';
 
 export interface CommissionsModuleProps {
   sellers: Seller[];
   invoices: Invoice[];
-  setInvoices: React.Dispatch<React.SetStateAction<Invoice[]>>;
   bcvRate: number;
   commissionFilterSeller: string;
   setCommissionFilterSeller: React.Dispatch<React.SetStateAction<string>>;
@@ -31,7 +31,6 @@ export interface CommissionsModuleProps {
 const CommissionsModule: React.FC<CommissionsModuleProps> = ({
   sellers,
   invoices,
-  setInvoices,
   bcvRate,
   commissionFilterSeller,
   setCommissionFilterSeller,
@@ -55,6 +54,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
     const q = normalizeSearchText(deferredSearch.trim());
     return invoices
       .filter((inv) => {
+        if (isQuoteInvoice(inv)) return false;
         if (commissionFilterSeller !== 'Todos' && inv.sellerId !== commissionFilterSeller) {
           return false;
         }
@@ -185,7 +185,7 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {activeSellers.map(seller => {
-                const sellerInvoices = invoices.filter(i => i.sellerId === seller.id);
+                const sellerInvoices = invoices.filter(i => !isQuoteInvoice(i) && i.sellerId === seller.id);
                 const totalSales = sellerInvoices.reduce((acc, i) => acc + i.totalUsd, 0);
 
                 // Comisiones ya pagadas/desembolsadas al vendedor
@@ -481,29 +481,34 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                             ${formatUsd(inv.commissionUsd)}
                           </td>
                           <td className="py-3 px-3 text-center">
-                            <button
-                              onClick={() => {
-                                setInvoices(prev =>
-                                  prev.map(item =>
-                                    item.id === inv.id
-                                      ? {
-                                          ...item,
-                                          status: item.status === 'Cobrada' ? 'Pendiente' : 'Cobrada'
-                                        }
-                                      : item
-                                  )
-                                );
-                                showToast(`Estado de factura ${inv.id} actualizado`);
-                              }}
-                              title="Haz clic para alternar entre Cobrada / Pendiente"
-                              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition ${
-                                inv.status === 'Cobrada'
-                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40'
-                                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40'
-                              }`}
-                            >
-                              {inv.status === 'Cobrada' ? '✓ Cobrada (Liquidable)' : '⏳ Crédito Pendiente'}
-                            </button>
+                            {(() => {
+                              const pending = getInvoicePendingUsd(inv);
+                              const overdue = isInvoiceOverdue(inv);
+                              const isPaid = pending <= 0.009 || inv.status === 'Cobrada';
+                              const isPartial = !isPaid && (inv.amountPaidUsd || 0) > 0.009;
+                              const badgeClass = isPaid
+                                ? 'soft-badge-emerald'
+                                : overdue
+                                ? 'soft-badge-rose'
+                                : isPartial
+                                ? 'soft-badge-blue'
+                                : 'soft-badge-amber';
+                              const label = isPaid
+                                ? 'Cobrada (Liquidable)'
+                                : overdue
+                                ? 'Vencida'
+                                : isPartial
+                                ? 'Abono Parcial'
+                                : 'Crédito Pendiente';
+                              return (
+                                <span
+                                  className={badgeClass}
+                                  title="Registra abonos o cobros desde el módulo Cuentas por Cobrar (CxC)"
+                                >
+                                  {label}
+                                </span>
+                              );
+                            })()}
                           </td>
                         </tr>
                       ))
