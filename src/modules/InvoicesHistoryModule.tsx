@@ -1,6 +1,9 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   Calendar,
   Download,
   FileText,
@@ -11,17 +14,21 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { Invoice, ModuleId } from '../types';
+import type { Invoice, ModuleId, Seller } from '../types';
 import {
   buildInvoiceWhatsAppText,
   formatInvoiceDisplayNumber,
   getDocumentTitle,
+  getTodayLocalDateStr,
+  isInvoiceOverdue,
+  normalizeSearchText,
   sendWhatsApp,
 } from '../lib/formatters';
 import { WhatsAppIcon } from '../components/BrandIcons';
 
 export interface InvoicesHistoryModuleProps {
   invoices: Invoice[];
+  sellers: Seller[];
   bcvRate: number;
   activeRateLabel: string;
   setActiveModule: React.Dispatch<React.SetStateAction<ModuleId>>;
@@ -30,14 +37,9 @@ export interface InvoicesHistoryModuleProps {
   showToast: (msg: string) => void;
 }
 
-const normalizeText = (value?: string): string =>
-  (value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
 const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
   invoices,
+  sellers,
   bcvRate,
   activeRateLabel,
   setActiveModule,
@@ -49,25 +51,59 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
   const deferredSearch = useDeferredValue(search);
   const [statusFilter, setStatusFilter] = useState<'Todas' | 'Cobrada' | 'Pendiente' | 'Parcial' | 'Vencida'>('Todas');
   const [docTypeFilter, setDocTypeFilter] = useState<'Todos' | 'Nota De Entrega' | 'Cotización' | 'Factura'>('Todos');
+  const [sellerFilter, setSellerFilter] = useState<string>('Todos');
+  const [conditionFilter, setConditionFilter] = useState<'Todas' | 'Contado' | 'Crédito'>('Todas');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'id' | 'client' | 'total'>('date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   // Estado del modal de confirmación para anular/eliminar factura
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
   const [restoreStockOnDelete, setRestoreStockOnDelete] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const handleSort = (key: 'date' | 'id' | 'client' | 'total') => {
+    if (sortBy === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(key);
+      setSortDir(key === 'client' || key === 'id' ? 'asc' : 'desc');
+    }
+  };
+
+  const renderSortIcon = (key: 'date' | 'id' | 'client' | 'total') => {
+    if (sortBy !== key) return <ArrowUpDown className="w-3 h-3 text-slate-400" />;
+    return sortDir === 'asc'
+      ? <ArrowUp className="w-3 h-3 text-[#FF5C1B]" />
+      : <ArrowDown className="w-3 h-3 text-[#FF5C1B]" />;
+  };
+
   const filteredInvoices = useMemo(() => {
-    const q = normalizeText(deferredSearch.trim());
+    const q = normalizeSearchText(deferredSearch.trim());
+    const todayStr = getTodayLocalDateStr();
+    const dir = sortDir === 'asc' ? 1 : -1;
 
     return [...invoices]
       .filter((inv) => {
-        if (statusFilter !== 'Todas' && inv.status !== statusFilter) {
+        const effectiveStatus = isInvoiceOverdue(inv, todayStr) ? 'Vencida' : inv.status;
+        if (statusFilter !== 'Todas' && effectiveStatus !== statusFilter) {
           return false;
         }
 
         if (docTypeFilter !== 'Todos' && getDocumentTitle(inv.documentType) !== docTypeFilter) {
           return false;
+        }
+
+        if (sellerFilter !== 'Todos' && inv.sellerId !== sellerFilter) {
+          return false;
+        }
+
+        if (conditionFilter !== 'Todas') {
+          const condNorm = normalizeSearchText(inv.paymentCondition);
+          const isCredit = condNorm.includes('credit') || condNorm.includes('dias');
+          if (conditionFilter === 'Crédito' && !isCredit) return false;
+          if (conditionFilter === 'Contado' && isCredit) return false;
         }
 
         if (dateFrom && inv.date < dateFrom) {
@@ -83,32 +119,43 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
         const displayNum = formatInvoiceDisplayNumber(inv.id);
         const docTitle = getDocumentTitle(inv.documentType);
         const matchHeader =
-          normalizeText(inv.id).includes(q) ||
-          normalizeText(displayNum).includes(q) ||
-          normalizeText(inv.clientName).includes(q) ||
-          normalizeText(inv.clientRif).includes(q) ||
-          normalizeText(inv.sellerName).includes(q) ||
-          normalizeText(inv.paymentCondition).includes(q) ||
-          normalizeText(docTitle).includes(q);
+          normalizeSearchText(inv.id).includes(q) ||
+          normalizeSearchText(displayNum).includes(q) ||
+          normalizeSearchText(inv.clientName).includes(q) ||
+          normalizeSearchText(inv.clientRif).includes(q) ||
+          normalizeSearchText(inv.sellerName).includes(q) ||
+          normalizeSearchText(inv.paymentCondition).includes(q) ||
+          normalizeSearchText(docTitle).includes(q);
 
         if (matchHeader) return true;
 
         if (inv.lines && inv.lines.length > 0) {
           return inv.lines.some(
             (l) =>
-              normalizeText(l.sku).includes(q) ||
-              normalizeText(l.name).includes(q)
+              normalizeSearchText(l.sku).includes(q) ||
+              normalizeSearchText(l.name).includes(q)
           );
         }
 
         return false;
       })
       .sort((a, b) => {
-        const dateCmp = (b.date || '').localeCompare(a.date || '');
-        if (dateCmp !== 0) return dateCmp;
-        return formatInvoiceDisplayNumber(b.id).localeCompare(formatInvoiceDisplayNumber(a.id));
+        switch (sortBy) {
+          case 'id':
+            return dir * formatInvoiceDisplayNumber(a.id).localeCompare(formatInvoiceDisplayNumber(b.id), 'es', { numeric: true });
+          case 'client':
+            return dir * (a.clientName || '').localeCompare(b.clientName || '', 'es', { sensitivity: 'base' });
+          case 'total':
+            return dir * ((a.totalUsd || 0) - (b.totalUsd || 0));
+          case 'date':
+          default: {
+            const dateCmp = (a.date || '').localeCompare(b.date || '');
+            if (dateCmp !== 0) return dir * dateCmp;
+            return dir * formatInvoiceDisplayNumber(a.id).localeCompare(formatInvoiceDisplayNumber(b.id), 'es', { numeric: true });
+          }
+        }
       });
-  }, [invoices, deferredSearch, statusFilter, docTypeFilter, dateFrom, dateTo]);
+  }, [invoices, deferredSearch, statusFilter, docTypeFilter, sellerFilter, conditionFilter, dateFrom, dateTo, sortBy, sortDir]);
 
   const kpis = useMemo(() => {
     let totalUsd = 0;
@@ -142,6 +189,8 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
     search.trim() !== '' ||
     statusFilter !== 'Todas' ||
     docTypeFilter !== 'Todos' ||
+    sellerFilter !== 'Todos' ||
+    conditionFilter !== 'Todas' ||
     dateFrom !== '' ||
     dateTo !== '';
 
@@ -149,6 +198,8 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
     setSearch('');
     setStatusFilter('Todas');
     setDocTypeFilter('Todos');
+    setSellerFilter('Todos');
+    setConditionFilter('Todas');
     setDateFrom('');
     setDateTo('');
   };
@@ -333,13 +384,14 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
         <div className="relative flex-1 min-w-[240px]">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
+            data-module-search="true"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por N° doc, cliente, RIF, vendedor o SKU..."
-            className="w-full h-9 pl-9 pr-8 rounded-lg border border-slate-200 dark:border-[#28354D] bg-slate-50/70 dark:bg-[#161F33] text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#FF5C1B] focus:bg-white dark:focus:bg-[#161F33] transition"
+            className="w-full h-9 pl-9 pr-9 rounded-lg border border-slate-200 dark:border-[#28354D] bg-slate-50/70 dark:bg-[#161F33] text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#FF5C1B] focus:bg-white dark:focus:bg-[#161F33] transition"
           />
-          {search && (
+          {search ? (
             <button
               type="button"
               onClick={() => setSearch('')}
@@ -348,6 +400,10 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
             >
               <X className="w-3.5 h-3.5" />
             </button>
+          ) : (
+            <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
+              /
+            </kbd>
           )}
         </div>
 
@@ -374,6 +430,33 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
           <option value="Nota De Entrega">Nota de Entrega</option>
           <option value="Cotización">Cotización</option>
           <option value="Factura">Factura</option>
+        </select>
+
+        <select
+          value={sellerFilter}
+          onChange={(e) => setSellerFilter(e.target.value)}
+          className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#FF5C1B] cursor-pointer max-w-[180px]"
+          aria-label="Filtrar por vendedor"
+        >
+          <option value="Todos">Vendedor: Todos</option>
+          {sellers
+            .filter((s) => !s.isDeleted)
+            .map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+        </select>
+
+        <select
+          value={conditionFilter}
+          onChange={(e) => setConditionFilter(e.target.value as typeof conditionFilter)}
+          className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#FF5C1B] cursor-pointer"
+          aria-label="Filtrar por condición de pago"
+        >
+          <option value="Todas">Condición: Todas</option>
+          <option value="Contado">Contado</option>
+          <option value="Crédito">Crédito</option>
         </select>
 
         <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -405,6 +488,12 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
             <span>Limpiar</span>
           </button>
         )}
+
+        {dateFrom && dateTo && dateFrom > dateTo && (
+          <p className="w-full text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+            La fecha "desde" es posterior a la fecha "hasta". Ajusta el rango para ver resultados.
+          </p>
+        )}
       </div>
 
       {/* Tabla Completa de Facturas Emitidas */}
@@ -413,13 +502,49 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
           <table className="w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#12192B] border-b border-slate-200 dark:border-[#1E293B] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="py-3 pl-4 pr-3">N° Doc.</th>
-                <th className="py-3 px-3">Fecha</th>
+                <th className="py-3 pl-4 pr-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('id')}
+                    className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                  >
+                    <span>N° Doc.</span>
+                    {renderSortIcon('id')}
+                  </button>
+                </th>
+                <th className="py-3 px-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('date')}
+                    className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                  >
+                    <span>Fecha</span>
+                    {renderSortIcon('date')}
+                  </button>
+                </th>
                 <th className="py-3 px-3">Tipo</th>
-                <th className="py-3 px-3">Cliente Mayorista</th>
+                <th className="py-3 px-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('client')}
+                    className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                  >
+                    <span>Cliente Mayorista</span>
+                    {renderSortIcon('client')}
+                  </button>
+                </th>
                 <th className="py-3 px-3">Vendedor</th>
                 <th className="py-3 px-3">Condición</th>
-                <th className="py-3 px-3 text-right">Total ($)</th>
+                <th className="py-3 px-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('total')}
+                    className="ml-auto flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                  >
+                    <span>Total ($)</span>
+                    {renderSortIcon('total')}
+                  </button>
+                </th>
                 <th className="py-3 px-3 text-center">Estado</th>
                 <th className="py-3 pl-2 pr-4 text-center">Acciones</th>
               </tr>
@@ -450,10 +575,11 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
                       : inv.status === 'Cobrada'
                       ? 0
                       : inv.totalUsd;
+                  const displayStatus = isInvoiceOverdue(inv) ? 'Vencida' : inv.status;
                   const statusBadgeClass =
-                    inv.status === 'Cobrada'
+                    displayStatus === 'Cobrada'
                       ? 'soft-badge-emerald'
-                      : inv.status === 'Vencida'
+                      : displayStatus === 'Vencida'
                       ? 'soft-badge-rose'
                       : 'soft-badge-amber';
 
@@ -529,7 +655,7 @@ const InvoicesHistoryModule: React.FC<InvoicesHistoryModuleProps> = ({
                       </td>
 
                       <td className="py-3 px-3 text-center whitespace-nowrap">
-                        <span className={statusBadgeClass}>{inv.status}</span>
+                        <span className={statusBadgeClass}>{displayStatus}</span>
                         {pending > 0.009 && inv.status === 'Parcial' && (
                           <div className="text-[10px] font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-0.5">
                             Debe ${pending.toFixed(2)}

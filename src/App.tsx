@@ -31,6 +31,7 @@ import {
   getTodayLocalDateStr,
   getValidClientPhone,
   isInvoiceOverdue,
+  normalizeSearchText,
 } from './lib/formatters';
 import { SYSTEM_THEMES } from './lib/themes';
 import type {
@@ -841,10 +842,9 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cxcSearchInputRef = useRef<HTMLInputElement>(null);
 
-  // Atajo de teclado '/' para enfocar el buscador de inventario o CxC
+  // Atajo de teclado '/' unificado para enfocar el buscador principal del módulo activo
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeModule !== 'inventory' && activeModule !== 'cxc') return;
       const activeEl = document.activeElement as HTMLElement | null;
       const tag = activeEl?.tagName;
       if (
@@ -854,11 +854,10 @@ export default function App() {
         tag !== 'SELECT' &&
         !activeEl?.isContentEditable
       ) {
-        e.preventDefault();
-        if (activeModule === 'inventory') {
-          searchInputRef.current?.focus();
-        } else {
-          cxcSearchInputRef.current?.focus();
+        const target = document.querySelector<HTMLInputElement>('main input[data-module-search="true"]');
+        if (target) {
+          e.preventDefault();
+          target.focus();
         }
       }
     };
@@ -884,11 +883,15 @@ export default function App() {
 
 
 
-  // Categorías de productos mayoristas dinámicas ordenadas: 1° Motor, 2° Tren Delantero, 3° Alfabético
+  // Alcance de productos para filtros según modo activo (Mayorista vs Catálogo General)
+  const scopedInventoryProducts = useMemo(() => {
+    return catalogFilterMode === 'all' ? products : products.filter(p => Boolean(p.isWholesale));
+  }, [products, catalogFilterMode]);
+
+  // Categorías dinámicas ordenadas: 1° Motor, 2° Tren Delantero, 3° Alfabético
   const wholesaleCategories = useMemo(() => {
-    const wholesaleProds = products.filter(p => Boolean(p.isWholesale));
     const uniqueCats = Array.from(
-      new Set(wholesaleProds.map(p => (p.category || '').trim()).filter(Boolean))
+      new Set(scopedInventoryProducts.map(p => (p.category || '').trim()).filter(Boolean))
     );
 
     return uniqueCats.sort((a, b) => {
@@ -907,9 +910,9 @@ export default function App() {
       if (rankA !== rankB) return rankA - rankB;
       return a.localeCompare(b, 'es', { sensitivity: 'base' });
     });
-  }, [products]);
+  }, [scopedInventoryProducts]);
 
-  // Pestañas (pills) para la barra de navegación del catálogo mayorista
+  // Pestañas (pills) para la barra de navegación del catálogo
   const categoryTabs = useMemo(() => {
     return ['Todos', 'Stock Crítico', ...wholesaleCategories];
   }, [wholesaleCategories]);
@@ -920,38 +923,52 @@ export default function App() {
   }, [wholesaleCategories]);
 
   const suppliersList = useMemo(() => {
-    const wholesaleProds = products.filter(p => Boolean(p.isWholesale));
-    const list = Array.from(new Set(wholesaleProds.map(p => (p.supplier || '').trim()).filter(Boolean))).sort((a, b) =>
+    const list = Array.from(new Set(scopedInventoryProducts.map(p => (p.supplier || '').trim()).filter(Boolean))).sort((a, b) =>
       a.localeCompare(b, 'es', { sensitivity: 'base' })
     );
     return ['Todos', ...list];
-  }, [products]);
+  }, [scopedInventoryProducts]);
 
-  // Resetear activeCategoryTab a 'Todos' si la categoría seleccionada ya no existe en el catálogo mayorista
+  // Resetear filtros de categoría/marca si ya no existen en el alcance seleccionado
   useEffect(() => {
     if (activeCategoryTab !== 'Todos' && activeCategoryTab !== 'Stock Crítico' && !wholesaleCategories.includes(activeCategoryTab)) {
       setActiveCategoryTab('Todos');
     }
   }, [wholesaleCategories, activeCategoryTab]);
 
+  useEffect(() => {
+    if (selectedCategory !== 'Todas' && !categoriesList.includes(selectedCategory)) {
+      setSelectedCategory('Todas');
+    }
+  }, [categoriesList, selectedCategory]);
+
+  useEffect(() => {
+    if (selectedSupplier !== 'Todos' && !suppliersList.includes(selectedSupplier)) {
+      setSelectedSupplier('Todos');
+    }
+  }, [suppliersList, selectedSupplier]);
+
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
-  // Filtrado de productos para la tabla de inventario (con useDeferredValue para tecleo a 60 FPS)
+  // Filtrado de productos para la tabla de inventario (con useDeferredValue e insensible a acentos)
   const filteredProducts = useMemo(() => {
-    const q = deferredSearchQuery.toLowerCase();
+    const q = normalizeSearchText(deferredSearchQuery.trim());
+    const normalizedTab = normalizeSearchText(activeCategoryTab);
     return products.filter(p => {
       const matchesWholesaleMode = catalogFilterMode === 'all' || p.isWholesale === true;
 
       const matchesTab =
         activeCategoryTab === 'Todos' ||
         (activeCategoryTab === 'Stock Crítico' && p.stock <= p.minStock) ||
-        p.category.toLowerCase().includes(activeCategoryTab.toLowerCase());
+        normalizeSearchText(p.category).includes(normalizedTab);
 
       const matchesSearch =
         !q ||
-        p.name.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        p.supplier.toLowerCase().includes(q);
+        normalizeSearchText(p.name).includes(q) ||
+        normalizeSearchText(p.sku).includes(q) ||
+        normalizeSearchText(p.supplier).includes(q) ||
+        normalizeSearchText(p.category).includes(q) ||
+        normalizeSearchText(p.categorySection).includes(q);
 
       const matchesCatDropdown = selectedCategory === 'Todas' || p.category === selectedCategory;
       const matchesSupDropdown = selectedSupplier === 'Todos' || p.supplier === selectedSupplier;
@@ -1543,17 +1560,17 @@ export default function App() {
 
       // Filtro de búsqueda profunda (Cliente, RIF, Doc, Vendedor, Condición, Dirección y Repuestos dentro de la factura)
       if (cxcSearch.trim() !== '') {
-        const q = cxcSearch.toLowerCase().trim();
-        const idMatch = inv.id.toLowerCase().includes(q);
-        const shortIdMatch = formatInvoiceDisplayNumber(inv.id).toLowerCase().includes(q);
-        const clientMatch = inv.clientName.toLowerCase().includes(q);
-        const rifMatch = inv.clientRif.toLowerCase().includes(q);
-        const sellerMatch = inv.sellerName.toLowerCase().includes(q);
-        const conditionMatch = inv.paymentCondition.toLowerCase().includes(q);
-        const addressMatch = (inv.clientAddress || '').toLowerCase().includes(q);
+        const q = normalizeSearchText(cxcSearch.trim());
+        const idMatch = normalizeSearchText(inv.id).includes(q);
+        const shortIdMatch = normalizeSearchText(formatInvoiceDisplayNumber(inv.id)).includes(q);
+        const clientMatch = normalizeSearchText(inv.clientName).includes(q);
+        const rifMatch = normalizeSearchText(inv.clientRif).includes(q);
+        const sellerMatch = normalizeSearchText(inv.sellerName).includes(q);
+        const conditionMatch = normalizeSearchText(inv.paymentCondition).includes(q);
+        const addressMatch = normalizeSearchText(inv.clientAddress).includes(q);
         const linesMatch = (inv.lines || []).some(line =>
-          line.sku.toLowerCase().includes(q) ||
-          line.name.toLowerCase().includes(q)
+          normalizeSearchText(line.sku).includes(q) ||
+          normalizeSearchText(line.name).includes(q)
         );
 
         return idMatch || shortIdMatch || clientMatch || rifMatch || sellerMatch || conditionMatch || addressMatch || linesMatch;
@@ -2105,31 +2122,36 @@ export default function App() {
     setPaymentHistoryInvoice(updatedInvoice);
   };
 
+  const deferredBatchSearchQuery = useDeferredValue(batchSearchQuery);
+  const deferredQuickRowSku = useDeferredValue(quickRowSku);
+
   // Coincidencias para el buscador superior inteligente de recepción
   const batchSearchResults = useMemo(() => {
-    if (!batchSearchQuery.trim()) return [];
-    const q = batchSearchQuery.toLowerCase();
+    const q = normalizeSearchText(deferredBatchSearchQuery.trim());
+    if (!q) return [];
     return products
       .filter(p =>
-        p.sku.toLowerCase().includes(q) ||
-        p.name.toLowerCase().includes(q) ||
-        (p.supplier && p.supplier.toLowerCase().includes(q))
+        normalizeSearchText(p.sku).includes(q) ||
+        normalizeSearchText(p.name).includes(q) ||
+        normalizeSearchText(p.supplier).includes(q) ||
+        normalizeSearchText(p.category).includes(q)
       )
       .slice(0, 8);
-  }, [products, batchSearchQuery]);
+  }, [products, deferredBatchSearchQuery]);
 
   // Coincidencias para la fila rápida inline en la tabla
   const quickRowResults = useMemo(() => {
-    if (!quickRowSku.trim() || quickRowProduct) return [];
-    const q = quickRowSku.toLowerCase();
+    const q = normalizeSearchText(deferredQuickRowSku.trim());
+    if (!q || quickRowProduct) return [];
     return products
       .filter(p =>
-        p.sku.toLowerCase().includes(q) ||
-        p.name.toLowerCase().includes(q) ||
-        (p.supplier && p.supplier.toLowerCase().includes(q))
+        normalizeSearchText(p.sku).includes(q) ||
+        normalizeSearchText(p.name).includes(q) ||
+        normalizeSearchText(p.supplier).includes(q) ||
+        normalizeSearchText(p.category).includes(q)
       )
       .slice(0, 6);
-  }, [products, quickRowSku, quickRowProduct]);
+  }, [products, deferredQuickRowSku, quickRowProduct]);
 
   // Abrir modal de creación de repuesto nuevo al vuelo cuando no existe en el catálogo
   const handleOpenCreatePartFromSearch = (queryText: string) => {
@@ -2799,6 +2821,7 @@ export default function App() {
           {activeModule === 'invoices_history' && (
             <InvoicesHistoryModule
               invoices={invoices}
+              sellers={sellers}
               bcvRate={bcvRate}
               activeRateLabel={activeRateLabel}
               setActiveModule={setActiveModule}
@@ -2851,6 +2874,7 @@ export default function App() {
           {activeModule === 'cxc' && (
             <CxcModule
               invoices={invoices}
+              sellers={sellers}
               cxcFilteredInvoices={cxcFilteredInvoices}
               cxcFilterStatus={cxcFilterStatus}
               setCxcFilterStatus={setCxcFilterStatus}

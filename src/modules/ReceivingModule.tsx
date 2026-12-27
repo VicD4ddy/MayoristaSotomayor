@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import UseAnimations from 'react-useanimations';
 import downloadAnimation from 'react-useanimations/lib/download';
-import { Boxes, History, Plus, Search, Tag, Trash2, Zap } from 'lucide-react';
+import { Boxes, Calendar, ChevronDown, ChevronUp, History, Plus, Search, Tag, Trash2, X, Zap } from 'lucide-react';
 import type { Product, Receipt, ReceiptItem } from '../types';
+import { formatUsd, normalizeSearchText } from '../lib/formatters';
 
 export interface ReceivingModuleProps {
   bcvRate: number;
@@ -79,6 +80,40 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
   handleOpenCreatePartFromSearch,
   handleProcessReceipt,
 }) => {
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyDateFrom, setHistoryDateFrom] = useState('');
+  const [historyDateTo, setHistoryDateTo] = useState('');
+  const [expandedReceiptId, setExpandedReceiptId] = useState<string | null>(null);
+
+  const filteredReceipts = useMemo(() => {
+    const q = normalizeSearchText(historySearch.trim());
+    return receipts.filter((r) => {
+      if (historyDateFrom && (r.date || '') < historyDateFrom) return false;
+      if (historyDateTo && (r.date || '') > historyDateTo) return false;
+      if (!q) return true;
+      const headerMatch =
+        normalizeSearchText(r.id).includes(q) ||
+        normalizeSearchText(r.supplier).includes(q) ||
+        normalizeSearchText(r.invoiceRef).includes(q);
+      if (headerMatch) return true;
+      return (r.items || []).some(
+        (item) =>
+          normalizeSearchText(item.sku).includes(q) ||
+          normalizeSearchText(item.name).includes(q) ||
+          normalizeSearchText(item.brand).includes(q)
+      );
+    });
+  }, [receipts, historySearch, historyDateFrom, historyDateTo]);
+
+  const hasHistoryFilters =
+    historySearch.trim() !== '' || historyDateFrom !== '' || historyDateTo !== '';
+
+  const handleClearHistoryFilters = () => {
+    setHistorySearch('');
+    setHistoryDateFrom('');
+    setHistoryDateTo('');
+  };
+
   return (
           <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -142,6 +177,7 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                     </div>
                     <div className="relative">
                       <input
+                        data-module-search="true"
                         type="text"
                         placeholder="Escribe SKU, nombre o marca (ej. CLO, pastilla, MOOG)..."
                         value={batchSearchQuery}
@@ -164,9 +200,14 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                             setBatchSearchOpen(false);
                           }
                         }}
-                        className="w-full border border-gray-200 dark:border-[#28354D] rounded-xl pl-9 pr-7 py-2.5 text-sm text-gray-800 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B] transition shadow-2xs"
+                        className="w-full border border-gray-200 dark:border-[#28354D] rounded-xl pl-9 pr-9 py-2.5 text-sm text-gray-800 dark:text-white bg-white dark:bg-[#161F33] focus:outline-none focus:border-[#FF5C1B] transition shadow-2xs"
                       />
                       <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3 pointer-events-none" />
+                      {!batchSearchQuery && (
+                        <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
+                          /
+                        </kbd>
+                      )}
                       {batchSearchQuery && (
                         <button
                           type="button"
@@ -644,17 +685,80 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
             </div>
 
             {/* Historial de Recepciones Anteriores */}
-            <div className="bg-white dark:bg-[#0E1422] p-5 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-white dark:bg-[#0E1422] p-5 rounded-xl border border-slate-200 dark:border-[#1E293B] shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 flex items-center gap-2">
                   <History className="w-4 h-4 text-[#FF5C1B]" />
                   <span>Historial de Lotes Ingresados en Almacén</span>
                 </h3>
-                <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-500">
-                  {receipts.length} {receipts.length === 1 ? 'lote registrado' : 'lotes registrados'}
+                <span className="text-[11px] font-mono tabular-nums font-semibold text-gray-400 dark:text-slate-500">
+                  {filteredReceipts.length} de {receipts.length} {receipts.length === 1 ? 'lote' : 'lotes'}
                 </span>
               </div>
-              <div className="divide-y divide-gray-100 dark:divide-[#1E293B] text-xs max-h-56 overflow-y-auto pr-1">
+
+              {receipts.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 mb-3 pb-3 border-b border-slate-100 dark:border-[#1E293B]">
+                  <div className="relative flex-1 min-w-[220px]">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={historySearch}
+                      onChange={(e) => setHistorySearch(e.target.value)}
+                      placeholder="Buscar lote, proveedor, factura o SKU..."
+                      aria-label="Buscar en historial de lotes"
+                      className="w-full h-8 pl-8 pr-8 text-xs rounded-lg border border-slate-200 dark:border-[#28354D] bg-slate-50/70 dark:bg-[#161F33] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#FF5C1B] focus:bg-white dark:focus:bg-[#161F33] transition"
+                    />
+                    {historySearch && (
+                      <button
+                        type="button"
+                        onClick={() => setHistorySearch('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                        title="Limpiar búsqueda"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <input
+                      type="date"
+                      value={historyDateFrom}
+                      onChange={(e) => setHistoryDateFrom(e.target.value)}
+                      className="h-8 px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#FF5C1B]"
+                      title="Fecha desde"
+                    />
+                    <span>–</span>
+                    <input
+                      type="date"
+                      value={historyDateTo}
+                      onChange={(e) => setHistoryDateTo(e.target.value)}
+                      className="h-8 px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#FF5C1B]"
+                      title="Fecha hasta"
+                    />
+                  </div>
+
+                  {hasHistoryFilters && (
+                    <button
+                      type="button"
+                      onClick={handleClearHistoryFilters}
+                      className="btn-secondary h-8 px-2.5 text-xs"
+                    >
+                      <X className="w-3 h-3" />
+                      <span>Limpiar</span>
+                    </button>
+                  )}
+
+                  {historyDateFrom && historyDateTo && historyDateFrom > historyDateTo && (
+                    <p className="w-full text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                      La fecha "desde" es posterior a la fecha "hasta".
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="divide-y divide-gray-100 dark:divide-[#1E293B] text-xs max-h-96 overflow-y-auto pr-1">
                 {receipts.length === 0 ? (
                   <div className="py-8 text-center text-gray-400 dark:text-slate-500">
                     <Boxes className="w-7 h-7 mx-auto mb-2 text-gray-300 dark:text-slate-600" />
@@ -665,25 +769,121 @@ const ReceivingModule: React.FC<ReceivingModuleProps> = ({
                       Los lotes recibidos mediante el formulario superior quedarán archivados aquí.
                     </p>
                   </div>
-                ) : (
-                  receipts.map(r => (
-                  <div key={r.id} className="py-3 flex items-center justify-between">
-                    <div>
-                      <span className="font-bold text-gray-900 dark:text-white mr-2">{r.id}</span>
-                      <span className="text-gray-600 dark:text-slate-300 font-medium">{r.supplier}</span>
-                      <span className="ml-2 text-gray-400 dark:text-slate-500 font-mono tabular-nums">({r.invoiceRef})</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                        +{r.totalUnits} unidades
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        Costo Total: ${r.totalCostUsd.toFixed(2)}
-                      </span>
-                      <span className="text-gray-400 dark:text-slate-500">{r.date}</span>
-                    </div>
+                ) : filteredReceipts.length === 0 ? (
+                  <div className="py-8 text-center text-slate-400 dark:text-slate-500">
+                    <Search className="w-6 h-6 mx-auto mb-2 opacity-50" />
+                    <p className="font-medium text-xs text-slate-600 dark:text-slate-300">
+                      No se encontraron lotes con los filtros aplicados
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleClearHistoryFilters}
+                      className="btn-secondary h-7 px-2.5 text-[11px] mt-2"
+                    >
+                      <X className="w-3 h-3" />
+                      <span>Limpiar filtros</span>
+                    </button>
                   </div>
-                )))}
+                ) : (
+                  filteredReceipts.map(r => {
+                    const isExpanded = expandedReceiptId === r.id;
+                    const items = r.items || [];
+
+                    return (
+                      <div key={r.id} className="py-1">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedReceiptId(isExpanded ? null : r.id)}
+                          aria-expanded={isExpanded}
+                          className="w-full py-2.5 px-2 -mx-1 rounded-lg hover:bg-slate-50 dark:hover:bg-[#161F33]/60 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            {isExpanded ? (
+                              <ChevronUp className="w-4 h-4 text-[#FF5C1B] shrink-0" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                            )}
+                            <div className="min-w-0">
+                              <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white mr-2">
+                                {r.id}
+                              </span>
+                              <span className="text-slate-700 dark:text-slate-300 font-medium">
+                                {r.supplier}
+                              </span>
+                              <span className="ml-2 text-slate-400 dark:text-slate-500 font-mono tabular-nums">
+                                ({r.invoiceRef})
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-4 ml-6 sm:ml-0">
+                            <span className="text-emerald-700 dark:text-emerald-400 font-mono tabular-nums font-semibold">
+                              +{r.totalUnits} und.
+                            </span>
+                            <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+                              Costo: ${formatUsd(r.totalCostUsd)}
+                            </span>
+                            <span className="font-mono tabular-nums text-slate-400 dark:text-slate-500">
+                              {r.date}
+                            </span>
+                          </div>
+                        </button>
+
+                        {isExpanded && (
+                          <div className="mt-1 mb-2 ml-6 rounded-lg border border-slate-200 dark:border-[#28354D] bg-slate-50/70 dark:bg-[#12192B] overflow-hidden">
+                            {items.length === 0 ? (
+                              <div className="px-4 py-3 text-[11px] text-slate-500 dark:text-slate-400 italic">
+                                Este lote no tiene el desglose de repuestos registrado.
+                              </div>
+                            ) : (
+                              <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse text-[11px]">
+                                  <thead>
+                                    <tr className="border-b border-slate-200 dark:border-[#28354D] text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                      <th className="py-2 px-3">SKU</th>
+                                      <th className="py-2 px-3">Repuesto</th>
+                                      <th className="py-2 px-3">Marca</th>
+                                      <th className="py-2 px-3 text-right">Cant.</th>
+                                      <th className="py-2 px-3 text-right">Costo Unit.</th>
+                                      <th className="py-2 px-3 text-right">Subtotal</th>
+                                      <th className="py-2 px-3 text-right">Precio Mayor</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-slate-200/60 dark:divide-[#1E293B]">
+                                    {items.map((item, idx) => (
+                                      <tr key={`${item.productId}-${idx}`}>
+                                        <td className="py-2 px-3 font-mono tabular-nums font-bold text-[#FF5C1B] whitespace-nowrap">
+                                          {item.sku}
+                                        </td>
+                                        <td className="py-2 px-3 text-slate-800 dark:text-slate-200 font-medium">
+                                          {item.name}
+                                        </td>
+                                        <td className="py-2 px-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                          {item.brand || '—'}
+                                        </td>
+                                        <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+                                          +{item.qtyToEnter}
+                                        </td>
+                                        <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                                          ${formatUsd(item.unitCost)}
+                                        </td>
+                                        <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-white">
+                                          ${formatUsd(item.qtyToEnter * item.unitCost)}
+                                        </td>
+                                        <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                                          ${formatUsd(item.newPrice)}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
           </main>

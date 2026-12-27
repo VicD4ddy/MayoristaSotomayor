@@ -1,11 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   ArrowUpDown,
   Download,
   Layers,
   Plus,
+  RotateCcw,
   Search,
   ShoppingCart,
   Sliders,
@@ -73,8 +76,78 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const colCount = catalogFilterMode === 'all' ? 10 : 9;
 
+  type InventorySortKey = 'default' | 'supplier' | 'name' | 'sku' | 'stock' | 'cost' | 'price';
+  const [sortBy, setSortBy] = useState<InventorySortKey>('default');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+
+  const handleSort = (key: Exclude<InventorySortKey, 'default'>) => {
+    if (sortBy === key) {
+      if (sortDir === 'asc') setSortDir('desc');
+      else {
+        setSortBy('default');
+        setSortDir('asc');
+      }
+    } else {
+      setSortBy(key);
+      setSortDir('asc');
+    }
+  };
+
+  const renderSortIcon = (key: Exclude<InventorySortKey, 'default'>) => {
+    if (sortBy !== key) return <ArrowUpDown className="w-3 h-3 text-slate-400" />;
+    return sortDir === 'asc'
+      ? <ArrowUp className="w-3 h-3 text-[#FF5C1B]" />
+      : <ArrowDown className="w-3 h-3 text-[#FF5C1B]" />;
+  };
+
+  const sortedProducts = useMemo(() => {
+    if (sortBy === 'default') return filteredProducts;
+    const list = [...filteredProducts];
+    const dir = sortDir === 'asc' ? 1 : -1;
+    list.sort((a, b) => {
+      switch (sortBy) {
+        case 'supplier':
+          return dir * (a.supplier || '').localeCompare(b.supplier || '', 'es', { sensitivity: 'base' });
+        case 'name':
+          return dir * (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' });
+        case 'sku':
+          return dir * (a.sku || '').localeCompare(b.sku || '', 'es', { sensitivity: 'base', numeric: true });
+        case 'stock':
+          return dir * ((a.wholesaleStock ?? a.stock) - (b.wholesaleStock ?? b.stock));
+        case 'cost': {
+          const costA = catalogFilterMode === 'all' ? (a.retailCost ?? a.cost ?? 0) : (a.wholesaleCost ?? a.cost ?? 0);
+          const costB = catalogFilterMode === 'all' ? (b.retailCost ?? b.cost ?? 0) : (b.wholesaleCost ?? b.cost ?? 0);
+          return dir * (costA - costB);
+        }
+        case 'price':
+          return dir * ((a.wholesalePrice ?? a.price ?? 0) - (b.wholesalePrice ?? b.price ?? 0));
+        default:
+          return 0;
+      }
+    });
+    return list;
+  }, [filteredProducts, sortBy, sortDir, catalogFilterMode]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    activeCategoryTab !== 'Todos' ||
+    selectedSupplier !== 'Todos' ||
+    selectedStockLevel !== 'Todos' ||
+    selectedCategory !== 'Todas' ||
+    sortBy !== 'default';
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setActiveCategoryTab('Todos');
+    setSelectedSupplier('Todos');
+    setSelectedStockLevel('Todos');
+    setSelectedCategory('Todas');
+    setSortBy('default');
+    setSortDir('asc');
+  };
+
   const rowVirtualizer = useVirtualizer({
-    count: filteredProducts.length,
+    count: sortedProducts.length,
     getScrollElement: () => tableContainerRef.current,
     estimateSize: () => 68,
     overscan: 10,
@@ -88,7 +161,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
 
   useEffect(() => {
     tableContainerRef.current?.scrollTo({ top: 0 });
-  }, [filteredProducts]);
+  }, [sortedProducts]);
 
   return (
           <main className="flex-1 flex flex-col px-8 py-6 overflow-y-auto">
@@ -228,6 +301,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                   <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
                   <input
                     ref={searchInputRef}
+                    data-module-search="true"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -296,8 +370,20 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                 </select>
 
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-medium ml-1.5">
-                  Mostrando <b className="font-mono tabular-nums text-slate-700 dark:text-slate-200">{filteredProducts.length.toLocaleString()}</b> repuestos
+                  Mostrando <b className="font-mono tabular-nums text-slate-700 dark:text-slate-200">{sortedProducts.length.toLocaleString()}</b> repuestos
                 </span>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="btn-secondary h-8 px-2.5 text-xs"
+                    title="Restablecer búsqueda, filtros y orden"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Limpiar filtros</span>
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -318,33 +404,93 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                 <table className="w-full text-left border-collapse">
                   <thead className="sticky top-0 z-10 bg-gray-50 dark:bg-[#12192B]">
                     <tr className="border-b border-gray-200 dark:border-[#1E293B] bg-gray-50/70 dark:bg-[#12192B] text-[11px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-                      <th className="py-3.5 pl-4 pr-3">MARCA</th>
-                      <th className="py-3.5 px-3">
-                        <div className="flex items-center gap-1.5">
-                          <span>REPUESTO / DESCRIPCIÓN</span>
-                          <ArrowUpDown className="w-3 h-3 text-gray-400" />
-                        </div>
+                      <th className="py-3.5 pl-4 pr-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('supplier')}
+                          className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                          title="Ordenar por marca"
+                        >
+                          <span>MARCA</span>
+                          {renderSortIcon('supplier')}
+                        </button>
                       </th>
                       <th className="py-3.5 px-3">
-                        <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('name')}
+                          className="flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                          title="Ordenar por descripción"
+                        >
+                          <span>REPUESTO / DESCRIPCIÓN</span>
+                          {renderSortIcon('name')}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('sku')}
+                          className="flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                          title="Ordenar por SKU / OEM"
+                        >
                           <span>SKU / OEM</span>
-                          <ArrowUpDown className="w-3 h-3 text-gray-400" />
-                        </div>
+                          {renderSortIcon('sku')}
+                        </button>
                       </th>
                       <th className="py-3.5 px-3">CATEGORÍA</th>
                       <th className="py-3.5 px-3 text-center" title="Habilitar o deshabilitar repuesto para el canal mayorista">
                         CANAL MAYORISTA
                       </th>
-                      <th className="py-3.5 px-3">STOCK MAYORISTA</th>
+                      <th className="py-3.5 px-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('stock')}
+                          className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                          title="Ordenar por stock mayorista"
+                        >
+                          <span>STOCK MAYORISTA</span>
+                          {renderSortIcon('stock')}
+                        </button>
+                      </th>
                       {catalogFilterMode === 'all' ? (
                         <>
-                          <th className="py-3.5 px-3">COSTO EN EL COTIZADOR</th>
+                          <th className="py-3.5 px-3">
+                            <button
+                              type="button"
+                              onClick={() => handleSort('cost')}
+                              className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition text-left"
+                              title="Ordenar por costo"
+                            >
+                              <span>COSTO EN EL COTIZADOR</span>
+                              {renderSortIcon('cost')}
+                            </button>
+                          </th>
                           <th className="py-3.5 px-3">PRECIO DE VENTA AL DETAL</th>
                         </>
                       ) : (
-                        <th className="py-3.5 px-3">COSTO MAYORISTA</th>
+                        <th className="py-3.5 px-3">
+                          <button
+                            type="button"
+                            onClick={() => handleSort('cost')}
+                            className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                            title="Ordenar por costo mayorista"
+                          >
+                            <span>COSTO MAYORISTA</span>
+                            {renderSortIcon('cost')}
+                          </button>
+                        </th>
                       )}
-                      <th className="py-3.5 px-3 text-right">PRECIO MAYORISTA</th>
+                      <th className="py-3.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('price')}
+                          className="ml-auto flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                          title="Ordenar por precio mayorista"
+                        >
+                          <span>PRECIO MAYORISTA</span>
+                          {renderSortIcon('price')}
+                        </button>
+                      </th>
                       <th className="py-3.5 pl-2 pr-4 text-center">ACCIONES</th>
                     </tr>
                   </thead>
@@ -358,7 +504,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                           </div>
                         </td>
                       </tr>
-                    ) : filteredProducts.length === 0 ? (
+                    ) : sortedProducts.length === 0 ? (
                       <tr>
                         <td colSpan={colCount} className="py-12 text-center text-gray-400 dark:text-slate-500">
                           <p className="font-semibold text-sm">No se encontraron repuestos con los filtros aplicados</p>
@@ -373,7 +519,7 @@ const InventoryModule: React.FC<InventoryModuleProps> = ({
                           </tr>
                         )}
                         {virtualItems.map((virtualRow) => {
-                          const product = filteredProducts[virtualRow.index];
+                          const product = sortedProducts[virtualRow.index];
                           if (!product) return null;
                           const wStock = product.wholesaleStock ?? product.stock;
                           const wCost = product.wholesaleCost ?? product.cost;

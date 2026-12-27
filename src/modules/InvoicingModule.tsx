@@ -6,6 +6,7 @@ import fileTextAnimation from 'react-useanimations/lib/fileText';
 import trash2Animation from 'react-useanimations/lib/trash2';
 import { FileText, Plus, Save, Search, X, Zap } from 'lucide-react';
 import type { Client, Invoice, InvoiceLine, InvoiceTotals, ModuleId, Product, Seller } from '../types';
+import { normalizeSearchText } from '../lib/formatters';
 import ClientSearchSelect from '../components/ClientSearchSelect';
 
 export interface InvoicingModuleProps {
@@ -107,13 +108,18 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
 }) => {
   const [partSearch, setPartSearch] = useState('');
   const deferredPartSearch = useDeferredValue(partSearch);
+  const [activeMatchIndex, setActiveMatchIndex] = useState(0);
 
   useEffect(() => {
     if (partSearchResetKey > 0) setPartSearch('');
   }, [partSearchResetKey]);
 
+  useEffect(() => {
+    setActiveMatchIndex(0);
+  }, [deferredPartSearch]);
+
   const invoiceSearchMatches = useMemo(() => {
-    const q = deferredPartSearch.trim().toLowerCase();
+    const q = normalizeSearchText(deferredPartSearch.trim());
     if (!q) return { items: [] as Product[], totalMatches: 0 };
 
     const exactSku: Product[] = [];
@@ -123,11 +129,18 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
 
     for (let i = 0; i < products.length; i++) {
       const p = products[i];
-      const skuLower = p.sku.toLowerCase();
-      const nameLower = p.name.toLowerCase();
-      if (skuLower.includes(q) || nameLower.includes(q)) {
+      const skuNorm = normalizeSearchText(p.sku);
+      const nameNorm = normalizeSearchText(p.name);
+      const supplierNorm = normalizeSearchText(p.supplier);
+      const categoryNorm = normalizeSearchText(p.category);
+      if (
+        skuNorm.includes(q) ||
+        nameNorm.includes(q) ||
+        supplierNorm.includes(q) ||
+        categoryNorm.includes(q)
+      ) {
         totalMatches++;
-        if (skuLower === q || skuLower.startsWith(q)) {
+        if (skuNorm === q || skuNorm.startsWith(q)) {
           if (exactSku.length < 15) exactSku.push(p);
         } else if (p.isWholesale) {
           if (wholesaleMatches.length < 15) wholesaleMatches.push(p);
@@ -429,13 +442,42 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                   <div className="relative mb-4 flex items-center">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
                     <input
+                      data-module-search="true"
                       type="text"
                       value={partSearch}
                       onChange={(e) => setPartSearch(e.target.value)}
-                      placeholder="Escribe el nombre o SKU para añadir a la factura (ej. Kit, Mozo, TRW, MOOG)..."
-                      className="w-full h-9 pl-9 pr-8 text-xs border border-slate-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] bg-white dark:bg-[#161F33] text-slate-900 dark:text-white transition"
+                      onKeyDown={(e) => {
+                        const items = invoiceSearchMatches.items;
+                        if (e.key === 'Escape') {
+                          if (partSearch) {
+                            e.preventDefault();
+                            setPartSearch('');
+                          }
+                          return;
+                        }
+                        if (items.length === 0) return;
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          setActiveMatchIndex((prev) => (prev + 1) % items.length);
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          setActiveMatchIndex((prev) => (prev - 1 + items.length) % items.length);
+                        } else if (e.key === 'Enter') {
+                          const selected = items[activeMatchIndex];
+                          if (!selected) return;
+                          e.preventDefault();
+                          if (selected.isWholesale) {
+                            handleSendToInvoice(selected);
+                            setPartSearch('');
+                          } else {
+                            openExpressActivationModal(selected);
+                          }
+                        }
+                      }}
+                      placeholder="Buscar por nombre, SKU o marca (ej. Kit, TRW, MOOG)..."
+                      className="w-full h-9 pl-9 pr-9 text-xs border border-slate-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] bg-white dark:bg-[#161F33] text-slate-900 dark:text-white transition"
                     />
-                    {partSearch && (
+                    {partSearch ? (
                       <button
                         type="button"
                         onClick={() => setPartSearch('')}
@@ -444,6 +486,10 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
+                    ) : (
+                      <kbd className="absolute right-2.5 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
+                        /
+                      </kbd>
                     )}
                   </div>
 
@@ -451,17 +497,23 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                     <div className="mb-4 border border-slate-200 dark:border-[#28354D] rounded-xl overflow-hidden bg-slate-50/60 dark:bg-[#12192B] shadow-2xs">
                       <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-[#1E293B]">
                         {invoiceSearchMatches.items.length > 0 ? (
-                          invoiceSearchMatches.items.map(prod => {
+                          invoiceSearchMatches.items.map((prod, idx) => {
                             const isWholesale = Boolean(prod.isWholesale);
                             const wStock = prod.wholesaleStock ?? prod.stock ?? 0;
                             const hasWholesaleStock = wStock > 0;
                             const formulaBPrice = getFormulaBPrice(prod);
                             const displayPrice = isWholesale ? (prod.wholesalePrice ?? prod.price) : formulaBPrice;
+                            const isHighlighted = idx === activeMatchIndex;
 
                             return (
                               <div
                                 key={prod.id}
-                                className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-white dark:hover:bg-[#161F33] transition"
+                                onMouseEnter={() => setActiveMatchIndex(idx)}
+                                className={`px-3 py-2.5 flex items-center justify-between gap-2 text-xs transition ${
+                                  isHighlighted
+                                    ? 'bg-white dark:bg-[#161F33] ring-1 ring-inset ring-[#FF5C1B]/50'
+                                    : 'hover:bg-white dark:hover:bg-[#161F33]'
+                                }`}
                               >
                                 <div className="min-w-0">
                                   <span className="font-mono tabular-nums font-bold text-[#FF5C1B] mr-2">
@@ -520,13 +572,29 @@ const InvoicingModule: React.FC<InvoicingModuleProps> = ({
                         )}
                       </div>
 
-                      {invoiceSearchMatches.totalMatches > 15 && (
-                        <div className="px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-[#0E1422] border-t border-slate-200/70 dark:border-[#1E293B]">
-                          Mostrando <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">15</strong> de{' '}
-                          <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
-                            {invoiceSearchMatches.totalMatches.toLocaleString()}
-                          </strong>{' '}
-                          coincidencias — escribe más caracteres para afinar.
+                      {invoiceSearchMatches.items.length > 0 && (
+                        <div className="px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-[#0E1422] border-t border-slate-200/70 dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            {invoiceSearchMatches.totalMatches > 15 ? (
+                              <>
+                                Mostrando <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">15</strong> de{' '}
+                                <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                                  {invoiceSearchMatches.totalMatches.toLocaleString()}
+                                </strong>{' '}
+                                coincidencias — escribe más caracteres para afinar.
+                              </>
+                            ) : (
+                              <>
+                                <strong className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                                  {invoiceSearchMatches.totalMatches}
+                                </strong>{' '}
+                                {invoiceSearchMatches.totalMatches === 1 ? 'coincidencia' : 'coincidencias'}
+                              </>
+                            )}
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+                            ↑↓ navegar · Enter añadir · Esc cerrar
+                          </span>
                         </div>
                       )}
 

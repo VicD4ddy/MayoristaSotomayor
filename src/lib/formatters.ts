@@ -169,6 +169,12 @@ export const formatUsd = (amount: number): string => {
   });
 };
 
+export const normalizeSearchText = (value?: string): string =>
+  (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 export const getDocumentTitle = (docType?: string): string => {
   if (!docType) return 'Nota De Entrega';
   const lower = docType.toLowerCase();

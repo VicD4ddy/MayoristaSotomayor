@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import UseAnimations from 'react-useanimations';
 import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import rotateCcwAnimation from 'react-useanimations/lib/rotateCcw';
-import { AlertCircle, CheckCircle2, CreditCard, DollarSign, ExternalLink, History, Printer, Search, X } from 'lucide-react';
-import type { Invoice } from '../types';
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CheckCircle2,
+  CreditCard,
+  DollarSign,
+  ExternalLink,
+  History,
+  Printer,
+  Search,
+  X,
+} from 'lucide-react';
+import type { Invoice, Seller } from '../types';
 import {
   buildDebtReminderWhatsAppText,
   formatInvoiceDisplayNumber,
@@ -18,6 +31,7 @@ import { WhatsAppIcon } from '../components/BrandIcons';
 
 export interface CxcModuleProps {
   invoices: Invoice[];
+  sellers: Seller[];
   cxcFilteredInvoices: Invoice[];
   cxcFilterStatus: 'todos' | 'vencidos' | 'por_vencer' | 'saldados';
   setCxcFilterStatus: React.Dispatch<React.SetStateAction<'todos' | 'vencidos' | 'por_vencer' | 'saldados'>>;
@@ -42,6 +56,7 @@ export interface CxcModuleProps {
 
 const CxcModule: React.FC<CxcModuleProps> = ({
   invoices,
+  sellers,
   cxcFilteredInvoices,
   cxcFilterStatus,
   setCxcFilterStatus,
@@ -63,6 +78,97 @@ const CxcModule: React.FC<CxcModuleProps> = ({
   setPreviewInvoice,
   showToast,
 }) => {
+  const [sellerFilter, setSellerFilter] = useState<string>('Todos');
+  const [sortBy, setSortBy] = useState<'dueDate' | 'id' | 'client' | 'total' | 'pending'>('dueDate');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+
+  const handleSort = (key: 'dueDate' | 'id' | 'client' | 'total' | 'pending') => {
+    if (sortBy === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(key);
+      setSortDir(key === 'total' || key === 'pending' ? 'desc' : 'asc');
+    }
+  };
+
+  const renderSortIcon = (key: 'dueDate' | 'id' | 'client' | 'total' | 'pending') => {
+    if (sortBy !== key) return <ArrowUpDown className="w-3 h-3 text-slate-400" />;
+    return sortDir === 'asc'
+      ? <ArrowUp className="w-3 h-3 text-[#FF5C1B]" />
+      : <ArrowDown className="w-3 h-3 text-[#FF5C1B]" />;
+  };
+
+  const tabCounts = useMemo(() => {
+    const todayStr = getTodayLocalDateStr();
+    let todos = 0;
+    let vencidos = 0;
+    let porVencer = 0;
+    let saldados = 0;
+    for (const inv of invoices) {
+      const pend = getInvoicePendingUsd(inv);
+      if (pend <= 0.009) {
+        saldados++;
+      } else {
+        todos++;
+        if (isInvoiceOverdue(inv, todayStr)) vencidos++;
+        else porVencer++;
+      }
+    }
+    return { todos, vencidos, porVencer, saldados };
+  }, [invoices]);
+
+  const displayedInvoices = useMemo(() => {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const filtered =
+      sellerFilter === 'Todos'
+        ? cxcFilteredInvoices
+        : cxcFilteredInvoices.filter((inv) => inv.sellerId === sellerFilter);
+
+    return [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'id':
+          return dir * formatInvoiceDisplayNumber(a.id).localeCompare(formatInvoiceDisplayNumber(b.id), 'es', { numeric: true });
+        case 'client':
+          return dir * (a.clientName || '').localeCompare(b.clientName || '', 'es', { sensitivity: 'base' });
+        case 'total':
+          return dir * ((a.totalUsd || 0) - (b.totalUsd || 0));
+        case 'pending':
+          return dir * (getInvoicePendingUsd(a) - getInvoicePendingUsd(b));
+        case 'dueDate':
+        default: {
+          const dueA = a.dueDate || '9999-12-31';
+          const dueB = b.dueDate || '9999-12-31';
+          return (
+            dir * dueA.localeCompare(dueB) ||
+            dir * (a.date || '').localeCompare(b.date || '') ||
+            dir * formatInvoiceDisplayNumber(a.id).localeCompare(formatInvoiceDisplayNumber(b.id), 'es', { numeric: true })
+          );
+        }
+      }
+    });
+  }, [cxcFilteredInvoices, sellerFilter, sortBy, sortDir]);
+
+  const hasCxcFilters = cxcSearch.trim() !== '' || sellerFilter !== 'Todos';
+
+  const emptyStateByTab: Record<typeof cxcFilterStatus, { title: string; subtitle: string }> = {
+    todos: {
+      title: 'No hay cuentas por cobrar pendientes.',
+      subtitle: 'Las ventas a crédito aparecerán aquí automáticamente.',
+    },
+    vencidos: {
+      title: 'No hay facturas vencidas.',
+      subtitle: 'Toda la cartera activa está dentro de su plazo de pago.',
+    },
+    por_vencer: {
+      title: 'No hay facturas por vencer.',
+      subtitle: 'No existen créditos vigentes pendientes fuera de mora.',
+    },
+    saldados: {
+      title: 'Aún no hay facturas saldadas.',
+      subtitle: 'Los documentos cobrados en su totalidad aparecerán aquí.',
+    },
+  };
+
   return (
           <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
             {/* Encabezado */}
@@ -222,78 +328,113 @@ const CxcModule: React.FC<CxcModuleProps> = ({
             {/* Barra de Filtros y Búsqueda */}
             <div className="bg-white dark:bg-[#0E1422] p-4 rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs mb-4 flex flex-wrap items-center justify-between gap-3">
               {/* Pestañas de Filtro */}
-              <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-[#161F33] p-1 rounded-xl text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 bg-gray-100 dark:bg-[#161F33] p-1 rounded-xl text-xs">
                 <button
+                  type="button"
                   onClick={() => setCxcFilterStatus('todos')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                     cxcFilterStatus === 'todos' ? 'bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white shadow-2xs border border-transparent dark:border-[#28354D]' : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
-                  Todas con Saldo
+                  <span>Todas con Saldo</span>
+                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 leading-none">
+                    {tabCounts.todos}
+                  </span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCxcFilterStatus('vencidos')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1 ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                     cxcFilterStatus === 'vencidos' ? 'bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-400 shadow-2xs border border-transparent dark:border-red-900/40' : 'text-gray-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400'
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-red-500" />
                   <span>Vencidas</span>
+                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-red-200/70 dark:bg-red-900/50 text-red-800 dark:text-red-300 leading-none">
+                    {tabCounts.vencidos}
+                  </span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCxcFilterStatus('por_vencer')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                     cxcFilterStatus === 'por_vencer' ? 'bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white shadow-2xs border border-transparent dark:border-[#28354D]' : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
-                  Por Vencer
+                  <span>Por Vencer</span>
+                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 leading-none">
+                    {tabCounts.porVencer}
+                  </span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCxcFilterStatus('saldados')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                     cxcFilterStatus === 'saldados' ? 'bg-white dark:bg-[#0E1422] text-gray-900 dark:text-white shadow-2xs border border-transparent dark:border-[#28354D]' : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
-                  Historial Saldadas
+                  <span>Historial Saldadas</span>
+                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 leading-none">
+                    {tabCounts.saldados}
+                  </span>
                 </button>
               </div>
 
-              {/* Buscador en CxC */}
-              <div className="relative flex items-center min-w-[300px] sm:min-w-[380px] flex-1 max-w-md">
-                <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
-                <input
-                  ref={cxcSearchInputRef}
-                  type="text"
-                  value={cxcSearch}
-                  onChange={(e) => setCxcSearch(e.target.value)}
-                  placeholder="Buscar por cliente, RIF, N° factura, vendedor o repuesto..."
-                  aria-label="Buscar en cuentas por cobrar"
-                  className={`w-full h-8 pl-8 ${cxcSearch.trim() !== '' ? 'pr-36' : 'pr-9'} text-xs border border-slate-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] hover:border-slate-300 dark:hover:border-slate-600 bg-gray-50 dark:bg-[#161F33] text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#161F33] transition shadow-2xs`}
-                />
-                <div className="absolute right-2 flex items-center gap-1.5">
-                  {cxcSearch ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCxcSearch('');
-                        cxcSearchInputRef.current?.focus();
-                      }}
-                      className="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded transition cursor-pointer"
-                      title="Limpiar búsqueda"
-                      aria-label="Limpiar búsqueda"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  ) : (
-                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
-                      /
-                    </kbd>
-                  )}
-                  {cxcSearch.trim() !== '' && (
-                    <span className="text-[10px] font-mono tabular-nums font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/50 whitespace-nowrap">
-                      {cxcFilteredInvoices.length} {cxcFilteredInvoices.length === 1 ? 'coincidencia' : 'coincidencias'}
-                    </span>
-                  )}
+              <div className="flex flex-wrap items-center gap-2 flex-1 justify-end min-w-[280px]">
+                <select
+                  value={sellerFilter}
+                  onChange={(e) => setSellerFilter(e.target.value)}
+                  className="h-8 text-xs border border-slate-200 dark:border-[#28354D] rounded-lg px-2.5 bg-white dark:bg-[#161F33] text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:border-[#FF5C1B] cursor-pointer max-w-[190px]"
+                  aria-label="Filtrar por vendedor"
+                >
+                  <option value="Todos">Vendedor: Todos</option>
+                  {sellers
+                    .filter((s) => !s.isDeleted)
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                </select>
+
+                {/* Buscador en CxC */}
+                <div className="relative flex items-center min-w-[260px] sm:min-w-[340px] flex-1 max-w-md">
+                  <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
+                  <input
+                    ref={cxcSearchInputRef}
+                    data-module-search="true"
+                    type="text"
+                    value={cxcSearch}
+                    onChange={(e) => setCxcSearch(e.target.value)}
+                    placeholder="Buscar por cliente, RIF, N° factura, vendedor o repuesto..."
+                    aria-label="Buscar en cuentas por cobrar"
+                    className={`w-full h-8 pl-8 ${cxcSearch.trim() !== '' ? 'pr-36' : 'pr-9'} text-xs border border-slate-200 dark:border-[#28354D] rounded-lg focus:outline-none focus:border-[#FF5C1B] dark:focus:border-[#FF5C1B] hover:border-slate-300 dark:hover:border-slate-600 bg-gray-50 dark:bg-[#161F33] text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#161F33] transition shadow-2xs`}
+                  />
+                  <div className="absolute right-2 flex items-center gap-1.5">
+                    {cxcSearch ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCxcSearch('');
+                          cxcSearchInputRef.current?.focus();
+                        }}
+                        className="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded transition cursor-pointer"
+                        title="Limpiar búsqueda"
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
+                        /
+                      </kbd>
+                    )}
+                    {cxcSearch.trim() !== '' && (
+                      <span className="text-[10px] font-mono tabular-nums font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/50 whitespace-nowrap">
+                        {displayedInvoices.length} {displayedInvoices.length === 1 ? 'coincidencia' : 'coincidencias'}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -304,47 +445,95 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-[#1E293B] bg-gray-50/70 dark:bg-[#12192B] text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-                      <th className="py-3 px-4">Documento</th>
-                      <th className="py-3 px-3">Cliente Mayorista</th>
+                      <th className="py-3 px-4">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('id')}
+                          className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                        >
+                          <span>Documento</span>
+                          {renderSortIcon('id')}
+                        </button>
+                      </th>
+                      <th className="py-3 px-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('client')}
+                          className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                        >
+                          <span>Cliente Mayorista</span>
+                          {renderSortIcon('client')}
+                        </button>
+                      </th>
                       <th className="py-3 px-3">Vendedor</th>
-                      <th className="py-3 px-3">Condición / Vencimiento</th>
-                      <th className="py-3 px-3 text-right">Total Factura</th>
+                      <th className="py-3 px-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('dueDate')}
+                          className="flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                        >
+                          <span>Condición / Vencimiento</span>
+                          {renderSortIcon('dueDate')}
+                        </button>
+                      </th>
+                      <th className="py-3 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('total')}
+                          className="ml-auto flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                        >
+                          <span>Total Factura</span>
+                          {renderSortIcon('total')}
+                        </button>
+                      </th>
                       <th className="py-3 px-3 text-right">Abonado ($)</th>
-                      <th className="py-3 px-3 text-right">Saldo Pendiente</th>
+                      <th className="py-3 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('pending')}
+                          className="ml-auto flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer transition"
+                        >
+                          <span>Saldo Pendiente</span>
+                          {renderSortIcon('pending')}
+                        </button>
+                      </th>
                       <th className="py-3 px-3 text-center">Estado</th>
                       <th className="py-3 pr-4 pl-2 text-right">Acciones de Cobranza</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-[#1E293B]">
-                    {cxcFilteredInvoices.length === 0 ? (
+                    {displayedInvoices.length === 0 ? (
                       <tr>
                         <td colSpan={9} className="py-12 text-center text-gray-400 dark:text-slate-500">
-                          {cxcSearch.trim() !== '' ? (
+                          {hasCxcFilters ? (
                             <div className="flex flex-col items-center justify-center gap-2 max-w-md mx-auto">
                               <Search className="w-8 h-8 text-amber-500/80" />
                               <span className="font-semibold text-gray-800 dark:text-slate-200 text-sm">
-                                No se encontraron facturas ni abonos para "{cxcSearch}"
+                                No se encontraron facturas con los filtros aplicados
                               </span>
                               <span className="text-xs text-gray-500 dark:text-slate-400 text-center">
-                                No hay resultados que coincidan por cliente, RIF, N° de factura, vendedor, repuesto o dirección.
+                                Ajusta el texto de búsqueda o el vendedor seleccionado.
                               </span>
                               <button
                                 type="button"
-                                onClick={() => setCxcSearch('')}
-                                className="mt-2 px-3 py-1.5 bg-[#FF5C1B] hover:bg-[#ff4600] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+                                onClick={() => {
+                                  setCxcSearch('');
+                                  setSellerFilter('Todos');
+                                }}
+                                className="btn-primary mt-2"
                               >
-                                <X size={13} />
-                                <span>Limpiar búsqueda</span>
+                                <X className="w-3.5 h-3.5" />
+                                <span>Limpiar filtros</span>
                               </button>
                             </div>
                           ) : (
                             <div className="flex flex-col items-center justify-center gap-2">
                               <CheckCircle2 className="w-8 h-8 text-emerald-500" />
                               <span className="font-medium text-gray-600 dark:text-slate-300">
-                                No hay cuentas por cobrar pendientes.
+                                {emptyStateByTab[cxcFilterStatus].title}
                               </span>
                               <span className="text-xs text-gray-400 dark:text-slate-500">
-                                Las ventas a crédito aparecerán aquí automáticamente.
+                                {emptyStateByTab[cxcFilterStatus].subtitle}
                               </span>
                             </div>
                           )}
@@ -352,7 +541,7 @@ const CxcModule: React.FC<CxcModuleProps> = ({
                       </tr>
                     ) : (() => {
                       const todayStr = getTodayLocalDateStr();
-                      return cxcFilteredInvoices.map(inv => {
+                      return displayedInvoices.map(inv => {
                         const pendingUsd = getInvoicePendingUsd(inv);
                         const paidUsd = inv.amountPaidUsd || 0;
                         const percentagePaid = inv.totalUsd > 0 ? Math.min(100, Math.round((paidUsd / inv.totalUsd) * 100)) : 100;

@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { useDeferredValue, useMemo, useState } from 'react';
 import UseAnimations from 'react-useanimations';
 import activityAnimation from 'react-useanimations/lib/activity';
-import { Plus, Trash2, TrendingUp, Users } from 'lucide-react';
+import { Calendar, Plus, Search, Trash2, TrendingUp, Users, X } from 'lucide-react';
 import type { Invoice, Seller } from '../types';
+import {
+  formatUsd,
+  getInvoicePendingUsd,
+  isInvoiceOverdue,
+  normalizeSearchText,
+} from '../lib/formatters';
 
 export interface CommissionsModuleProps {
   sellers: Seller[];
@@ -39,6 +45,82 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
   setSellerSalesStatusFilter,
   showToast,
 }) => {
+  const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
+  const [commissionPayoutFilter, setCommissionPayoutFilter] = useState<'Todas' | 'PorPagar' | 'Pagada'>('Todas');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const filteredCommissionInvoices = useMemo(() => {
+    const q = normalizeSearchText(deferredSearch.trim());
+    return invoices
+      .filter((inv) => {
+        if (commissionFilterSeller !== 'Todos' && inv.sellerId !== commissionFilterSeller) {
+          return false;
+        }
+
+        const pending = getInvoicePendingUsd(inv);
+        const isPaidInvoice = pending <= 0.009 || inv.status === 'Cobrada';
+        if (commissionFilterStatus === 'Cobrada' && !isPaidInvoice) return false;
+        if ((commissionFilterStatus === 'PorCobrar' || commissionFilterStatus === 'Pendiente') && isPaidInvoice) return false;
+        if (commissionFilterStatus === 'Vencida' && !isInvoiceOverdue(inv)) return false;
+
+        if (commissionPayoutFilter === 'Pagada' && !inv.commissionPaid) return false;
+        if (commissionPayoutFilter === 'PorPagar' && inv.commissionPaid) return false;
+
+        if (dateFrom && (inv.date || '') < dateFrom) return false;
+        if (dateTo && (inv.date || '') > dateTo) return false;
+
+        if (!q) return true;
+        return (
+          normalizeSearchText(inv.id).includes(q) ||
+          normalizeSearchText(inv.clientName).includes(q) ||
+          normalizeSearchText(inv.clientRif).includes(q) ||
+          normalizeSearchText(inv.sellerName).includes(q)
+        );
+      })
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+  }, [
+    invoices,
+    commissionFilterSeller,
+    commissionFilterStatus,
+    commissionPayoutFilter,
+    dateFrom,
+    dateTo,
+    deferredSearch,
+  ]);
+
+  const activeSellers = useMemo(() => {
+    const base = sellers.filter((s) => !s.isDeleted);
+    const q = normalizeSearchText(deferredSearch.trim());
+    if (!q) return base;
+    const sellerIdsWithMatchedInvoices = new Set(filteredCommissionInvoices.map((inv) => inv.sellerId));
+    return base.filter(
+      (s) =>
+        normalizeSearchText(s.name).includes(q) ||
+        normalizeSearchText(s.zone).includes(q) ||
+        normalizeSearchText(s.cedula).includes(q) ||
+        sellerIdsWithMatchedInvoices.has(s.id)
+    );
+  }, [sellers, deferredSearch, filteredCommissionInvoices]);
+
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    commissionFilterSeller !== 'Todos' ||
+    commissionFilterStatus !== 'Todas' ||
+    commissionPayoutFilter !== 'Todas' ||
+    dateFrom !== '' ||
+    dateTo !== '';
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setCommissionFilterSeller('Todos');
+    setCommissionFilterStatus('Todas');
+    setCommissionPayoutFilter('Todas');
+    setDateFrom('');
+    setDateTo('');
+  };
+
   return (
           <main className="flex-1 px-8 py-6 overflow-y-auto bg-[#F8F9FA] dark:bg-[#0B0F17] transition-colors">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -96,9 +178,13 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                   <span>Nuevo Asesor Comercial</span>
                 </button>
               </div>
+            ) : activeSellers.length === 0 ? (
+              <div className="bg-white dark:bg-[#0E1422] p-6 rounded-xl border border-slate-200 dark:border-[#1E293B] text-center mb-6 text-xs text-slate-500 dark:text-slate-400">
+                No hay asesores que coincidan con "{search}".
+              </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                {sellers.filter(s => !s.isDeleted).map(seller => {
+                {activeSellers.map(seller => {
                 const sellerInvoices = invoices.filter(i => i.sellerId === seller.id);
                 const totalSales = sellerInvoices.reduce((acc, i) => acc + i.totalUsd, 0);
 
@@ -224,16 +310,55 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
             )}
 
             {/* Tabla Detallada de Facturas y Comisiones Generadas */}
-            <div className="bg-white dark:bg-[#0E1422] rounded-lg border border-slate-200 dark:border-[#1E293B] shadow-2xs overflow-hidden">
-              <div className="p-4 border-b border-gray-200 dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
-                  Desglose de Comisiones por Factura Emitida
-                </h3>
-                <div className="flex items-center gap-2">
+            <div className="bg-white dark:bg-[#0E1422] rounded-xl border border-slate-200 dark:border-[#1E293B] shadow-2xs overflow-hidden">
+              <div className="p-4 border-b border-gray-200 dark:border-[#1E293B] flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
+                    Desglose de Comisiones por Factura Emitida
+                  </h3>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    Mostrando{' '}
+                    <b className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                      {filteredCommissionInvoices.length}
+                    </b>{' '}
+                    {filteredCommissionInvoices.length === 1 ? 'factura' : 'facturas'}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative flex items-center w-full sm:w-64 lg:w-72">
+                    <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
+                    <input
+                      data-module-search="true"
+                      type="text"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Buscar factura, cliente, RIF o vendedor..."
+                      aria-label="Buscar en comisiones"
+                      className="w-full h-8 pl-8 pr-8 text-xs border border-slate-200 dark:border-[#28354D] bg-slate-50/70 dark:bg-[#161F33] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 rounded-lg focus:outline-none focus:border-[#FF5C1B] focus:bg-white dark:focus:bg-[#161F33] transition"
+                    />
+                    <div className="absolute right-2 flex items-center">
+                      {search ? (
+                        <button
+                          type="button"
+                          onClick={() => setSearch('')}
+                          className="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                          title="Limpiar búsqueda"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#28354D] rounded pointer-events-none">
+                          /
+                        </kbd>
+                      )}
+                    </div>
+                  </div>
+
                   <select
                     value={commissionFilterSeller}
                     onChange={(e) => setCommissionFilterSeller(e.target.value)}
-                    className="text-xs border border-gray-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-gray-800 dark:text-white rounded-lg px-2.5 py-1.5 cursor-pointer"
+                    className="h-8 text-xs border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-slate-800 dark:text-white rounded-lg px-2.5 cursor-pointer"
                   >
                     <option value="Todos" className="dark:bg-[#0E1422]">Todos los Vendedores</option>
                     {sellers.filter(s => !s.isDeleted).map(s => (
@@ -242,15 +367,62 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                   </select>
 
                   <select
-                    value={commissionFilterStatus}
+                    value={commissionFilterStatus === 'Pendiente' ? 'PorCobrar' : commissionFilterStatus}
                     onChange={(e) => setCommissionFilterStatus(e.target.value)}
-                    className="text-xs border border-gray-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-gray-800 dark:text-white rounded-lg px-2.5 py-1.5 cursor-pointer"
+                    className="h-8 text-xs border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-slate-800 dark:text-white rounded-lg px-2.5 cursor-pointer"
                   >
                     <option value="Todas" className="dark:bg-[#0E1422]">Todos los Estados</option>
                     <option value="Cobrada" className="dark:bg-[#0E1422]">Cobradas (Liquidables)</option>
-                    <option value="Pendiente" className="dark:bg-[#0E1422]">Pendientes de Cobro</option>
+                    <option value="PorCobrar" className="dark:bg-[#0E1422]">Por Cobrar (Pend., Parc., Venc.)</option>
+                    <option value="Vencida" className="dark:bg-[#0E1422]">Solo Vencidas</option>
                   </select>
+
+                  <select
+                    value={commissionPayoutFilter}
+                    onChange={(e) => setCommissionPayoutFilter(e.target.value as typeof commissionPayoutFilter)}
+                    className="h-8 text-xs border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-slate-800 dark:text-white rounded-lg px-2.5 cursor-pointer"
+                  >
+                    <option value="Todas" className="dark:bg-[#0E1422]">Comisión: Todas</option>
+                    <option value="PorPagar" className="dark:bg-[#0E1422]">Comisión: Por Pagar</option>
+                    <option value="Pagada" className="dark:bg-[#0E1422]">Comisión: Pagada</option>
+                  </select>
+
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <input
+                      type="date"
+                      value={dateFrom}
+                      onChange={(e) => setDateFrom(e.target.value)}
+                      className="h-8 px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#FF5C1B]"
+                      title="Fecha desde"
+                    />
+                    <span>–</span>
+                    <input
+                      type="date"
+                      value={dateTo}
+                      onChange={(e) => setDateTo(e.target.value)}
+                      className="h-8 px-2 rounded-lg border border-slate-200 dark:border-[#28354D] bg-white dark:bg-[#161F33] text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#FF5C1B]"
+                      title="Fecha hasta"
+                    />
+                  </div>
+
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={handleClearFilters}
+                      className="btn-secondary h-8 px-2.5 text-xs"
+                    >
+                      <X className="w-3 h-3" />
+                      <span>Limpiar</span>
+                    </button>
+                  )}
                 </div>
+
+                {dateFrom && dateTo && dateFrom > dateTo && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                    La fecha "desde" es posterior a la fecha "hasta". Ajusta el rango para ver resultados.
+                  </p>
+                )}
               </div>
 
               <div className="overflow-x-auto">
@@ -268,28 +440,45 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-[#1E293B]">
-                    {invoices
-                      .filter(
-                        inv =>
-                          (commissionFilterSeller === 'Todos' || inv.sellerId === commissionFilterSeller) &&
-                          (commissionFilterStatus === 'Todas' || inv.status === commissionFilterStatus)
-                      )
-                      .map(inv => (
+                    {filteredCommissionInvoices.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                          <Search className="w-7 h-7 mx-auto mb-2 opacity-50" />
+                          <p className="font-semibold text-sm text-slate-600 dark:text-slate-300">
+                            No se encontraron facturas con los filtros aplicados
+                          </p>
+                          <p className="text-xs text-slate-400 mt-1 mb-3">
+                            Ajusta el texto de búsqueda, el vendedor, los estados o el rango de fechas.
+                          </p>
+                          {hasActiveFilters && (
+                            <button
+                              type="button"
+                              onClick={handleClearFilters}
+                              className="btn-secondary"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Limpiar filtros</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredCommissionInvoices.map(inv => (
                         <tr key={inv.id} className="hover:bg-gray-50 dark:hover:bg-[#161F33]/40 transition">
                           <td className="py-3 px-4 font-mono tabular-nums font-bold text-[#FF5C1B]">{inv.id}</td>
-                          <td className="py-3 px-3 text-gray-500 dark:text-slate-400">{inv.date}</td>
+                          <td className="py-3 px-3 font-mono tabular-nums text-gray-500 dark:text-slate-400">{inv.date}</td>
                           <td className="py-3 px-3 font-medium text-gray-800 dark:text-slate-200">{inv.clientName}</td>
                           <td className="py-3 px-3 font-semibold text-gray-900 dark:text-white">{inv.sellerName}</td>
-                          <td className="py-3 px-3 text-right font-semibold text-gray-900 dark:text-white">
-                            ${inv.totalUsd.toFixed(2)}
+                          <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-gray-900 dark:text-white">
+                            ${formatUsd(inv.totalUsd)}
                           </td>
                           <td className="py-3 px-3 text-center">
                             <span className="bg-gray-100 dark:bg-[#161F33] text-gray-700 dark:text-slate-300 border border-transparent dark:border-[#28354D] px-2 py-0.5 rounded font-mono tabular-nums">
                               {inv.commissionRate}%
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-right font-bold text-[#FF5C1B]">
-                            ${inv.commissionUsd.toFixed(2)}
+                          <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-[#FF5C1B]">
+                            ${formatUsd(inv.commissionUsd)}
                           </td>
                           <td className="py-3 px-3 text-center">
                             <button
@@ -317,7 +506,8 @@ const CommissionsModule: React.FC<CommissionsModuleProps> = ({
                             </button>
                           </td>
                         </tr>
-                      ))}
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
